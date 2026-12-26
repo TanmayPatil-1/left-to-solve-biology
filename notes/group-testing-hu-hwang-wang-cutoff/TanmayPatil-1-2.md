@@ -35,7 +35,7 @@ Each row specifies which values of $g$ and $d$ are covered. Some of these ranges
 
 The finite exclusions in Sections 2–4 start from no numerical assumptions. The matching upper bounds use a published 25-test tree at $(9,27)$. We include both a proof generator and a separate checker of its transcript.
 
-**Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge23$ we extend this to $100n\le291d$.
+**Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge23$ we extend this to $100n\le291d$. For $d\ge38$ the six further cases here and the results of [PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) together give $100n\le292d$. These extensions are conditional on the lemmas identified in those sections.
 
 **Large populations.** Sections 8–9 give a conditional lower bound at $3d$ of $2.989977573710602d-2\log_2(4d+2)-28$. They raise the limiting sufficient ratio for individual optimality from Wu and Peng's $2.98457518928\ldots$ and our earlier $2.98457606163\ldots$ to $2.98546819876\ldots$. For $n/d\le2.975$ this gives a sufficient start of 11,400 marks, down from 130,000 in our previous note. The improvement uses a variance penalty in the counting argument and a larger charge for isolated triples in the adversary argument.
 
@@ -2509,6 +2509,21 @@ If the first cut earns $1.0568$ its product with the final cut exceeds $1.085$. 
 
 Use $3t+2b+6c+a\le95-s$, surviving mark bound $32-x$, and $B=i+\lceil32(.202869t+.095737b+.25)\rceil$ in exterior variance cell $i$. The 750 general profiles use ordinary, slope and residual checks in counts $0,77,673$, with minimum above $.09825375472$ at $(t,b,s)=(18,4,0)$. The 3,449 direct cases have minimum above $.09992428442$ at $(t,z,a,j)=(23,0,24,9)$. Both exceed $.09822$, proving the three endpoints.
 
+### The ratio 2.92 from 38 marks
+
+The same proof gives
+$$
+ 38\le D\le50,\quad D<N,\quad 100N\le292D
+ \quad\Longrightarrow\quad M(D,N)=N-1.
+$$
+For $38\le D\le50$ the only cases beyond the $2.91$ result are $(D,3D-4)$ for $45\le D\le50$. Repeat the preceding induction at $p=.1937$ on $D\le50$, $N\le146$, $N\le3D-3$ with $q=.069071$. Use the same charges, products, savings and variance calculations, with $m=145$ and at most $49-x$ surviving marks. In the direct comparison use $n=3t+3z+a\le145$ and $d=t+2z+j\le49$, retaining $3d>n$ as before.
+
+For this calculation only, repeat the stage-27 recipe list at each subsequent stage through 49, using the new lists of the preceding two stages each time. Each stage still satisfies the same exact rank-weight checks. The 1,183 general profiles have method counts $0,156,1027$ and minimum product above $.06911318846$ at $(t,b,s)=(34,0,6)$. The 7,661 direct cases give a minimum above $.07297101480$ at $(t,z,a,j)=(34,0,43,15)$. Both exceed $.069071$, while the largest required $T(D,3D-4)$ is $T(50,146)<.06907011$.
+
+Consequently, combining this finite extension with the $D\ge51$ result of [n8butcher-debug, PR #1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327), under its stated assumptions, gives the $2.92$ bound for every $D\ge38$.
+
+That dependency uses their separate results for $D\ge63$ and [their corollary at $51\le D\le62$](https://github.com/n8butcher-debug/left-to-solve-biology/blob/9060a447dd65f3d389c10765e97ba641361b0e61/notes/group-testing-hu-hwang-wang-cutoff/n8butcher-debug-1.md#L241-L266). For the latter we replayed their arithmetic with the Section 7 code from desk 20999. The 674 general profiles and 19,829 direct cases reproduced the minima above $.04683080665$ and $.05228828266$. The corollary depends on that older version, so the extension here does not create a circular dependency.
+
 ## 7. Exact replay for the uniform bound
 
 Save the next block as `ratio.py` and run `python3 -I ratio.py` with Python 3.10 or later. It uses only the standard library. The script checks the numerical and polynomial comparisons in Sections 5–6. The structural arguments and cited lemmas require mathematical review.
@@ -3115,7 +3130,7 @@ if __name__=='__main__':
 
 # Further cases for 100N <= 291D. Keep earlier functions import-compatible.
 def endpoint_replay():
-    BMAX=520
+    BMAX=935
     sigma=F('.259')
 
     def checks():
@@ -3561,6 +3576,18 @@ def endpoint_replay():
     direct(95,33,q)
     test(95,33,q,last,mass,err)
     print('All three endpoint comparisons passed.')
+    extra=[(d,n) for d in range(38,51) for n in range(291*d//100+1,292*d//100+1)]
+    assert extra==[(d,3*d-4) for d in range(45,51)]
+    q=F('.069071')
+    for d,n in extra:
+        assert n<=146 and d<=50 and T(d,n)<q
+        print('T',d,n,int(T(d,n)*10**12))
+    menu.extend([menu[-1]]*(49-len(menu)))
+    variants.cache_clear()
+    slope.cache_clear()
+    direct(145,50,q)
+    test(145,50,q,last,mass,err)
+    print('All six further endpoint comparisons passed.')
 
 if __name__=='__main__':
     endpoint_replay()
