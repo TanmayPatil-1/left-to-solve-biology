@@ -13,10 +13,13 @@ from the submitted table in [#1205](https://github.com/lefttosolve-bio/left-to-s
 | 104 | 8 × 13 | 2184 | 132 | 244 | **2560** | 2552 | 8 |
 
 The maximum within **all complete 7 × 16 grids** is exactly 2987.
-The proof also gives a rule for any number of seven-leaf trees
-compared against one common seven-leaf tree. A twelve-entry formula
-has just two exceptions, at 11 and 16 grafts. Changing the shape of
-the common tree at 16 gives the last crossing in the 112-leaf bound.
+The seven-label formula, including the exceptions at 11 and 16
+grafts, was already given by **sturdy4days** in
+[#545, §7](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/545).
+We missed that result in the initial submission. We include our
+separate verification below. The other direction of the grid bound
+requires proving B(16,7) = 124. At 16 grafts a change of the common
+seven-leaf tree gives the last crossing in the 112-leaf bound.
 Both unrestricted maxima remain open here.
 
 ## Replaying the witnesses
@@ -104,7 +107,8 @@ mean of at least 22/3. Thus on **every** top the maximum is at least
 
 ### Sixteen labels with seven grafts
 
-We adapt the split and forced-top arguments in
+We use the gcd estimate from [#130](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/130)
+and adapt the split and forced-top arguments in
 [#128](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/128),
 [#129](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/129),
 [#1206](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1206)
@@ -181,7 +185,12 @@ Their sum has mean at least 14F(8)=105 and is even, so it reaches
 at least 106. Hence the full
 maximum is at least 124, a contradiction. This finishes the grid bound.
 
-## Seven labels with any number of grafts
+## Verifying the seven-label formula of #545
+
+The notation in §7 of #545 counts inversions. Ours counts signed
+agreement, so B(7,k) here equals 21k minus twice the value there.
+The formulas agree for every k, including the two exceptions.
+The argument below uses parity masks and projected sum tests.
 
 For any positive integer k write k = 12q + r with 0 ≤ r < 12. Then
 
@@ -308,8 +317,9 @@ and [#665](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/665).
 The eight-label formula and profile approach in #1205 and the
 sixteen-label arguments in #1206 and #1215 motivate this analysis.
 In particular #1215 proves sharpness for 8 × 16 and 12 × 16.
-Here the claims are the two improved witnesses, the seven-label
-formula and the sharp 7 × 16 bound. No optimality is asserted for the
+Here we claim the two improved witnesses and the sharp 7 × 16
+bound. We make no priority claim for the seven-label formula.
+No optimality is asserted for the
 8 × 13 grid or for arbitrary tree pairs. See also
 [Czabarka, Liu and Székely](https://arxiv.org/abs/2307.04309)
 for the extremal problem and its relation to switching.
