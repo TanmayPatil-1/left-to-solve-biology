@@ -35,11 +35,11 @@ Each row specifies which values of $g$ and $d$ are covered. Some of these ranges
 
 The finite exclusions in Sections 2–4 start from no numerical assumptions. The matching upper bounds use a published 25-test tree at $(9,27)$. We include both a proof generator and a separate checker of its transcript.
 
-**Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge34$ we extend this to $100n\le291d$.
+**Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge23$ we extend this to $100n\le291d$.
 
-**Large populations.** Section 8 independently sharpens the error term at $n=3d$ in Wu and Peng's asymptotic bound from $O(\sqrt{d\log d})$ to $O(\log d)$. For example, at $n/d\le 2.975$ our sufficient threshold drops from 140 million marks to 130,000. Section 9 raises the limiting sufficient ratio from $2.98457518928\ldots$ to $2.98457606163\ldots$ by using additional information about the distribution of untested labels. This is a small numerical gain. Its significance is that the proof uses information about the labels left after a positive test to pass a limit on previous local comparisons. The threshold we prove for $n/d\le2.984576$ is 110 billion marks.
+**Large populations.** Sections 8–9 give a conditional lower bound at $3d$ of $2.989977573710602d-2\log_2(4d+2)-28$. They raise the limiting sufficient ratio for individual optimality from Wu and Peng's $2.98457518928\ldots$ and our earlier $2.98457606163\ldots$ to $2.98546819876\ldots$. For $n/d\le2.975$ this gives a sufficient start of 11,400 marks, down from 130,000 in our previous note. The improvement uses a variance penalty in the counting argument and a larger charge for isolated triples in the adversary argument.
 
-**How to check the claims.** The two C++ programs in Section 4 generate and check the finite exclusions. Section 7 checks the arithmetic for the uniform bounds. Sections 8 and 9 each give their own mathematical arguments and rational checks. The large-population results can be read independently of the finite search.
+**How to check the claims.** The two C++ programs in Section 4 generate and check the finite exclusions. Section 7 checks the arithmetic for the uniform bounds. Sections 8 and 9 give mathematical arguments and three rational arithmetic checks. The large-population results can be read independently of the finite search.
 
 **Scope.** This is a mathematical research note for human review. No Lean proof is claimed. The test count is a worst-case guarantee under a known exact count, perfect binary answers, arbitrary pool sizes and sequential decisions. It gives no estimate of performance with unknown prevalence, dilution, turnaround constraints or assay errors.
 
@@ -48,7 +48,8 @@ The finite exclusions in Sections 2–4 start from no numerical assumptions. The
 - [Hu, Hwang and Wang](https://doi.org/10.1137/0602011) studied the cutoff. [Yolanda101, §7](https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md#L208-L230) and earlier Left to Solve work cover smaller cases. [Wu and Peng](https://doi.org/10.5281/zenodo.25121706) obtain a stronger asymptotic ratio for sufficiently large counts. We use their work in two ways. One extends the uniform bound with no large-count hypothesis. The other improves the large-count error term. See also [PR 277](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/277) and [PR 365](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/365).
 - [NickPlaysCrypto, PR 933](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933) gave the counterexample $M(9,27)\le25$. [C. D. Spergel, v1.4.0](https://doi.org/10.5281/zenodo.25612611) independently gave a tree, proved the upper bound $M(d,3d)\le3d-2$ for every $d\ge9$, and obtained equality for $d=9,10$. We use those upper bounds and the transfers of [§5](https://github.com/cspergel/hhw-conjecture/blob/v1.4.0/paper/HHW.typ#L149-L204).
 - [Darby Bailey, desk 13972](https://github.com/darbybailey/left-to-solve-biology/blob/4361cd67ae4ada98f058bfaa3c36aaba7d56e466/notes/group-testing-hu-hwang-wang-cutoff/darbybailey-5.md) proves the private endpoint lemma and $M(10,29)=28$. [sturdy4days, desk 14953](https://github.com/sturdy4days/left-to-solve-biology/blob/2e605f93e19a5e5216bbfe9c130da1068f4e5626/notes/group-testing-hu-hwang-wang-cutoff/sturdy4days-1.md) gives a finite search using a rank bound, the lower bounds at $(11,33),(12,36),(13,39)$ and an all-count result for $22n\le63d$ under stated inputs. See also [mettavector, desk 16452](https://lefttosolve.com/api/desk/board?problem=group-testing-hu-hwang-wang-cutoff&since=16451).
-- The additional exclusions at $(10,31),(11,34),(12,37),(13,40),(14,43),(15,46)$ settle six successive strict cutoff cases by the pair transfer below. The boundary computation reaches $(14,42),(15,45),(16,48),(17,51),(18,54)$. The two earlier versions of this note are [desk 20938](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/28d4f56abe54da7dbc47647cddc2b7c9f9dfdc67/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) and [desk 20964](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/a30c3b6857c55d710318158b85b6012f93902536/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). The latter reached 13 marks for the strict cutoff and 16 at equality. The current note replaces both replays.
+- The additional exclusions at $(10,31),(11,34),(12,37),(13,40),(14,43),(15,46)$ settle six successive strict cutoff cases by the pair transfer below. The boundary computation reaches $(14,42),(15,45),(16,48),(17,51),(18,54)$. Our first two versions are [desk 20938](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/28d4f56abe54da7dbc47647cddc2b7c9f9dfdc67/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) and [desk 20964](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/a30c3b6857c55d710318158b85b6012f93902536/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). The latter reached 13 marks for the strict cutoff and 16 at equality. The next version, [desk 20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md), reached 16 and 18 respectively.
+- [PR 1356](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1356) from the same account concerns the upper bound at equality, already known from Spergel. The work here concerns lower bounds. For conditional results on the strict side, [n8butcher-debug, PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) uses parts of desk 20999 and improves several sufficient thresholds. We compare to that work in Sections 6 and 9.
 
 ## 2. Recurrences used by the replay
 
@@ -2353,6 +2354,161 @@ Indeed $.205<3(.1573)$ and $.097<2(.1573)$. The Fourier table at $\lceil32(34.92
 
 For $34\le D\le50$ the new cases beyond $29/10$ are $(41,119),(42,122),(43,125),(44,128)$. Use $p=.1937$ on $D\le44$, $N\le128$, $N\le3D-3$ with $q=.06608$. Keep the second parameter's original savings cases. Replace the surviving mark bound by $43-x$ and the label bound by $127-s$. Use the single fixed $L=1.05$ for both comparisons and for the direct check. The 468 general profiles have counts $10,77,0,381$, with least product above $.06614975887$ at $(t,b,s)=(26,2,8)$. The direct check now takes $3t+3z+a\le127$ and $j+t+2z\le43$. Its 9,736 profiles have minimum above $.06899075938$ at $(t,z,a,j)=(30,0,37,13)$. The largest of the four required $T(D,N)$ is $T(44,128)<.066072$, which proves the claim.
 
+### Extending 2.91 down to 23 marks
+
+Under the same hypotheses,
+$$
+ D\ge23,\quad D<N,\quad 100N\le291D\quad\Longrightarrow\quad M(D,N)=N-1.
+$$
+For $23\le D<34$ the only additional pairs beyond $29/10$ are $(31,90),(32,93),(33,96)$. Thus the new cases give $M=89,92,95$, respectively. The result from 34 marks appeared in [desk #20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). For larger counts see also [n8butcher-debug, PR #1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327), which builds on that version and gives $2.92$ from 51 marks under its assumptions.
+
+Apply the same induction for $D\le33$, $N\le96$, $N\le3D-3$, using $p=.1937$ and constant $q=.09822$. The three starting values of $T$ are below $.096777,.097496,.098220$ in order. It suffices to prove the mode estimate with $m=95$ and at most 32 marks after the first contraction. All refinements below apply only to this extension.
+
+#### Rank weights
+
+In the single-position test on one designated triple, a feasible miss puts one or two marks on that triple. Permuting them gives at least three inputs before the test, hence $h\ge2$. Even if the miss leaves no active zero, its single input can be counted twice within $2^{h-1}$. Otherwise contract as before. Thus the subtraction at degree $2t-1$ is unnecessary.
+
+Take nonnegative combinations $H,M$ of proved rows at $t-1$ with coefficient sums $L,2-L$ respectively, $1\le L\le4/3$. At $t\ge2$ also take a convex combination $K$ of rows at $t-2$. By linearity and the same child budgets take the coefficientwise minimum
+$$
+ \min\{GH,\ (G-R)H+2(1+X)M,\ 2(G^2-R^2)K\}
+$$
+with top coefficient reset to one. Here $R=2+X$ locally. Omit the last term at $t=1$ and start with $A_0=1$.
+
+In the Section 7 replay, each entry of a recipe through $t=27$ encodes $32w+j$ with $0\le j<32$ and weight $w/2048$. Until total weight two, index the previous list twice in succession from zero, for $H$ then $M$. Remaining entries at $t\ge2$ have total weight one and index the list two stages back for $K$. The code checks the weights. Retain the first maximizer of $q'-aU$ for each $a=0,.10,.14,.20,.27,.50$ in order, omitting duplicates. Here $q',U$ are the mass and residual norm in Section 5. Try up to the first four retained choices for the slope and all for the residual and direct checks. Above $t=27$ use the earlier fixed $L=1.05$ recurrence. No optimality assertion is needed.
+
+#### Fourier refinements
+
+In both upper modulus estimates take
+$$
+ K_*(y)=2s(1-s/10-3s^2/10),\qquad s=\min(y,4/5).
+$$
+The uncapped expression increases up to $4/5$ and is concave thereafter, with value at one larger than at $4/5$. For that expression replace $2/5$ in the Section 5 proof by $\epsilon=1/10+3y/10$. The sufficient inequality becomes
+$$
+ 8a(1-ay)(1-\epsilon y)-(a-\epsilon)(4-3a)^2\ge0 .
+$$
+On $0\le a\le2/3$, $0\le y\le1$ check ten times this polynomial in Bernstein form, first in $y$ and then in $3a/2$ with subdivision.
+
+In the notation of Section 5 the isolated triple and pair laws satisfy, for $0\le y\le.42$,
+$$
+ 0\le |d|(2v-\beta-8cy)\le .85v(1+y/3)M,\qquad M\ge(1-2y/5)^{10v}.
+$$
+For the first use Bernstein coefficients. For the second the derivative of the log ratio has the sign of
+$y[32c+1.6v-16v^2+(64vc-12.8c)y]\ge0$.
+Their variances lie in $(.202868,.202869)$ and $(.095736,.095737)$, respectively. For augmented variance $V\le W=B/32$ take
+$$
+ w=\min(7,\lfloor 8(.202868t+.095736b)/W\rfloor),\qquad f=w/8 .
+$$
+The isolated factors supply at least fraction $f$ of the variance. Thus use central phase bound $(1.1-.25f)Wx^3/6$ and lower modulus
+$$
+ (1-4y/3)^{3(1-f)W/2}(1-2y/5)^{5fW}.
+$$
+Indeed $(1-4y/3)^{3/10}\le1-2y/5$ by concavity. Take nine downward square roots of each base and powers $24-3w,10w$ for the step $1/32$. Take the running minimum separately at each $w$. Use $.199<1/\sqrt{25}$ at variance at most two and $333/106<\pi<355/113$ for the prefactors, checked by alternating sums in Machin's identity.
+
+For the residual polynomial write $k=4l+j$, $0\le j<4$. Certify by the same squared Chebyshev comparison
+$$
+ |D(e^{ix})|\le U R_{1/2}(y)^l R_{j/8}(y),\qquad R_a(y)=1-ay+(a/10+a^2/2)y^2 .
+$$
+For $0\le a\le1/2$ put $z=1-R_a(y)$. Then $0\le z<1$ and
+$$
+ -\ln R_a\ge z+z^2/2\ge ay(1-y/10-3y^2/10)\ge a K_*(y)/2 .
+$$
+The middle difference is at least $ay^3[.3-a(.1+a/2)]$. Use $I(V_E+k/16)$ with the new kernel. The initial integer $k$ is only a guess, decreased until the polynomial check passes or $k=0$.
+
+#### Savings needed
+
+Decrease $\sigma$ to $.259$, using $1.06831$ for its allocation factor and $.9779^c$ for the star allowance. The replay checks the new products and inequalities. Retain the meaning of $(s,x,f)$ from above, before the star allowance. Apart from the direct count, we prove one applicable row for each history.
+
+| $b$ | $(s,x,f)$ |
+|---|---|
+| 0 | $(0,0,1.068),(2,0,1.0567),(3,1,1.049),(6,2,1.041),(7,3,1.022),(9,3,1.012),(10,4,1.0039)$ |
+| 1 | $(0,0,1.11),(1,1,1.068),(3,1,1.0567),(8,4,1.031),(14,6,1.0078)$ |
+| 2 | $(0,0,1.11),(1,1,1.099),(2,2,1.085),(3,1,1.07),(4,2,1.06),(5,1,1.063),(8,4,1.031),(14,6,1.0078)$ |
+| 3 | $(0,0,1.11),(1,1,1.099),(2,2,1.085),(5,1,1.085),(6,2,1.06)$ |
+| 4 | $(0,0,1.11),(1,1,1.099),(3,3,1.085),(4,2,1.085),(9,1,1.146),(7,3,1.064)$ |
+
+A replacement or single negative earns at least $1.11$. A pair endpoint negative with forced mate earns $1.099$ with two labels and one mark removed. Exclude these special actions henceforth. With $u$ cuts, $v$ two-negative responses and $k$ further pair contractions, exactly $u+2v+k$ labels and $u+k$ marks have been removed. A surviving neighboring charge gives over $1.10$, enough also for $b>0$ using $u\ge1$ and the row with $s=x=1$.
+
+Every cut earns at least $2(4p)^{5/2+\sigma-2\ell}>1.0039$, as $\Delta R\le1.70132$. Distinguish three cases by the preceding path analysis.
+
+* At $\Delta R\le1.5$ the gain is at least $1.0568$.
+* At $\Delta R>1.5$ in two triples it deletes neighbors and earns at least $1.0273$.
+* Every other cut shortens a two-edge path between distinct three-arm triples to a pendant edge, turning the far charge into $\sigma$. Both paid $\ell$ since both had a long arm. Call only these cuts mixed in what follows. No such cut destroys neighbors.
+
+A two-negative response increasing $F$ or creating neighbors earns at least $1.0287$. For an increase without creating neighbors the second shrink costs at most $.5+\sigma=.759$, so the gain is at least $1.063$. A cut destroying neighbors earns at least $1.0273$, and $1.0287\cdot1.0273>1.0567$.
+
+#### Main-triple products
+
+Without early triples we may choose any first main triple. In particular there are no early triples with at most one free end or if every triple has at most two arms. Call a main triple partial if it has at most two arms and no return. Such a first main has a slot $0$ or $N$ and slots among $0,N,P,B,2,3,5$. The same product table gives the following bounds.
+
+* A partial first main gives over $1.0339$, and over $1.049$ except for $002$. Without $P$ it gives over $1.068$ except for $002,005$. A partial main without pendants on the other end of a bridge of code $2$ or $5$ gives over $1.0339$ or $1.021$, respectively. Any second main with slot $2$ and no pendants gives over $1.021$.
+* With at most one free end and no two-arm return of length two, a first main gives over $1.018$, including returns. A first main $PBB$ gives over $1.0227$.
+* A return of length at least three with third slot $0$ or $N$ gives over $1.049$. For $i\ge4$ check $2(1.00736)f_N[V_i-16q'_0r^2p^2V_{i-4}]>1.049$ at four and five, then use the positive recurrence. Every cycle except a triangle exceeds $1.068$. Six triangle factors suffice too.
+* The previous no-cut factor $1.04$ outside the direct case increases to $1.041$. The two old exceptions with slot $2$ still use the second factor above $1.021$. A length-two return with slot $5$ gives over $1.04$, and the other end with slot $5$ gives over $1.005$ including returns. Also $1.012^4>1.041$.
+
+#### Two facts about mixed cuts
+
+Call the part before the first cut regular if no two-negative response there earns $1.0568$, raises $F$, or creates neighbors. Use the whole history if there is no cut. An irregular part implies $v\ge1$ and a combined gain for the history of at least $1.0567$ from the step itself or from creating and eventually losing a neighboring pair. Each mixed cut contributes separately.
+
+In a regular part the earlier induction before the first cut gives $F=0$, no neighbors, and only $\ell$ as a positive individual charge. Just before each query or mode stop the number of these charges is at most the number of contractions. There are no one-edge returns, even on three-arm triples. A positive addition making such a return would require a replacement or an uncontracted isolated pair. An ordinary first shrink joins paths or extends an arm. The second must close a cycle or create an isolated pair by the $.778$ bound. The mutual-neighbor case must close a cycle. None creates a one-edge return.
+
+1. **A first mixed cut requires $v\ge2$ unless the prior gain already reaches $1.085$.** With $v=0$ no individual charge can arise. Suppose there was exactly one two-negative response. Before it, all charges and free ends were zero. For gain below $1.085$ the ordinary second shrink must add more than $.67$ since $2r^2(4p)^{\ell+.67}>1.085$. It cannot create an individual $\ell$ or $\chi$. Joining arms gains at most $\ell$ except for a cycle. An extension or return with a neighboring gain adds at most $\chi+\gamma$. A bridge between distinct triples giving a new long third arm gains only $\ell$ there and at most $\gamma$ at the other end. A new free end with a long third arm gains only $.5+\ell$, and a return cannot also give a free end. The first shrink adds at most one $\ell$, while the mutual-neighbor case adds none when closing a cycle.
+
+   Positive additions cannot supply the missing long three-arm triple cheaply. Without spending a free end the only possible offset in adding a pair to two triples is changing a two-arm $\chi$ return to three arms. No such available return exists. Making $\chi$ by spending one free end releases at least $.5-\chi$ unless $\gamma$ also arises. In that exception the two triples are saturated at every position and unavailable until a cut. Giving a triple a long third arm using a free end releases at least $.5-\ell$, and a new three-arm triple spends three free ends. Extending a $\sigma$ arm releases $\sigma-\ell>.23$ for gain over $1.0568$. A new $\sigma$ in the two-negative response required a free end since $\sigma+\gamma<.67$. That creation already earned at least $1.063$, so the product exceeds $1.085$.
+
+2. **After a first mixed cut preceded by a regular part**, suppose all cuts are mixed and no subsequent non-cut step earns $1.0273$. No neighbors can arise since they would persist. Two negatives cannot increase $F$. The ordinary first shrink can add at most one $\ell$, with the same restrictions on second shrinks and the mutual-neighbor case as above. Positive additions can extend a free end or close a cycle. Spending any free end, including one exposed by a mixed cut, to make an individual charge without neighbors releases at least $.5-\sigma>.23$. There is no existing $\chi$ to finance a new charge. Thus a cheap positive join cannot create $\chi$ or $\ell$. Each cheap ordinary second shrink closes a return cycle, consuming $\ell$, or makes an isolated pair that must be contracted before another cut. The far $\sigma$ created in a mixed cut persists. Lengthening its arms loses $\sigma-\ell>.23$ even if the rest of the response uses its full allowance. Another mixed cut needs two $\ell$ triples. Hence the number of $\ell$ charges left plus twice the number of mixed cuts is bounded by the number of contractions. An ordinary cycle consumed a return charged $\ell$, since a $\sigma$ triple has no return.
+
+   We also use the positive-addition argument with $v=0$. Before the first cut all pair paths are one-edge bridges and every triple has at most two arms. That cut can create free ends but no new individual charge. The next cut cannot be mixed without an intervening gain of $1.0568$. Indeed creating the needed charges without existing $\chi$ requires spending free ends as above, and a $\chi$ created together with neighbors is unavailable until a cut.
+
+#### Regular history up to a first mixed cut
+
+For now take $b\le2$. Two prior pair contractions and two two-negative responses are necessary. Thus $s\ge7,x\ge3$. With a second cut $s\ge8,x\ge4$. A second cut of another type or a later step earning $1.0273$ gives $1.0039\cdot1.0273>1.031$. Otherwise fact 2 gives at least four contractions and four two-negative responses. Thus $s\ge14,x\ge6$, and the two mixed cuts give $1.0078$.
+
+With only this one cut, $b=0$. Its shortened arm still meets a triple, and exposing a pending pair on the two other positions would require a one-edge return, as $F=0$ before the cut. A later gain of $1.0273$ suffices, so take the conditions of fact 2. Since $k\ge2$ and $v\ge k$, either $s\ge10,x\ge4$ or $(v,k)=(2,2),(3,2)$. In the latter case at least one two-negative action made a cycle, as each isolated pair made this way was contracted. A cycle persists through mixed cuts and gives at least $1.012$ with $s=9,x=3$.
+
+At $(v,k)=(2,2)$ the far triple has three short arms on distinct paths. The deleted triple must have had another long arm besides the two-edge bridge. Suppose both triples had two other short arms. With no one-edge return these are distinct at each end. The bridge could have been formed only by a first shrink extending an old one-edge arm to a shared label on another triple. Positive joins could not do this with $F=0$, joining arms gives length at least three, and both second shrinks made isolated pairs. At the old endpoint the two other short arms could not both have been present then, as this would give $\sigma$. But the last short arm could not arrive later either. Only a positive addition could supply that short third arm, which would increase the payment from zero to $\ell$. Its first two arms were not a return since the bridge went to a distinct triple. This proves the assertion.
+
+Only the two triples used by the cut carried a charge. If another arm of the deleted triple went directly to the far triple, the remaining long arm now has a free end and its other end on a partial main. Take this partial main first for over $1.0339$. Otherwise the far triple can be taken first with $PBB$, giving over $1.0227$. No early triple occurs since the only three-arm triple has short arms. Subsequent cheap positive additions preserve these short arms and cannot consume a free end attached to a partial triple without paying its half unit, except in an already excluded neighboring creation. This gives $(7,3,1.022)$.
+
+#### No cuts or a single cut without two negatives
+
+When $u=0$ we have $b=0$. An irregular part gives $(2,0,1.0567)$. In a regular part with $k\ge2$ the no-cut estimate gives $(6,2,1.041)$ outside the direct case. If $k=0$ every main is partial without pendants. The first gives over $1.068$ except for $002,005$. Multiply in these cases by the factor at the other end, using $1.0339^2,1.049\cdot1.021>1.068$. For $k=1$ take a partial main first if possible. It gives over $1.049$ except in $002$, when $1.0339\cdot1.021>1.049$. If a main exists but none is partial, there is just one, as every nonpartial main is charged. With no bridges or pendants it has a return of length at least three and third slot $0$ or $N$, sufficient for $(3,1,1.049)$.
+
+With no main use the cycle gains or directly count $t$ isolated triples, $z\le5$ triangles and $a$ free labels. For this direct check take $n=3t+3z+a\le95$ and least mode $d=t+2z+j\le32$ as before. Keep only $3d>n$ since
+$$
+ 3d-n=3D-N-2+2(v-k)\ge1
+$$
+by $N\le3D-3$ and $k\le v$ in the absence of cuts.
+
+For $u=1,v=0$ there were no free ends or charges before the cut. It can expose at most three ends and hence at most one pending pair. At $\Delta R\le1$ its gain alone suffices. Otherwise three ends were exposed and the cut earns $1.0568$. If a pending pair was contracted use $(2,0,1.0567)$ at $b=0$. Else $b\le1$ and at least one of the three ends remains attached to a triple by a path. With only positive additions and no surviving neighbors, individual charges remain zero unless a further gain of $1.0568$ occurs, by fact 2. Thus the attached end gives a partial main and the combined gain exceeds $1.068$.
+
+#### Other cuts with at most two pending pairs
+
+The first cut either follows an irregular part giving at least $1.0567$ in total, or itself earns $1.0568$, as a regular part has no neighbors. For $b=0$ at least two labels have been removed and this suffices.
+
+Let $b=1,2$ and $u\ge2$. Two nonmixed cuts give over $1.085$ if one earns $1.0568$. If both delete neighbors at the smaller gain $1.0273$, an additional $1.0287$ was earned before the first cut. Indeed a neighboring relation there requires two-negative creation or a prior rise of $F$, and an earlier mixed cut would follow an irregular part. Thus $1.0287\cdot1.0273^2>1.085$ suffices.
+
+With at least one mixed cut and at most one other cut the factor $1.0567$ is separate from the mixed cut gain. Also $v\ge1$ unless the total exceeds $1.085$. Otherwise the first cut earned $1.0568$ and fact 2 prevents the next being mixed at such small additional cost. Hence $s\ge4,x\ge2$ with factor over $1.06$.
+
+Let $u=1$, so $v\ge1$ by the cases already treated. For $b=1$ use $(3,1,1.0567)$. For $b=2$ distinguish the cut types.
+
+* For a mixed cut fact 1 leaves $v\ge2$. No neighbors could have arisen since they would persist. A rise in $F$ was needed as zero prior free ends would allow at most one pending pair on the other two positions. This gives $(5,1,1.063)$.
+* For $\Delta R\le1.5$ a regular preceding part is impossible. With neither free ends nor neighbors a two-triple deletion releases at most three ends, a two-pair cut exposes at most one pending pair even when breaking a cycle, and a triple and pair deletion frees at most three ends. A preceding gain of $1.0287$ therefore gives $(3,1,1.07)$.
+* The remaining cut deletes neighbors and earns $1.0273$. A prior gain of $1.0568$ or two prior gains of $1.0287$ suffice. Otherwise exactly one rise in $F$ made the neighbors. Indeed a rise without creating neighbors earns $1.063$. Two-negative creation with no rise earns $1.0568$ by the $.778$ bound. Positive creation needs a prior free end. Any further relation would survive.
+
+  This sole free end was on a pendant arm of the neighboring pair. It stays on that path until deletion, possibly moving by extension. A positive addition using it on another triple earns over $1.0568$ unless it creates another neighboring pair. All positions of the original neighbors have degree two. No two-negative action can remove the free end while preserving the pair. The four released arms and the prior end give five ends, of which the two pending pairs account for four. The remaining path meets a main triple, since a path free at both ends would need two ends. No other triple has a two-arm return of length two. A regular shrink creates only a return of length at least three or a long third arm, the unique rise made a pendant, and positive creation of such a return needs the larger gain or another neighboring pair. There is no early triple. Thus a first main factor above $1.018$ gives $1.0287\cdot1.0273\cdot1.018>1.07$.
+
+#### Three or four pending pairs
+
+For $u=1$ retain the preceding estimates ($v\ge2$ for $b=3$), counting four earlier free ends at $b=4$ to get $v\ge4$ and $1.0287^4\cdot1.0273>1.146$. For $b=4,u=2$ the earlier estimate gives $1.085$ with $s\ge4,x\ge2$.
+
+Take $u\ge2$ for $b=3$ or $u\ge3$ for $b=4$. The final cut before any last contractions earns $1.0273$ or more and cannot be mixed as at least three pending pairs were exposed. By the earlier argument it earns $1.0567$ together with a possible neighbor creation or return-breaking step. None of these steps is mixed.
+
+If the first cut earns $1.0568$ its product with the final cut exceeds $1.085$. If the first deletes neighbors at the smaller gain use the additional pre-cut $1.0287$ as above. If the first is mixed, fact 1 leaves $v\ge2$. If a cut between the first and the final is nonmixed, $1.0568$ there suffices, or two neighbor deletions use the extra $1.0287$ for the final one as above. The extra factor for the final neighbor deletion comes from a non-cut creation. If it instead requires a cut breaking a two-pair return, that cut already earns $1.0568$. Otherwise all earlier cuts are mixed. At $b=3$ this gives $s\ge6,x\ge2$ and $1.0567\cdot1.0039>1.06$. At $b=4$ it gives $s\ge7,x\ge3$ and $1.0567\cdot1.0039^2>1.064$.
+
+#### Replay
+
+Use $3t+2b+6c+a\le95-s$, surviving mark bound $32-x$, and $B=i+\lceil32(.202869t+.095737b+.25)\rceil$ in exterior variance cell $i$. The 750 general profiles use ordinary, slope and residual checks in counts $0,77,673$, with minimum above $.09825375472$ at $(t,b,s)=(18,4,0)$. The 3,449 direct cases have minimum above $.09992428442$ at $(t,z,a,j)=(23,0,24,9)$. Both exceed $.09822$, proving the three endpoints.
+
 ## 7. Exact replay for the uniform bound
 
 Save the next block as `ratio.py` and run `python3 -I ratio.py` with Python 3.10 or later. It uses only the standard library. The script checks the numerical and polynomial comparisons in Sections 5–6. The structural arguments and cited lemmas require mathematical review.
@@ -2956,238 +3112,1089 @@ if __name__=='__main__':
             print('extra',d,n,int(T(d,n)*10**12))
             assert d<=44 and n<=min(128,3*d-3) and T(d,n)<q
     print('All uniform-bound comparisons passed.')
+
+# Further cases for 100N <= 291D. Keep earlier functions import-compatible.
+def endpoint_replay():
+    BMAX=520
+    sigma=F('.259')
+
+    def checks():
+        # The preceding main block checked charge(), variance() and phase_lemma().
+        assert (A,H,S,p,r)==(32,1024,2**52,F('.1937'),F('.8063'))
+        assert 0<ell<chi<sigma<F('.2735') and chi<sigma-2*ell
+        assert F('1.5')+sigma-2*ell==F('1.70132')
+        assert 2-gamma<=F('1.70132') and 1+2*(sigma-ell)<F('1.5')
+        assert lower('1',2+2*sigma)
+        assert lower('1.0039',F('2.5')+sigma-2*ell)
+        assert F('1.0039')**2>F('1.0078')
+        assert F('1.0287')**4*F('1.0273')>F('1.146')
+        assert F('1.04')*F('1.005')>F('1.041')
+        # Machin's identity, using two consecutive partial sums.
+        def atan(n,k):
+            return sum(F((-1)**j,(2*j+1)*n**(2*j+1))for j in range(k))
+        assert F(333,106)<16*atan(5,10)-4*atan(239,11)
+        assert 16*atan(5,11)-4*atan(239,10)<F(355,113)
+        # Ten times the modulus comparison. Convert in y, then in a.
+        u=[[16,-104,249,-90],[48,-80,-53,0],[0,-24,8,0],[0,0,24,0]]
+        columns=[bern(list(v))for v in zip(*u)]
+        for row in zip(*columns):
+            assert nonneg(bern([z*2**k*3**(3-k)for k,z in enumerate(row)]),3)
+        for t,b,lo in [(1,0,202868),(0,1,95736)]:
+            a=law(t,b,F(21,20))[0]+[0]
+            beta=a[1]
+            c=a[0]*a[2]
+            d=abs(a[0]-a[2])
+            v=beta*(1-beta)+4*c
+            assert lo<10**6*v<lo+1
+            ymax=F(21,50)
+            assert 2*v-beta-8*c*ymax>0
+            row=times([1,F(1,3)],[1,-4*v,16*c])
+            row=[F('.85')*v*z for z in row]
+            row[0]-=d*(2*v-beta)
+            row[1]+=d*8*c
+            assert min(bern([z*ymax**k for k,z in enumerate(row)]))>0
+            slope=64*v*c-F('12.8')*c
+            assert 32*c+F('1.6')*v-16*v*v+min(0,slope*ymax)>=0
+        assert 2*r*4*p>F('1.11')
+        assert lower('1.11',F('1.5'))
+        assert lower('1.063',ell+F('.759'),2)
+        assert lower('1.085',ell+F('.67'),2)
+        assert lower('2.17',F('-.335'))
+        assert lower('2.1136',F('-.23'))
+        assert lower('1.11',F(2))
+        for x,y in [
+            (['1.0287','1.0273'],'1.0567'),(['1.0567','1.0039'],'1.06'),
+            (['1.0567','1.0039','1.0039'],'1.064'),(['1.0273','1.0039'],'1.031'),
+            (['1.0227','1.0039'],'1.022'),(['1.0567','1.018'],'1.07'),
+            (['1.0568','1.018'],'1.068'),(['1.0339','1.0339'],'1.068'),
+            (['1.049','1.021'],'1.068'),(['1.0339','1.021'],'1.049')]:
+            v=F(1)
+            for z in x:v*=F(z)
+            assert v>F(y)
+        assert F('1.012')**6>F('1.068')
+        assert F('1.0568')*F('1.063')>F('1.085')
+        assert F('1.063')*F('1.0273')>F('1.07')
+        assert F('1.0287')**2*F('1.0273')>F('1.085')
+        assert F('1.0568')*F('1.0273')>F('1.085')
+        assert F('1.0287')*F('1.0273')**2>F('1.085')
+        assert F('.5')-sigma>F('.23') and sigma-ell>F('.23')
+        assert 1-sigma>F('.67') and sigma+gamma<F('.67')
+        assert F('.5')+sigma==F('.759') and 2*gamma==F('.778')
+        assert F('.5')-ell>F('.335') and F('.5')-gamma==F('.111')
+        print('Endpoint price and Fourier comparisons passed')
+
+
+    def tables(w):
+        mass=[0]*(BMAX+1)
+        err=[0]*(BMAX+1)
+        threshold=156*S//100
+        low=2*A
+        assert F('.199')**2*F('25')<1
+        for i in range(1,ceil(F(22,7)*H)+1):
+            x=F(i,H)
+            x0=x-1/F(H)
+            hi=min(F(1),x*x/4-x**4/48+x**6/1440)
+            lo=sum((-1)**(j+1)*x0**(2*j)/factorial(2*j) for j in range(1,7))/2
+            assert 0<=lo<=hi<=1
+            u=min(lo,F(4,5))
+            step=exp_hi(2*u*(1-(F(1,10)+F(3,10)*u)*u)/A)
+            upper=ceil(4*S*hi)
+            start=(x<=F(7,5))
+            if start:
+                zstep=ceil((F(11,60)-F(w,192))*x**3*S/A)
+                root=int(S*(1-4*hi/3))
+                arm=int(S*(1-2*hi/5))
+                for _ in range(9):
+                    root=isqrt(root*S)
+                    arm=isqrt(arm*S)
+                unit=(root**(24-3*w)*arm**(10*w))//S**(23+7*w)
+            e=S
+            c=S
+            err[0]+=upper
+            for B in range(1,BMAX+1):
+                if start:c=c*unit//S
+                if B>low:
+                    if start and B*zstep<=threshold:
+                        z2=((B*zstep)**2+S-1)//S
+                        num=720*S**3-360*z2*S*S+30*z2**2*S-z2**3
+                        assert num>0
+                        mass[B]+=num*c//(720*S**3)
+                    else:
+                        penalty=min(S,B*zstep-threshold) if start else S
+                        mass[B]-=(penalty*e+S-1)//S
+                e=(e*step+S-1)//S
+                err[B]+=(upper*e+S-1)//S
+        for i in range(BMAX+1):
+            err[i]=F(106*err[i],333*S*H)
+            if i<=low:mass[i]=F('.199')
+            else:
+                assert mass[i]>0
+                mass[i]=min(mass[i-1],F(113*mass[i],355*S*H))
+        return mass,err
+
+    menu=[
+    [(65536, 65537), (87360, 43713)],
+    [(69409, 61666, 65536), (65536, 65538, 65536), (81921, 49155, 65536)],
+    [(67520, 63556, 65536), (70592, 60483, 65536), (71810, 59267, 65536), (75552, 55523, 65536)],
+    [(68353, 62724, 65537), (68931, 62148, 65537), (70051, 61028, 65537), (69442, 61636, 65536), (70882, 60197, 65537), (69376, 61700, 14401, 51138), (75938, 55142, 65537), (69442, 61636, 65537)],
+    [(68770, 62317, 65538), (69379, 61709, 65538), (70019, 61064, 65538), (69412, 61672, 65538), (70758, 60330, 65538), (68256, 62829, 65539), (69412, 61672, 65539), (70500, 60586, 65538), (72166, 58924, 65538)],
+    [(69185, 61902, 165, 65382), (68771, 62318, 65542), (69540, 61545, 65542), (70692, 60395, 65542), (70472, 60620, 65542), (68128, 62958, 4033, 61510), (68930, 62158, 65538), (69635, 61449, 65541), (70472, 60620, 65541), (72232, 58865, 65542), (69255, 61833, 65542)],
+    [(68647, 62448, 65538), (68802, 62288, 65538), (69348, 61745, 65538), (69924, 61170, 65538), (72868, 58222, 65538), (67718, 63376, 65541), (68647, 62448, 65536), (69347, 61740, 65544), (70148, 60949, 65540), (72489, 58607, 65541), (69219, 61867, 65538), (69635, 61457, 65538), (69540, 61548, 65538)],
+    [(68458, 62642, 65537), (69388, 61709, 65537), (69219, 61869, 65537), (70564, 60535, 65537), (70729, 60368, 65537), (68480, 62610, 65541), (68458, 62642, 65541), (69219, 61869, 65541), (70404, 60688, 65537), (70825, 60277, 65545), (69004, 62093, 65537), (69128, 61965, 65537), (70020, 61076, 65537)],
+    [(68546, 62546, 65540), (68779, 62322, 65548), (69635, 61463, 65548), (69860, 61231, 65548), (72137, 58969, 65548), (68672, 62418, 65537), (68546, 62546, 65539), (69899, 61207, 65536), (69892, 61208, 65537), (71433, 59670, 65545), (69444, 61655, 65548), (69860, 61231, 65545)],
+    [(69153, 61937, 65537), (20898, 47818, 2764, 59633, 65537), (69315, 61773, 65537), (69668, 11918, 49523, 65537), (71364, 59727, 65544), (68256, 62833, 65545), (69153, 61937, 65541), (69155, 61933, 65541), (69832, 61267, 65544), (72265, 58837, 65541), (68706, 62385, 65545), (69059, 62028, 65537), (69832, 61267, 65537)],
+    [(68651, 62450, 65541), (68610, 62482, 65541), (68995, 49325, 12791, 65541), (70084, 61012, 65541), (70404, 60693, 65541), (68096, 62994, 65536), (68651, 62450, 65540), (68872, 62221, 65543), (70052, 61045, 65539), (71209, 59889, 65544), (68610, 62482, 65543), (69186, 61901, 65541), (68968, 62125, 65541), (69987, 61112, 65541), (69764, 61332, 65541)],
+    [(68491, 62612, 65537), (60770, 7821, 8623, 53908, 65537), (69155, 61935, 65538), (69636, 61467, 65537), (71625, 59475, 65537), (68576, 62516, 65536), (68491, 62612, 65545), (69197, 61903, 65547), (69444, 61659, 65545), (70377, 60727, 65538), (35682, 32812, 62612, 65543), (69134, 61967, 65537), (69155, 61935, 65537), (69443, 61658, 65536), (69636, 61467, 65545)],
+    [(68683, 62420, 65547), (68834, 62260, 65547), (68931, 62159, 65547), (69828, 61276, 65547), (70372, 60722, 65547), (68608, 62484, 65537), (68647, 62452, 65548), (68941, 62159, 65550), (69449, 47126, 14556, 65548), (70628, 60472, 65540), (68834, 62260, 65545), (68941, 62159, 65539), (68867, 62223, 65547), (70051, 61046, 65547), (69417, 39926, 21786, 65547)],
+    [(68743, 62356, 65543), (68738, 62356, 65543), (69123, 49104, 12885, 65543), (70116, 60988, 65543), (72004, 59090, 65543), (68389, 62708, 65544), (68743, 62356, 65539), (69037, 62069, 65541), (69923, 61180, 65539), (70473, 60631, 65546), (68748, 62356, 65549), (69037, 62069, 65544), (9101, 59918, 62101, 65538), (69379, 61718, 65543), (69316, 61782, 65543)],
+    [(57889, 10631, 62580, 65545), (68973, 62127, 65545), (69070, 62031, 65540), (70116, 60988, 65540), (71044, 60050, 65540), (68288, 62804, 65538), (68522, 62580, 65542), (68973, 62127, 65536), (69411, 61686, 65543), (70345, 60759, 65540), (68940, 62159, 65542), (69037, 62063, 65550), (69070, 62031, 65539), (69411, 61686, 65544), (69539, 61558, 65545)],
+    [(68619, 62484, 65540), (68834, 62261, 65549), (43939, 25262, 61913, 65541), (69924, 61175, 65540), (71460, 59640, 65549), (68038, 63060, 65541), (68554, 62548, 65537), (30856, 37867, 62389, 65546), (69225, 61882, 65548), (70500, 60600, 65540), (68674, 62420, 65545), (39714, 29000, 62389, 65539), (69230, 61881, 65546), (43939, 25262, 61913, 65536), (69539, 61562, 65540)],
+    [(68363, 62740, 65540), (68898, 62197, 65550), (47875, 21166, 62064, 65550), (11587, 57892, 61627, 65550), (71460, 59640, 65540), (68326, 62772, 65545), (68353, 62740, 65542), (68844, 62261, 65536), (69539, 61563, 65541), (69737, 61367, 65541), (68844, 62261, 65541), (68898, 62197, 65540), (69006, 62095, 65544), (61187, 7918, 62006, 65547), (69539, 61563, 65540)],
+    [(68481, 62612, 65540), (68652, 30900, 31573, 65546), (69155, 61942, 65546), (69924, 61175, 65546), (70500, 60600, 65540), (68518, 62580, 65541), (68455, 62644, 65543), (69196, 61910, 65541), (69192, 61910, 65547), (70377, 60727, 65543), (68652, 30900, 31573, 65545), (68706, 62389, 65540), (69192, 61910, 65540), (69507, 61595, 65550)],
+    [(68619, 62483, 65540), (68808, 62292, 65541), (36995, 32045, 62063, 65541), (69476, 61622, 65541), (71620, 59473, 65539), (68326, 62771, 65540), (68641, 62451, 65536), (68744, 62356, 65538), (69417, 61686, 65536), (70243, 60855, 65542), (68680, 13523, 48916, 65540), (68808, 62292, 65540), (68834, 62260, 65536), (69293, 61813, 65548), (69539, 61558, 65549)],
+    [(68513, 62580, 65539), (68802, 1236, 61077, 65539), (69134, 61974, 65539), (69796, 48055, 13277, 65540), (70788, 60307, 65540), (68230, 62868, 65544), (68519, 62580, 65542), (68717, 62389, 65536), (69134, 61968, 65541), (69737, 61367, 65541), (68588, 62516, 65541), (68802, 62293, 65545), (69102, 62006, 65540), (69166, 61936, 65547), (69123, 61968, 65549)],
+    [(68481, 62612, 65540), (68813, 62293, 65540), (69326, 61782, 65543), (69763, 61340, 65539), (71460, 59634, 65543), (68134, 62964, 65544), (68448, 62644, 65541), (68812, 62293, 65550), (69065, 39894, 22171, 65549), (69955, 61144, 65550), (68812, 62293, 65545), (68813, 62293, 65546), (68846, 62255, 65543), (69326, 61782, 65540), (69507, 61595, 65548)],
+    [(68417, 62676, 65537), (68652, 62453, 65540), (69155, 61942, 65537), (69732, 32919, 28477, 65537), (72260, 58835, 65541), (68422, 62676, 65538), (68551, 62549, 65541), (68641, 62453, 65542), (69256, 61846, 65550), (69769, 61335, 65549), (68641, 62453, 65536), (8546, 60076, 62485, 65546), (69134, 61974, 65540), (69155, 61942, 65544), (69251, 61840, 65541)],
+    [(68513, 62580, 65540), (68706, 56655, 5748, 65540), (68942, 62166, 65540), (69891, 61213, 65540), (69444, 61651, 65540), (68389, 62708, 65541), (68519, 62580, 65539), (68776, 62325, 65545), (69506, 61591, 65541), (70121, 60984, 65538), (68648, 49615, 12852, 65538), (68834, 62261, 65542), (68910, 62198, 65540), (47043, 22345, 61719, 65544)],
+    [(68577, 13939, 48596, 65536), (68706, 62388, 65540), (69155, 17045, 44921, 65536), (70147, 60955, 65540), (74403, 56689, 65545), (68294, 62803, 65547), (68422, 62675, 65543), (68716, 62388, 65536), (69069, 62037, 65536), (69539, 61558, 65547), (68684, 62420, 65548), (68973, 7668, 54485, 65540), (3011, 66093, 62005, 65542), (69283, 61818, 65540)],
+    [(68449, 62643, 65542), (67362, 1420, 56046, 6292, 65540), (69005, 62101, 65542), (70435, 60667, 65540), (74083, 57009, 65541), (68134, 62963, 65541), (68458, 62643, 65538), (68904, 62200, 65546), (51369, 17549, 62197, 65545), (69667, 61431, 65547), (68577, 62516, 65542), (68716, 18356, 44056, 65543), (68973, 62136, 65540), (69005, 62101, 65537), (69411, 61686, 65544)],
+    [(61738, 6571, 62804, 65548), (68674, 62421, 65540), (49475, 19694, 61942, 65548), (70211, 60893, 65540), (70595, 60498, 65540), (68134, 62964, 65541), (68330, 62772, 65538), (68647, 62453, 65541), (69134, 61974, 65545), (69961, 61149, 65547), (68716, 62389, 65548), (68674, 62421, 65543), (68802, 62297, 65540), (69134, 61974, 65537), (49475, 19694, 61942, 65540)],
+    [(68394, 62708, 65540), (6536, 61996, 62581, 65540), (21506, 47491, 62105, 65541), (69700, 61393, 65540), (69380, 61715, 65540), (68390, 62708, 65541), (68423, 62677, 65547), (68940, 62166, 65541), (68872, 62230, 65540), (69481, 61623, 65541), (68524, 62581, 65544), (68744, 12277, 50102, 65547), (68898, 62198, 65546), (69507, 61591, 65546)]
+    ]
+    @cache
+    def policies(t):
+        if not t:return [(1,)]
+        previous=policies(t-1)
+        old=policies(t-2)if t>1 else []
+        n=len(previous)
+        rows=[]
+        for recipe in menu[t-1]:
+            u,v=0,0
+            h=[0]*(2*t-1)
+            m=[0]*(2*t-1)
+            k=[0]*(2*t-3)
+            for w in recipe:
+                weight,j=divmod(w,32)
+                assert weight>0
+                if u<4096:
+                    mat,lst=(h,previous[j]) if j<n else (m,previous[j-n])
+                    u+=weight
+                else:
+                    mat,lst=k,old[j]
+                    v+=weight
+                for i,x in enumerate(lst):mat[i]+=weight*x
+            assert u==4096 and v==2048*(t>1)
+            assert 2048**t<=h[-1] and 3*h[-1]<=4*2048**t
+            hi=times([3,3,1],h)
+            lo=times([1,2,1],h)
+            mi=times([2,2],m)+[0]
+            kk=times([2048*x for x in [10,28,28,12,2]],k) if t>1 else hi
+            row=[min(a,b+c,d)for a,b,c,d in zip(hi,lo,mi,kk)]
+            assert min(row)>0 and row[-1]>=2048**t
+            row[-1]=2048**t
+            rows.append(row)
+        return rows
+
+    @cache
+    def weighted(t,b,L):
+        if isinstance(L,F):
+            return law(t,b,L)
+        P=law(t,b,F('1.05'))[0]
+        B=policies(t)[L]
+        for _ in range(b):
+            B=times(B,[1,1])
+        w=(2*p/2048)**t*r**(2*t+b)
+        return P,[v*w*(p/r)**i for i,v in enumerate(B)]
+
+    @cache
+    def variants(t,b):
+        if t>len(menu):return [F(21,20)]
+        vals=[]
+        for k in range(len(policies(t))):
+            q,h,U=data(t,b,k)
+            vals.append((q,U,k))
+        use=[]
+        for a in map(F,("0",".1",".14",".2",".27",".5")):
+            k=max(vals,key=lambda row:row[0]-a*row[1])[2]
+            if k not in use:use.append(k)
+        return use
+
+
+    @cache
+    def slope(t,b):
+        ans=base(t,b)
+        for choice in variants(t,b)[:4]:
+            P,B=weighted(t,b,choice)
+            denP=lcm(*(v.denominator for v in P))
+            denB=lcm(*(v.denominator for v in B))
+            a=[int(v*denP)for v in P]+[0]
+            c=[int(v*denB)for v in B]
+            u=max(a)
+            for i in range(len(P)-1):
+                d=a[i+1]**2-a[i]*a[i+2]
+                z=a[i]*c[i+1]-a[i+1]*c[i]
+                if d<=0 or z<0:continue
+                w=a[i+1]*c[i+1]-a[i+2]*c[i]
+                e=sum(max(0,w*v-z*q-d*y)for v,q,y in zip(a,a[1:],c))
+                ans=max(ans,F(((w-z)*u-e)*denP,d*u*denB))
+        return ans
+    def normbound(d,k):
+        # The squared norm of the residual in y=sin^2(x/2).
+        den=lcm(*(x.denominator for x in d))
+        u=[int(x*den) for x in d]
+        k,j2=divmod(k,4)
+        n=max(len(u)-1,4*k+4)
+        a=[0]*(n+1)
+        t0=[1]+[0]*n
+        t1=[1,-2]+[0]*(n-1)
+        for i in range(len(u)):
+            dot=sum(x*y for x,y in zip(u,u[i:]))*(2 if i else 1)
+            for j in range(n+1):a[j]+=t0[j]*dot
+            t0,t1=t1,[2*t1[j]-(4*t1[j-1] if j else 0)-t0[j] for j in range(n+1)]
+        c=sum(abs(x) for x in u)
+        b=[c*c]
+        for _ in range(2*k):b=times(b,[40,-20,7])
+        for _ in range(2):b=times(b,[640,-80*j2,8*j2+5*j2*j2])
+        b.extend([0]*(n+1-len(b)))
+        coeff=bern([x-640**2*1600**k*y for x,y in zip(b,a)])
+        return nonneg(coeff,n)
+
+    @cache
+    def data(t,b,L):
+        P,B=weighted(t,b,L)
+        q=sum(B)
+        c=[x-q*y for x,y in zip(B,P)]
+        mu=sum(i*x for i,x in enumerate(c))
+        val=[F(0)]*(len(c)+2)
+        for i,x in enumerate(c):
+            val[i+1]+=x-abs(mu)*P[i]
+            val[i if mu>=0 else i+2]+=abs(mu)*P[i]
+        for _ in range(2):
+            for i in range(1,len(val)):val[i]+=val[i-1]
+            assert val.pop()==0
+        return q,val,sum(abs(x) for x in val)
+
+    @cache
+    def residual(t,b,L):
+        q,val,U=data(t,b,L)
+        if not U:return q,U,0
+        assert sum(val)
+        m=sum(i*x for i,x in enumerate(val))/sum(val)
+        v=sum((i-m)**2*x for i,x in enumerate(val))/sum(val)
+        k=min(84,max(0,int(16*v)))
+        while k and not normbound(val,k):k-=1
+        return q,U,k
+
+
+    def test(m,d,target,tilted,mass,err):
+        starvals=[F('.9779')**i for i in range(m//6+1)]
+        rows=[]
+        counts=[0,0,0]
+        lower=[[int(v*S)for v in row] for row in mass]
+        upper=[ceil(v*S)for v in err]
+        for b in range(5):
+            for t in range((m-2*b)//3+1):
+                assert t<=77
+                vt,vb=F('.202869'),F('.095737')
+                delta=ceil(A*(vt*t+vb*b+F('.25')))
+                for sv,x,f0 in tilted[b]:
+                    n=m-sv-3*t-2*b
+                    if n<0:continue
+                    caps=[]
+                    for c in range(n//6+1):
+                        count=maxex(n,d,t,b,x,c)
+                        if count>=0:
+                            caps.append((c,ceil(A*(p*r*count+F('.3042')*c))))
+                    if not caps:continue
+                    def stars(i):
+                        return starvals[max(c for c,h in caps if h>=i)]
+                    factor=stars(0)
+                    cap=max(h for c,h in caps)
+                    f=F(f0)
+                    def frac(j):
+                        return min(7,8*A*(202868*t+95736*b)//(1000000*j))
+                    def pi0(j):return mass[frac(j)][j]
+                    Q=base(t,b)
+                    method=0
+                    if f*pi0(cap+delta)*Q*factor<=target:
+                        Q=slope(t,b)
+                        method=1
+                    answer=pi0(cap+delta)*Q*factor
+                    if f*answer<=target:
+                        lines=[residual(t,b,L) for L in variants(t,b)]
+                        rounded=[(int(q*S),ceil(norm*S),k)for q,norm,k in lines]
+                        cells=[]
+                        for i in range(cap+1):
+                            pi=pi0(i+delta)
+                            low=lower[frac(i+delta)][i+delta]
+                            z=max(q*low-upper[max(0,i-1)+A*k//16]*norm for q,norm,k in rounded)
+                            z=F(z,S*S)
+                            cells.append(max(pi*Q,z)*stars(i))
+                        answer=min(cells)
+                        method=2
+                    rows.append((answer*f,t,b,sv))
+                    counts[method]+=1
+        val,t,b,sv=min(rows)
+        print(m,len(rows),counts,int(val*10**12),(t,b,sv))
+        assert val>target
+
+    last={
+    0:[(0,0,'1.068'),(2,0,'1.0567'),(3,1,'1.049'),(6,2,'1.041'),(7,3,'1.022'),(9,3,'1.012'),(10,4,'1.0039')],
+    1:[(0,0,'1.11'),(1,1,'1.068'),(3,1,'1.0567'),(8,4,'1.031'),(14,6,'1.0078')],
+    2:[(0,0,'1.11'),(1,1,'1.099'),(2,2,'1.085'),(3,1,'1.07'),(4,2,'1.06'),(5,1,'1.063'),(8,4,'1.031'),(14,6,'1.0078')],
+    3:[(0,0,'1.11'),(1,1,'1.099'),(2,2,'1.085'),(5,1,'1.085'),(6,2,'1.06')],
+    4:[(0,0,'1.11'),(1,1,'1.099'),(3,3,'1.085'),(4,2,'1.085'),(9,1,'1.146'),(7,3,'1.064')]}
+
+    def products():
+        # All numerical table entries from the original B proof, in millionths.
+        codes='0NPBE234IJ5'
+        f=dict(zip(codes,[F(i,10**6) for i in (1000000,951148,794950,812999,860238,946148,879999,890104,883658,886419,907157)]))
+        q=dict(zip(codes,[F(i,10**6) for i in (806420,592956,446419,446419,629036,697531,557529,620728,557529,571418,648291)]))
+        g1,g2,g3=map(F,('.06831','.00736','.025906'))
+        g1+=1;g2+=1;g3+=1
+        for g,s in [(g1,sigma),(g2,ell),(g3,chi)]:
+            assert g**s.denominator*(4*p)**s.numerator<1
+        v=[F(1),2*(1-r*r)]
+        for i in range(2,6):v.append(2*p*v[-1]+4*p*r*v[-2])
+        assert 2*p+4*p*r>1 and min(v[2:])>4*p and v[4]>v[5]
+        S=2*v[1]**3*(1-(r/(1+r))**3)
+        x=F('1.5')+sigma
+        assert (S/F('.9779'))**x.denominator>(4*p)**x.numerator
+        assert f['N']<=2*(1-r**3)
+        for i,a,b in [(1,'B','E'),(2,'2','2'),(3,'3','4'),(3,'I','J'),(5,'5','5')]:
+            assert f[a]*f[b]<=v[i]
+        for i,a in [(1,'P'),(2,'2'),(3,'3'),(3,'I'),(5,'5')]:
+            assert 4*p*f[a]**2<=v[i]**2
+        d=lambda x:r*(1-x)/(1-r*x)
+        D=lambda x:r*x/(p+r*x)
+        low=D(1-r*r)
+        assert q['0']>=r and q['N']>=low
+        a=r;u=low;b=r;j=D(1-(r/(1+r))**2)
+        for i in range(1,5):
+            u,b=d(b),d(u)
+            a=d(a);j=d(j)
+            if i==1:assert a<=min(q['P'],q['B']) and b<=q['E']
+            if i==2:assert b<=q['2']
+            if i==3:assert a<=min(q['3'],q['I']) and b<=q['4'] and j<=q['J']
+        m=F('.59')
+        assert m<=u<=b<=q['5'] and d(q['5'])>=m and d(m)<=q['5']
+        count=0
+        for a,b,c in multisets(codes,3):
+            if a+b+c in ('000','PPP','PP3','PP4'):continue
+            g=1 if a in '0N' else g1 if all(x in 'PBE' for x in (a,b,c)) else g2
+            val=2*g*f[a]*f[b]*f[c]*(1-q[a]*q[b]*q[c])
+            assert val>1
+            if all(x in '0NB235' for x in (a,b,c)):
+                assert val>(F('1.033') if a+b+c=='002' else F('1.041'))
+            if '2' in (a,b,c) and all(x in '0NBE2345' for x in (a,b,c)):
+                assert val>F('1.021')
+            if '5' in (a,b,c) and all(x in '0NBE2345' for x in (a,b,c)):
+                assert val>F('1.005')
+            st=a+b+c
+            if set(st)<=set('0NPB235'):
+                if st.count('P')<=1:assert val>F('1.018')
+                if '0' in st or 'N' in st:
+                    assert val>F('1.0339')
+                    if st!='002':assert val>F('1.049')
+                    if st not in ('002','005') and 'P' not in st:assert val>F('1.068')
+            if set(st)<=set('0NBE2345') and ('0' in st or 'N' in st):
+                if '2' in st:assert val>F('1.0339')
+                if '5' in st:assert val>F('1.021')
+            if st=='PBB':assert val>F('1.0227')
+            count+=1
+        assert count==282
+        miss=F('.46')
+        for i in [4,5]:assert 16*r*r*p*p*v[i-4]<miss*v[i]
+        for i,y in [(1,0),(2,4*r*r*p/v[2]),(3,8*r*r*p*p/v[3]),(5,miss)]:
+            for a in codes:
+                g=g3 if i==2 and a in '0N' else g2
+                val=2*g*v[i]*f[a]*(1-y*q[a])
+                assert val>1
+                if a in '0NPB235' and (i!=2 or a not in '0N'):assert val>F('1.018')
+                if a in '0N' and i==3:assert val>F('1.049')
+                if a=='2':assert val>F('1.021')
+                if a=='5':assert val>F('1.005')
+                if a in '0NB235' and (i!=2 or a not in '0N2'):assert val>F('1.04' if i==2 and a=='5' else '1.041')
+                if i==2 and a=='2':assert val>F('1.033')
+        assert F('1.033')*F('1.021')>F('1.041')
+        for i in (4,5):
+            assert 2*g2*f['N']*(v[i]-q['0']*16*r*r*p*p*v[i-4])>F('1.049')
+        cycles=[F(2),2*p]
+        for i in range(2,6):
+            cycles.append(2*p*cycles[-1]+4*p*r*cycles[-2])
+            assert cycles[i]>(4*p)*(F('1.012') if i==3 else F('1.068'))
+        assert F('1.012')**4>F('1.041')
+        print('table checks',count,44)
+    def direct(m,d,target):
+        vals=[]
+        a,h=p.numerator,r.numerator
+        for t in range(m//3+1):
+            P=primitive(law(t,0,F('1.05'))[0])[0]
+            rows=[primitive(weighted(t,0,k)[1]) for k in variants(t,0)]
+            for c in range(6):
+                ext=[1]
+                for _ in range(c):ext=times(ext,[3*h,a])
+                y=times(P,ext)
+                for n in range(m-3*t-3*c+1):
+                    j=y.index(max(y))
+                    if j+t+2*c<=d-1 and 3*(j+t+2*c)>3*t+3*c+n:
+                        cand=max(F(dot(u,ext,j),v*sum(ext))for u,v in rows)
+                        vals.append((cand*F('1.012')**c,t,c,n,j))
+                    ext=times(ext,[h,a])
+                    y=times(y,[h,a])
+        print('direct',m,len(vals),int(min(vals)[0]*10**12),min(vals)[1:])
+
+        assert min(vals)[0]>target
+
+    checks()
+    products()
+    extra=[(d,n) for d in range(23,34) for n in range(29*d//10+1,291*d//100+1)]
+    assert extra==[(31,90),(32,93),(33,96)]
+    mass=[]
+    for w in range(8):
+        table,err=tables(w)
+        mass.append(table)
+    q=F('.09822')
+    for d,n in extra:
+        assert 3*d-3==n and T(d,n)<q
+        print('T',d,n,int(T(d,n)*10**12))
+    direct(95,33,q)
+    test(95,33,q,last,mass,err)
+    print('All three endpoint comparisons passed.')
+
+if __name__=='__main__':
+    endpoint_replay()
 ```
 
 </details>
 
-## 8. A logarithmic error at the boundary
+## 8. A lower bound for large populations
 
-Use the notation and results of [Wu and Peng v2.0.0](https://doi.org/10.5281/zenodo.25121706), abbreviated WP. All logarithms are binary except $\ln$. Let $p$ be the root in $(0,1/2)$ of
+The next two sections can be checked independently of the finite search. Let $g$ be the number of unmarked labels, with $1\le g\le 2d$. Use binary logarithms except where $\ln$ is written. Put
 $$
- 8p^3-24p^2+25p-4=0.
+ p=.193532,\quad r=1-p,\quad a=-\log p,\quad b=-\log r,\quad
+ k=\frac{1-b}{a-1},\quad \beta=1-k,\quad E(g)=2\log(2g+2)+28.
 $$
-Put $a=-\log p$, $b=-\log(1-p)$, $k=(1-b)/(a-1)$ and $\beta=1-k$. For all $1\le g\le 2d$ we obtain
-$$
- M(d,d+g)\ge
- \min\{d+g-1,\ \min(2d+\beta g,ad+bg)-32\log(2g+2)\}.
-$$
-In particular,
-$$
- M(d,3d)\ge (a+2b)d-32\log(4d+2).
-$$
-This retains the leading constant $a+2b=2.989366031730137\ldots$ of [WP Theorem 1](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L80-L124), improving the error there from $O(\sqrt{d\log d})$ to $O(\log d)$. The proof is an extension of WP, independent of the small finite cases.
 
-### The change to prescribed-excess counting
+**Claim.** Under the mathematical inputs from [Wu and Peng, v2.0.0](https://doi.org/10.5281/zenodo.25121706) (WP) identified below,
+$$
+ M(d,d+g)\ge\min\{d+g-1,\ \min(2d+\beta g,ad+bg)-E(g)\}.
+$$
+This gives a sufficient limiting ratio $1+1/k=2.985468198766784\ldots$. In particular,
+$$
+ M(d,3d)\ge (a+2b)d-2\log(4d+2)-28,\qquad
+ a+2b=2.989977573710602\ldots .
+$$
 
-We use [WP's prescribed-excess construction](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L501-L848). Its marked components are $t$ isolated positive triples of type $T$ and $s$ isolated stars of type $S$, each a positive triple joined to three distinct outer labels by positive pairs. Write $N=t+s$, and let $m$ be the initial number of labels. Excess is the number of ones in these components beyond the compulsory $t+3s$. For a fixed exterior weight with $B_{\rm ext}$ exterior words and required excess $i$, we will prove the lower bound
-$$
- \log B_{\rm ext}+L_{t,s}(i)-2\log(m+1)-150-38\max\{0,\ln(N/1195)\}. \tag{1}
-$$
-Here $N>0$. For $N=0$ ordinary exterior counting suffices. The transform $L$ uses the following smooth bonuses, which agree in value and first derivative with WP's at $p$.
+WP obtained a limiting ratio $2.984575189282555\ldots$ with a loss of order $\sqrt{d\log d}$ at $3d$. Our [earlier version, desk 20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) gave a logarithmic loss with coefficient 32 at WP's original price and used a separate argument for a small increase in the ratio. Here a single proof gives both improvements. The counting argument uses at most two components of any query, pays for the variation in conditional probabilities without partitioning them into narrow intervals, and chooses an exterior count near the mean excess. The adversary in Section 9 gives extra weight to isolated triples by choosing among five prices.
 
-For $z=q/(1-q)=2^y$ put
+### Counting with prescribed excess
+
+Retain [WP's marked components and auxiliary law](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L501-L848). A positive clause means that the indicated set is known to contain at least one mark. Here the word "component" refers to one of the following designated isolated components.
+
+* Each of $t$ components of type $T$ consists of one positive triple.
+* Each of $s$ components of type $S$ consists of a positive inner triple and three positive pairs, joining its positions to distinct outer positions.
+
+Write $N=t+s$. Excess is the number of marks on these components beyond the compulsory $t+3s$. Each remaining label belongs to the exterior. Given a feasible exterior word $e$, the fixed total prescribes an excess $i(e)$ in the full integer interval $[0,2t+3s]$. At a fixed exterior weight let $B_{\rm ext}$ count the exterior words and $i$ denote their common required excess.
+
+For $z=2^y=q/(1-q)$ use
 $$
- \begin{aligned}
- G_T(z)&=3+3z+z^2,& G_S(z)&=(2+z)^3-1,\\
- W_T(q)&=-\log(1-q/4)-(q-p)^2,&
- W_S(q)&=.2q(1-q)-.002-(q-p)^2,\\
+\begin{aligned}
+ G_T(z)&=3+3z+z^2, &G_S(z)&=(2+z)^3-1,\\
+ W_T(q)&=-\log(1-q/4)-(q-p)^2, &
+ W_S(q)&=.2q(1-q)+.0014-(q-p)^2,\\
  f_A(y)&=\log G_A(z)+W_A(q),&
- F(y)&=t f_T(y)+s f_S(y),\\
+ F(y)&=tf_T(y)+sf_S(y),\\
  L_{t,s}(i)&=\inf_y(F(y)-iy).
- \end{aligned}
+\end{aligned}
 $$
-Both bonuses are bounded above by the corresponding WP bonuses everywhere, since $.18<p<.2$. Write $m_A(q)$ and $M_A(q)$ for the derivatives in $y$ of $\log G_A(z)$ and $f_A(y)$ respectively. Define $J(q)=tM_T(q)+sM_S(q)$, with inverse $\theta$ for $N>0$. In particular
+Let $m_A,M_A$ be the derivatives in $y$ of $\log G_A(2^y),f_A(y)$ and let $J=tM_T+sM_S$. With $v=q(1-q)$ and primes denoting differentiation in $q$,
 $$
  m_T=\frac{3q-q^2}{3-3q+q^2},\qquad
  m_S=\frac{3q(2-q)^2}{7-9q+3q^2},\qquad
- M_A=m_A+(\ln 2)q(1-q)W'_A(q).
+ u_A=(\ln2)W_A',\quad M_A=m_A+vu_A.
 $$
-Hereafter primes on functions of $q$ denote differentiation in $q$. The replay checks
-$$
- 1.24\le M_A'\le10,\quad |M_A''|\le\min(M_T',M_S')^3,\quad
- M_A(.027)\le m_A(.04),\quad M_A(.88)\ge m_A(.85).
-$$
-Also $M_A(0)=0$, $M_T(1)=2$, $M_S(1)=3$. Thus the two curvature estimates of [WP, lines 549–578](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L549-L578) hold unchanged, using the same derivative bounds. In particular the excess-dependent price at the minimizer is $q=\theta(i)$.
+The ordinary component law assigns each word probability $z^{\rm excess}/G_A(z)$. Its excess has mean $m_A$ and variance $v m_A'$ by differentiation. The checks below give $1.24\le M_A'\le10$, $0<m_A'$ and $vm_A'\le.75$. Also $M_A(0)=0$, $M_T(1)=2$, $M_S(1)=3$. Thus for $N>0$ the minimizing price is $q=J^{-1}(i)$, using limits at endpoints.
 
-Retain the [auxiliary exterior law of WP, lines 671–818](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L671-L818). Each exterior word $e$ with completions prescribes excess $i=i(e)$. The tree must work on the full family with its positive clauses and fixed total, even when we privately condition the auxiliary law $P$. Keep track of
+We prove the depth bound
 $$
- \mathcal L=H(P)+\mathbb E L_{t,s}(i),\quad
- V=\operatorname{Var}(i),\quad \Phi=2V/N.
+ \log B_{\rm ext}+L_{t,s}(i)-A(N), \qquad
+ A(N)\le 21.5+2.15\max\{0,\ln(N/139)\} \quad(N>0). \tag{1}
 $$
-Use $\Phi=0$ when $N=0$. Initially $P$ is uniform on the exterior words at one fixed weight and $\Phi=0$. We will bound each loss in $\mathcal L$ after credit for tests, including the expected increase in $\Phi$.
-
-### Private conditioning and terminal estimates
-
-When $N\le1200$ stop. The ordinary-odds layer bound of WP costs $\log(m+1)$ plus at most $N/8\le150$ in bonuses. Indeed $W_S\le.048$ and the secant bound $-\log(1-q/4)\le q\log(4/3)\le.416q$ gives $W_T\le.416q-(q-p)^2<1/8$. For clarity, at ordinary odds giving integer mean $i$ the rank probabilities are log-concave. Interpolating their logarithms linearly shows that the mean-rank mass has logarithm at least the expected log mass, hence at least $-\log(m+1)$. Use limits at the endpoints. Evaluating the transform at those odds gives the stated loss, and uniform completions conditional on $e$ give the entropy lower bound.
-
-For larger $N$ privately disclose which case holds for $q=\theta(i)$, namely $q\le.027$, $.027<q<.88$ or $q\ge.88$. The first and third cases are terminal with loss at most $\log(m+1)$. The terminal comparisons above put the ordinary odds in the region where the bonuses are nonpositive, just as in WP. In the middle case the support remains in this interval until some components are released. The entire expected entropy cost of these disclosures is at most $\log(2N_{\rm start}+1)\le\log(m+1)$, with $N_{\rm start}$ the initial component count. To see this, index flags by decreasing $N$, writing zero for every continuation or skipped index and the respective sign for a terminal tail. At most one flag is nonzero. At each index, histories reaching that disclosure already specify all earlier flags. On histories skipping the index its flag is determined. Thus the expected conditional entropy paid at this index is at most the entropy of its flag given the preceding flags. Sum by the chain rule. Private conditioning does not increase expected $\Phi$.
-
-At an active node with $V>2N$, privately condition on $Z=\lfloor i/\sqrt{2N}\rfloor$. The old width exceeds $2\sqrt{2N}$, while each bin has width below $\sqrt{2N}$ and variance at most $N/2$. For $w=V/(2N)>1$, the standard-deviation triangle inequality gives $\sqrt{\operatorname{Var} Z}\le\sqrt w+1/2$. Adding independent uniform noise on an interval of length one gives differential entropy $H(Z)$ and variance $\operatorname{Var} Z+1/12$. The Gaussian entropy bound implies
+For $1\le N\le140$ we also have $A(N)\le.111N+5.45$. When $N=0$ exterior counting alone suffices. As in WP, use an auxiliary law $P$ on exterior words admitting completions. The strategy must solve the full family with its current clauses and total, even when we condition the auxiliary law. Write
 $$
- H(Z)\le\tfrac12\log(42w)\le4w-1,
+ \mathcal L=H(P)+\mathbb E L_{t,s}(i),\quad V=\operatorname{Var}i,\quad
+ \Phi=\lambda V/N,\qquad \lambda=.07.
 $$
-where the last bound holds at one and by comparison of derivatives thereafter. The drop in $\Phi$ pays this cost. A split avoiding marked components simply conditions on the answer, paid for by its test and with no increase of expected $\Phi$. No new tail disclosure is needed for these steps at unchanged $N$.
+Take $\Phi=0$ for $N=0$. The quantity propagated is $\mathcal L-\Phi$. Initialize $P$ uniformly at the specified exterior weight, so $\Phi=0$.
+
+### Terminal estimates
+
+At ordinary odds giving integer mean excess $i$, the rank probabilities are log-concave by [WP's interlacing lemma](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L366-L447). The log mass at the mean is at least the expected log mass, by piecewise linear interpolation and concavity. The entropy of the rank is at most
+$$
+ D_N=\tfrac12\log\big(18(.75N+1/12)\big).
+$$
+Indeed add independent uniform noise of length one, which preserves the discrete entropy as differential entropy, and apply the Gaussian variance bound with $2\pi\mathrm e<18$. Evaluating $F(y)-iy$ at these ordinary odds shows that the log number of completions is at least $L_{t,s}(i)-D_N$ less the sum of the bonuses at those odds. Uniform conditional completions therefore give a depth estimate by entropy, also at endpoints by limits.
+
+For $N\le140$ terminate. Both bonuses are at most $.111$, so this loses at most $.111N+D_N<21$ for positive $N$. For $N>140$ privately disclose whether $q=J^{-1}(i)$ is at most $.035$, is at least $.80$, or is between them. For either outside class terminate. The ordinary price is then at most $.0505$ or at least $.75$, respectively, by the checks $M_A(.035)\le m_A(.0505)$ and $M_A(.80)\ge m_A(.75)$. On these two tails both bonuses are at most $-.001$, by concavity and the endpoint values and slopes. The loss there is at most $D_N-.001N$. Conditioning never increases expected $\Phi$. We account for the entropy of these disclosures below.
 
 ### Active splits
 
-Assume $N>1200$, $V\le2N$ and all prices $.027<q<.88$. For a splitting test meeting the components use the [WP release and spare rule](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L740-L817). Release $1\le j\le6$ touched components. If more than six are touched split privately on the tested positions of six, taking $\epsilon=1$ to allow the original full height on a private miss. Otherwise split on the actual answer and put $\epsilon=0$. Let $I$ indicate a miss, $x=\mathbb E I$, and let $C\le2j$ count one contraction per singly tested $T$ and two per $S$ tested only at one outer position.
+In the continuing class all prices are in $(.035,.80)$. Take a first splitting test of an optimal pruned tree. A test avoiding all designated components simply splits $P$, its entropy paid by the test. No new disclosure is needed at unchanged $N$. For a test meeting components use one of two rules, with $j$ the number released into the exterior.
 
-Conditional on $e$, sample the $j$ released words independently with weights proportional to $z^{\rm excess}$ at $q=\theta(i(e))$. On a miss replace each of the $C$ pairs by an independent spare of probability $q$ of one as in WP. Let $B_0$ and $B$ denote the removed excess before and after these replacements. With $J_{\rm rel}=\sum_{\rm touched}M_A$ the remaining excess $i'=i-B$ differs from $J_{\rm rem}(q)=i-J_{\rm rel}(q)$ by at most $3j$. The latter is more than $3j$ from both endpoints since $.027(N-j)>3j$. This also holds with respect to completion feasibility before and during the replacements, using the same range of removed excesses. Thus the original contraction argument applies. The new minimizing price $q'$ satisfies
-$$
- |q'-q|\le\frac{3j}{1.24(N-j)}\le .45\cdot.027.
-$$
-At every $w$ between these prices, $w(1-w)\ge.55q(1-q)$. Write $v=q(1-q)$ locally. Since the derivative of the remaining transform in excess is minus the minimizing log odds, the loss in evaluating it at the old price is bounded above by
-$$
- \frac{(B-J_{\rm rel}(q))^2}{2(\ln2)\cdot1.24(N-j)\cdot.55v}. \tag{2}
-$$
+1. **Require a hit.** If two or more components are touched, take one tested position in each of any two and require a hit on those two positions. Set $j=2$. If just one component is touched and at least two of its positions are tested, require a hit on the tested positions of that component. Do the same for one tested inner position of an $S$. Set $j=1$ in these single-component cases. Given $e$, use the ordinary product law at $q$ conditioned on this required hit, keeping the marginal law of $e$. This restriction forces the queried answer whatever the other tested labels do.
+2. **Use both answers.** The only remaining cases touch one position of a $T$ or one outer position of an $S$, with any exterior positions. Release this component, so $j=1$. Given $e$, draw its word under the ordinary law at $q$ and split on the actual answer. On a miss contract one isolated positive pair. In an $S$ the tested outer position's mate is marked and the two other pairs are isolated, so one pair can be left uncontracted. As in [WP's spare construction](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L740-L817), replace the contracted pair in the auxiliary law by a fresh Bernoulli bit of probability $q$ of one.
 
-**Expected curvature.** The replay checks for $u_A=(\ln2)W_A'$ that
+Write $B$ for the removed excess after any replacement. A spare contributes its bit as excess. Write $J_{\rm rel},J_{\rm rem}$ for the released and remaining portions of $J$. The remaining excess is $i'=i-B$ and
 $$
- v m_A'\le .75,\qquad m_A'>0,\qquad m_A'+6v u_A^2\le6.3.
+ |i'-J_{\rm rem}(q)|=|B-J_{\rm rel}(q)|\le 3j.
 $$
-The mean of one ordinary component is $m_A$ and its variance is $v m_A'$ by differentiation in log odds. Thus, conditional on $e$, independence and Cauchy–Schwarz give
-$$
- \mathbb E[(B_0-J_{\rm rel}(q))^2\mid e]
- =v\sum m_A'+v^2(\sum u_A)^2\le 6.3jv.
-$$
-Conditional on $e$ and a miss the contracted pairs have independent weights $(1,1,z)$. Couple their double indicators and their replacements by independent uniforms per pair, using thresholds $q/(2-q)$ and $q$. The increases are independent Bernoulli variables, given a miss and $e$, with mean $\Delta(q)=q-q/(2-q)=v/(2-q)$. Since $\Delta\le v$, $\Delta^2\le v/8$, and $\Pr(I=1\mid e)\le(2/3)^j$ by WP's one-position bounds,
-$$
- \mathbb E[(B-B_0)^2\mid e]
- \le 2jv(1+(2j-1)/8)(2/3)^j\le1.5jv.
-$$
-Here $\Delta^2\le v/8$ follows from $8q(1-q)\le(2-q)^2$. The conditional $L^2$ triangle inequality now bounds the expected numerator of (2) by $(\sqrt{6.3}+\sqrt{1.5})^2 jv<14jv$. The expected curvature loss is at most $15j/N$.
+Both distances from $J_{\rm rem}(q)$ to the endpoints are at least $1.24(N-j)\cdot.035>3j$, even for $N=141,j=2$. Thus every sampled word has a completion before and after the replacement, with a zero remaining. This also ensures that there are multiple candidates. For a required hit add only the selected positive clause to the exterior. The actual answer is then forced and untouched components stay isolated, even if tested. For the other tests a hit adds the tested clause and a miss substitutes the tested exterior zeros. When this miss releases a component, use the pair contraction of Section 2. The restricted height drops by at least one, or two for a contracted miss. Fixed positions are retained as constants for recovery of the old exterior word.
 
-### Local entropy without a width restriction
+### Gain before curvature and variance
 
-As in [WP, lines 788–817](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L788-L817), put $\delta(q)=-\log(1-q/2)$. The expected child $\mathcal L$ plus the earned tests, less the old $\mathcal L$, is at least
+First evaluate the remaining transform at the old price. At fixed $e$, entropy of the released word plus mean removed excess times $y$ is $\sum_{\rm rel}\log G_A(z)$ under the ordinary law. Conditioning on a required hit adds the log probability of that hit. For an actual miss the isolated pair has weights $(1,1,z)$ conditionally on the other data, and the spare has weights $(1,z)$. With the extra test credited this gives
 $$
- 1-H_2(x)+\mathbb E[I(C\delta(q)-\epsilon)]
- -\mathbb E\sum_{\rm touched} W_A(q)-15j/N . \tag{3}
+ \delta(q)=1+\log(1+z)-\log(2+z)=-\log(1-q/2).
 $$
-The calculation uses the entropy chain rule at each exterior word. The pair replacement gives $1+\log(1+z)-\log(2+z)=\delta(q)$ including the contraction credit. Only the expected curvature estimate has changed here.
+Consequently the expected child $\mathcal L$ at the old price plus tests, less the old $\mathcal L$, has gain $G$ given by
+$$
+ \begin{aligned}
+ G_{\rm required}&=1+\mathbb E\left[\log\Pr(\text{required hit}\mid e)-\sum_{\rm rel} W_A(q)\right],\\
+ G_{\rm actual}&=1-H_2(x)+\mathbb E[I\delta(q)-W_A(q)] .
+ \end{aligned} \tag{2}
+$$
+Here $I$ indicates an actual miss, $x=\mathbb EI$, and $H_2$ is binary entropy. The probability in the first formula is before conditioning. These identities follow by the entropy chain rule, subtracting the entropy of the answer only in the second case.
 
-For a lower bound on (3) keep $C_*\le j$ of the $C$ bonuses. For $j\ge2$ keep only the $h$ singly tested $T$'s. For $j=1$ keep one if any contraction is available. Set $\bar q=\mathbb E q$. Both $W_A$ are concave and $\delta$ is convex with $\delta'\le1.5$. Thus it suffices to use the bonuses $W_A(\bar q)$ and replace $\mathbb E[I\delta(q)]$ by $x\delta(\bar q)$ at cost at most $1.5|\operatorname{Cov}(I,q)|$ for each retained contraction.
-
-Write $c=\operatorname{Cov}(i,I)$. Inverse differentiation gives $|\theta'|\le1/(1.24N)$ and $|\theta''|\le1/N^2$ by the derivative checks. Taylor expansion at $\mathbb E i$ and $|I-x|\le1$ give
+Put $R=\mathbb E(q-p)^2$ and $b_*(q)=-\log(1-q/4)$. Throughout the active interval,
 $$
- |\operatorname{Cov}(I,q)|\le\frac{|c|}{1.24N}+\frac V{2N^2}.
+ W_T-W_S\ge (q/4+q^2/32)/.694-q(1-q)/5-.0014\ge.0045.
 $$
-Also $\operatorname{Var}(q)\le V/(1.24N)^2$ by the Lipschitz bound.
-
-Use [WP's local comparisons, lines 595–674](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L595-L674) at the single price $\bar q$. For $j=1$ and $C_*=1$ they hold for every $x$, since $1-H_2(x)+x\delta(\bar q)\ge-\log(1-\bar q/4)$ and this bounds either bonus from above. For all other cases put $\rho=1-q$, $\nu=\rho/(1+\rho)$ and use
+With $\rho=1-q$ and $\nu=\rho/(1+\rho)$ let
 $$
- n_1=\frac{\rho+\rho^2}{1+\rho+\rho^2},\quad
- n_2=\frac{\rho^2}{1+\rho+\rho^2},\quad
- o=\frac{\nu}{1-\nu^3},\quad
+ n_1=\frac{\rho+\rho^2}{1+\rho+\rho^2},\qquad
+ o=\frac{\nu}{1-\nu^3},\qquad
  l=\frac{\nu-\nu^3}{1-\nu^3}.
 $$
-Let $Q=n_2$ or $l$ for a single remaining case of type $T$ or $S$, respectively. For $j\ge2$ let $Q=n_1^h o^{j-h}$. WP's quadratic test at fixed price gives
+These are the ordinary miss probabilities at a single $T$ position, at an outer $S$ position, and at an inner $S$ position, respectively. They follow by counting orientations, as in [WP, lines 610–628](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L610-L628). Here $o\le n_1\le2/3$. The miss probability for two $T$ positions is $\rho^2/(1+\rho+\rho^2)\le l$, and for two outer positions it is $\nu^2/(1-\nu^3)\le l$. Thus the required hit has probability at least $1-Q$ for $Q=l$ at $j=1$ or $Q=n_1^2$ at $j=2$, in particular at least $5/9$. The replay verifies
 $$
- 2.88(y-1/2)^2+(C_*\delta(\bar q)-\epsilon)y
- \ge\sum_{\rm touched}W_A(\bar q)
- \quad (0\le y\le Q(\bar q)).
+ 1+\log(1-Q)\ge j\left[b_*(q)-\tfrac12(q-p)^2+.08\right]
 $$
-Indeed the grid proof in WP bounds the same expression using a lower price endpoint and upper bounds on the original, larger bonuses.
+using $\ln z\ge1-1/z$ at $z=2(1-Q)(1-q/4)^j$. Hence $G_{\rm required}\ge j(.5R+.08)$.
 
-We have $x\le\mathbb E Q(q)$ by conditional independence. The replay checks $Q''\le2.1j$. For products use $n_1,o\le2/3$, derivatives bounded by $1.01$ in absolute value and second derivatives bounded above by $.01$. Taylor's formula gives $x\le Q(\bar q)+1.05j\operatorname{Var}(q)$. The quadratic has derivative at least $-4$, so this costs at most $4.2j\operatorname{Var}(q)$. Since $1-H_2(x)\ge2.88(x-1/2)^2$, combining the errors and $V\le2N$ bounds the loss before curvature in (3) by
+### Using the quadratic penalty in the bonuses
+
+For an actual answer put $c=\operatorname{Cov}(i,I)$ and $x_p=(2-p)/(4-p)$. We claim
 $$
- (1.21|c|+7)j/N. \tag{4}
+ G_{\rm actual}\ge .5R+\frac{\delta'(p)}{J'(p)}c+.0045\,\mathbf{1}_{A=S}. \tag{3}
+$$
+Set $D(q)=(J(q)-J(p))/J'(p)$. The replay proves for both component types on the active interval
+$$
+ -.45\le\frac{M_A(q)-M_A(p)-M_A'(p)(q-p)}{M_A'(p)(q-p)^2}\le.75,\qquad
+ 1.24\le M_A'(p)\le1.75.
+$$
+Take continuous limits at $p$. These bounds pass to $J$ by positive averaging. Hence $|D(q)|\le1.46|q-p|$ and $V\le\mathbb E(i-J(p))^2\le(2.6N)^2 R$.
+
+For $y=0,1$ we have
+$$
+ (b_*-y\delta)(q)-(b_*-y\delta)(p)
+ \le (b_*'-y\delta')(p)D(q)+.25(q-p)^2.
+$$
+Indeed $b_*''/2\le.071$ and $\delta''/2\ge.18$. For $y=0$ the quadratic coefficient after changing $q-p$ to $D$ is at most $.071+.38\cdot.45$. For $y=1$ it is at most $.071-.18+.421\cdot.75$, using $0<\delta'(p)-b_*'(p)<.421$.
+
+The tangent to $1-H_2$ at $x_p$ gives
+$$
+ 1-H_2(x)\ge b_*(p)-x\delta(p)+2.88(x-x_p)^2
+$$
+by its second derivative. Use $b_*'(p)=x_p\delta'(p)$ and the preceding two bounds with $y=I$. In (2) the remaining first-order term, besides $\delta'(p)c/J'(p)$, is $\delta'(p)(x-x_p)\mathbb E D$. Together with $2.88(x-x_p)^2$ it costs at most $(.8\cdot1.46)^2 R/(4\cdot2.88)<.12R$. The unit coefficient of $(q-p)^2$ in $W_T$ therefore gives (3).
+
+### Curvature and the variance change
+
+For $q$ in the active interval let $D_j(q)$ be the minimum of $M_T'(w),M_S'(w)$ for $|w-q|\le 3j/(1.24(N-j))$. All these prices are interior. Write $L_{\rm rem}$ for the remaining transform. Its derivative in excess is the negative minimizing log odds, so the loss from using the old price in (2) is at most
+$$
+ \frac{(B-J_{\rm rel}(q))^2}{(\ln2)(N-j)D_j(q) v}\int_0^1\frac{1-z}{1-r_*z}\,dz. \tag{4}
+$$
+Here $r_*=1$ always works. For an actual answer use $r_*=.33$ at $T$ or $.50$ at $S$. In fact the price $w$ at fraction $z$ of the way in excess from $J_{\rm rem}(q)$ to $i'$ satisfies $|w-q|\le z|B-J_{\rm rel}|/(1.24(N-j))$. Since $\min(q,1-q)\ge.035$, we get $w(1-w)\ge(1-r_*z)v$ using $|B-J_{\rm rel}|\le2$ at a single $T$ and $\le3$ at a single $S$. Integrating the second derivative gives (4). The integral is at most $1/2+r_*/6+r_*^2/12+r_*^3/4$ by expanding the first three geometric terms and using $(1-z)/(1-r_*z)\le1$ on the remainder.
+
+For a required hit, before conditioning on it,
+$$
+ \mathbb E[(B-J_{\rm rel})^2\mid e]\le v\sum_{\rm rel}(m_A'+2vu_A^2)\le2.1jvD_j(q).
+$$
+Use independence, $j\le2$ and the replay. Conditioning on the hit increases this upper bound by at most a factor $9/5$. Moreover $\mathbb E[B\mid e]$ after conditioning is increasing in $q$, since the retained words have probabilities proportional to powers of the odds. Thus $\operatorname{Cov}(i,B)\ge0$, and $\operatorname{Var} B\le9j^2/4$ by its range.
+
+For an actual answer one pair on a miss changes its double-mark probability from $q/(2-q)$ to $q$, an increase $\Delta_1=v/(2-q)$. The other excess on that miss has mean $b_0=0$ for $T$ and $b_0=q/(2-q)$ for $S$, independently of this pair. Put $o_A=n_1$ or $o$ respectively. The miss probability given $e$ is zero or $o_A$. Thus
+$$
+ \frac{\mathbb E[(B-M_A(q))^2\mid e]}{v}
+ \le m_A'+vu_A^2+\frac{o_A}{2-q}\max(0,1+2b_0-2M_A)
+ \le C_A D_1(q),
+$$
+where $C_T=1.33$, $C_S=1.85$. The correction follows by subtracting the squared deviations with the last bit set to zero and one. The last inequality is checked on intervals.
+
+Let $V'$ denote variance of the new excess under the new exterior law in a child. In both rules the cost of replacing the denominator $N$ by $N-j$ in $\Phi$ is
+$$
+ \frac{\lambda jV}{N(N-j)}\le .5j R
+$$
+by the bound on $V$ and $N\ge141$. For a required hit the rest of the variance increase and (4) cost at most
+$$
+ \frac{j}{N-j}\left(\frac{2.1\cdot9}{5\ln2}+\frac{9\lambda j}4\right)<.08j.
+$$
+Thus the gain in (2) covers both costs.
+
+For an actual answer let $q_0=J^{-1}(\mathbb E i)$ and $c'=\operatorname{Cov}(B,I)$. We have $\mathbb E[B\mid e]=m_A(q)+\Pr(I=1\mid e)\Delta_1(q)$. The replay checks that $m_A$ and $m_A+\Delta_1$ increase. For each $e$ compare the right side at $q$ and $q_0$ keeping the conditional probability fixed. Multiply by $i-\mathbb Ei$ and average to obtain
+$$
+ \operatorname{Cov}(i,B)\ge\Delta_1(q_0)c.
+$$
+Total variance of $i-B$ now gives
+$$
+ \mathbb E V'\le V+\operatorname{Var}B-2\Delta_1(q_0)c-4(c-c')^2.
+$$
+The subtracted square uses $\operatorname{Var}I\le1/4$ and vanishes for a constant answer. Put $a_1=(N-1)\delta'(p)/J'(p)+2\lambda\Delta_1(q_0)$. Since $q(1-q)/(2-q)\le.172$ by completing the square, $0\le a_1\le.8/1.24+2\lambda\cdot.172<.67$. Combining with (3), the remaining variance cost involves
+$$
+ -a_1 c-4\lambda(c-c')^2\le .67|c'|+.67^2/(16\lambda).
+$$
+If $h=2$ for $T$ or $3$ for $S$, then $0\le B\le h$, $|c'|\le h/4$ and $\operatorname{Var}B\le h^2/4$. In all, the loss in $\mathcal L-\Phi$ after crediting tests is at most
+$$
+ \frac{1}{N-1}\left(\frac{C_A}{\ln2}\int_0^1\frac{1-z}{1-r_*z}\,dz+
+ \lambda h^2/4+.67h/4+.67^2/(16\lambda)\right)
+ -.0045\,\mathbf{1}_{A=S}\le\frac{2.15}{N}.
 $$
 
-### Paying the local loss by conditional variance
+### Summing along the tree
 
-The replacements give
-$$
- \mathbb E[B\mid e]=\sum_{\rm touched}m_A(q)+C\Pr(I=1\mid e)\Delta(q).
-$$
-The replay checks that $m_T+\Delta$ and $m_S+2\Delta$ are increasing. Since each type contributes at most one or two contractions respectively, $\sum m_A(q)+Cy\Delta(q)$ is increasing for each fixed $y\in[0,1]$. At each $e$ compare its values at $q$ and $q_0=\theta(\mathbb E i)$, with $y=\Pr(I=1\mid e)$. Multiply the difference by $i-\mathbb E i$ and average. This gives
-$$
- \operatorname{Cov}(i,B)\ge C\Delta(q_0)c\ge-2j(.172)|c|,
-$$
-since $\Delta(q)\le3-2\sqrt2<.172$.
+Each release costs at most $2.15j/N\le 2.15\ln(N/(N-j))$. Along any branch with a release the last remaining count is at least 139. The entropy of the private disclosures must also be paid. At each decreasing $N>140$ record zero for continuation or a skipped index, and one of two signs for a terminal tail. A disclosure is made at most once per index. Histories reaching it determine all earlier flags, and skipping that index is known on skipped histories. Hence the expected sum of the disclosure entropies is at most the entropy of this flag sequence by the chain rule. Equivalently, at a reached index we may bound the entropy plus expected remaining loss by the log of the sum of two to the powers of the three remaining loss bounds.
 
-Total variance, $m_A'\le6.3$ and $V\le2N$ give
+There is at most one nonzero flag. For the all-zero sequence the terminal cost is at most 21. For a tail at $N$ the cost is at most $D_N-.001N$. Using $H(F)+\mathbb E c(F)\le\log\sum_f2^{c(f)}$ for a discrete flag sequence $F$, the total of the disclosure and terminal costs is bounded by
 $$
- \operatorname{Var}(B_0)\le .75j+(6.3j)^2\operatorname{Var}(q)\le1.01j.
+ \log\left(2^{21}+8\sum_{N\ge1}\sqrt N\,2^{-.001N}\right)<21.5.
 $$
-We proved $\mathbb E[(B-B_0)^2]\le.375j$. Thus $\operatorname{Var}B\le(\sqrt{1.01}+\sqrt{.375})^2j<2.63j$. For $c'=\operatorname{Cov}(B,I)$ this gives $|c'|\le.811\sqrt j$. Write $V'$ for the variance of $i'$ under the new exterior law in the indicated child. By total variance,
-$$
- \mathbb E V'\le V+2.63j+4j(.172)|c|-4(c-c')^2.
-$$
-Indeed $i'=i-B$. For a nonconstant binary answer the variance of its conditional mean is $(c-c')^2/\operatorname{Var}I$. For a constant answer the subtracted term vanishes.
-
-Since $\Phi=2V/N$ and $V\le2N$, adding (4) to $\mathbb E\Phi'-\Phi$ gives at most
-$$
- \frac{(4+5.26+7)j+2.59j|c|-8(c-c')^2}{N-j}
- \le \frac{23j}{N}.
-$$
-Use $2.59j|c|-8(c-c')^2\le2.59j|c'|+2.59^2j^2/32$, $j\le6$ and $N/(N-j)\le1201/1195$. Including (2), the total per release is at most $38j/N$.
-
-All accounting above can be applied by backward induction in the auxiliary argument. Each active release decreases $N$. Splits avoiding components decrease the available height. A tail disclosure leaves only one continuing class, to which the same disclosure is not repeated at fixed $N$. A variance partition forces the variance condition immediately. The potential telescopes from zero to a nonnegative terminal value. Along any branch with a release, the number of remaining components immediately after the last release is at least $1195$. Thus $\sum j/N\le\ln(N_{\rm start}/1195)$ by summing the successive log ratios. Together with the entropy of the terminal flags and the terminal estimates this proves (1).
+Indeed $2^{D_N}\le4\sqrt N$. With $x=2^{-.001}$ the sum is at most $(1-x)^{-3/2}<1500^{3/2}$ by Cauchy–Schwarz. This also follows by backward induction at each disclosure after setting aside the release bound. The auxiliary recursion terminates because a release decreases $N$ and a split at unchanged $N$ decreases available height. Initially the variance penalty vanishes and finally it is nonnegative, proving (1).
 
 ### Counting at the shifted layer
 
-The change of bonuses preserves $J(p)$ and both $W_A(p)$. Therefore the [stopping rule and overshoot of WP, lines 1279–1306](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1279-L1306) are unchanged. So is WP's product estimate at $p$. We will replace the loss in [WP, lines 1308–1389](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1308-L1389) by $31L_m$, where $L_m=\log(m+1)$.
-
-If $N\le600$, the small-component calculation there gives $\log\pi_d\ge-L_m-.05N\log100$ and the mode bound $d<.82m$. The argument for these inequalities uses $N\le m/3$. Each dropped bonus is at most $.075$ at $p$. Including the pending-pair cost, the total loss is at most $1.64 L_m+.425N\le31L_m$. For the latter inequality use monotonicity of $N/\log(3N+1)$.
-
-Now take $N>600$. Under WP's product law at $p$ conditioned on all positive clauses, let $P_i$ be the probability of component excess $i$, with mean $\mu$ and a mode $r_0$. The distribution is log-concave by WP's interlacing lemma. Its variance $V_0$ is below $.305N$ by the derivative checks. Put $j_0=j(H)$ for the total mode. For a positive integer $h$, log-concavity gives
+Take the counting state of Section 9 on $m_0=d+g\le m$ remaining labels, where $m$ is the starting size. Let $\pi_j$ be the law of the total under Bernoulli $p$ labels conditioned on hitting the clauses $\mathcal H$, with least mode $j_0$. Write
 $$
- P_i\le(P_{r_0+h}/P_{r_0})P_{i-h}\qquad(i\ge r_0+h).
+ \mu=tm_T(p)+sm_S(p),\qquad \Delta=J(p)-\mu.
 $$
-Multiplying by the exterior mass for total $j_0$ and summing compares this part of the mode with the mass at $j_0-h$, which cannot be larger. The reflected argument applies on the other side. Thus at the total mode the conditional probability of $|i-r_0|\ge h$ is at most
+Section 9 gives $0\le d-j_0\le\Delta\le.05N$, $j_0+\Delta-d\le2$ and $b_2\le4$ isolated pairs. With its product estimate (F) we claim a depth lower bound
 $$
- \frac{P_{r_0-h}+P_{r_0+h}}{P_{r_0}}
- \le\frac{1/P_{r_0}-1}{h}
- \le\frac{\sqrt{1+12V_0}-1}{h}.
+ ad+bg-\Gamma_U(\mathcal H)-\Lambda(m),\qquad
+ \Lambda(m)=2L_m+24.9,\qquad L_m=\log(m+1). \tag{5}
 $$
-Use unimodality for the middle bound. For the last, adding uniform noise of length one gives density bounded by $P_{r_0}$. Its variance is at least $1/(12P_{r_0}^2)$ by integrating the tail lower bound $(1-2P_{r_0}x)_+$ against $2x$ about the mean.
 
-Take $h=\lceil2.2\sqrt N\rceil$. The displayed probability is below $.9$. Also $|r_0-\mu|\le\sqrt{3V_0}$. Indeed a finite unimodal law is a mixture of uniforms on integer intervals containing the mode, by decomposing its histogram into horizontal strips. On an interval of length $L$ in index units the distance to its mean is at most $L/2$ from any point in it, and its variance is $L(L+2)/12$. Use Jensen and total variance for the mixture. Hence one excess $i_0$ with
+First the variance of the total is at most $m_0/4$. Given the bit at one position, changing it from one to zero adds up to two shortened clauses on the rest. These are nonempty and can be added successively within the degree bound. The first ratio in [WP's interlacing lemma](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L367-L452) makes each addition stochastically increase the remaining count. Thus the covariance of each bit with the total is at most its own variance. Sum over the bits. For any integer law with peak mass $M$ and variance $V_0$, adding independent uniform noise of length one gives density at most $M$. Its variance is at least $1/(12M^2)$ by integrating $2x(1-2Mx)_+$ about the mean for $x\ge0$. Therefore
 $$
- |i_0-\mu|<(2.2+.957)\sqrt N
+ \pi_{j_0}\ge1/\sqrt{3m_0+1},\qquad -\log\pi_{j_0}\le .5L_m+.8.
 $$
-and its corresponding exterior count have joint mass at least $.1/(m+1)^2$. We used that the total mode has probability at least $1/(m+1)$ and there are at most $m+1$ excesses.
 
-Take the same exterior count, replacing $i_0$ by $i=i_0+d-j_0$. This is feasible, since the excess has full support through at least $2N$, $0\le d-j_0\le.05N$, and $\mu<N$. By the overshoot estimate $|i-J(p)|<3.25\sqrt N$. Thus $|\theta(i)-p|<.108$ by $J'\ge1.24N$. Throughout this interval $1/((\ln2)q(1-q))<19$. Consequently evaluating the transform at $p$ costs at most $19\cdot3.25^2/(2\cdot1.24)<81$ by the same curvature calculation as (2).
-
-Use the [counting identity in WP, lines 1370–1389](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1370-L1389). The selected exterior marginal contributes loss at most $2L_m+\log10$. Adding (1), the curvature loss, and $.64$ for pending pairs yields at most
+For $N\le80$ use [WP's mode bound and extension count](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1308-L1340). A hitting set of size $j>.8m_0$ has at least $3j-2m_0$ removable ones, since each indispensable one uses a distinct witness clause containing a zero and every zero occurs at most twice. Comparing deletions with extensions gives $\pi_j/\pi_{j-1}\le p(m_0-j+1)/(r(3j-2m_0))<1$ at those feasible ranks. Thus $j_0\le.8m_0$ and $d\le.8m_0+.05N<.82m_0$ since $3N\le m_0$. Upward closure gives $\pi_{j+1}/\pi_j\ge(p/r)(m_0-j)/(j+1)\ge.18p/r>1/25$ from $j_0$ to $d$. There are at most four steps. The log count $ad+bg+\log Z_p(\mathcal H)+\log\pi_d$ suffices for (5) by (F), as each dropped bonus is at most $.075$ and
 $$
- 4L_m+235+38\max\{0,\ln(N/1195)\}\le31L_m.
+ .5L_m+.8+4\log25+80\cdot.075+.64\le\Lambda(m).
 $$
-For $N\le1195$ use $m\ge3N>1800$. Otherwise use $235<38\ln(3\cdot1195)$ and $4+38\ln2<31$. This proves the shifted-layer lower bound $ad+bg-\Gamma_U(H)-31L_m$, where $\Gamma_U$ is the unchanged WP clause potential.
 
-### Transfer and thresholds
-
-Apply [WP's transfer, lines 1391–1515](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1391-L1515) with $\Lambda(m)=31\log(m+1)$. The nondecreasing function $E(g)=32\log(2g+2)$ satisfies $E(g)\ge9/8+1+(a-2)+\Lambda(2g)$ for $g\ge6$ and $E(g)\ge1.55g$ for $1\le g<6$. This proves the theorem. At $g=2d$, $k>1/2$ makes $ad+bg$ the smaller linear form.
-
-For $d<n\le c d$ with $1<c<1+1/k$, the smaller linear surplus over $n$ is $d-kg\ge d(1-k(c-1))$. Thus
+For $N\ge81$ write $P_i$ for the law of the excess, independent of the exterior count with law $T_\ell$. Let $h_0=t+3s$. We have
 $$
- d(1-k(c-1))\ge32\log(4d+2)
+ \pi_j=\sum_i P_i T_{j-h_0-i}.
 $$
-suffices for $M(d,n)=n-1$. The table gives sufficient thresholds, alongside those in [WP Table 1](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L181-L199).
+The law $P$ is log-concave by interlacing, has mean $\mu$, and has variance $V_0\le.305N$ by the checks at $p$. For a mode $r_0$, the peak bound above gives $1/P_{r_0}\le\sqrt{1+12V_0}<1.92\sqrt N$. Also $|r_0-\mu|\le\sqrt{3V_0}<\sqrt N$. To see this, split the histogram into horizontal strips. Each is uniform on an integer interval containing $r_0$. For endpoints $L$ apart the distance to that interval's mean is at most $L/2$ while its variance is $L(L+2)/12$. Apply Jensen and total variance.
 
-| $c$ | New $d$ from | WP $d$ from |
-|---|---:|---:|
-| 2.975 | 130,000 | $1.4\cdot10^8$ |
-| 2.98 | 300,000 | $3.6\cdot10^8$ |
-| 2.982 | 520,000 | $8.5\cdot10^8$ |
-| 2.983 | 890,000 | $1.9\cdot10^9$ |
-| 2.984 | $2.7\cdot10^6$ | $1.1\cdot10^{10}$ |
-| 2.9845 | $2.3\cdot10^7$ | $5.7\cdot10^{11}$ |
-| 2.98457 | $3.8\cdot10^8$ | $1.4\cdot10^{14}$ |
-| 2.984575 | $1.3\cdot10^{10}$ | $1.25\cdot10^{17}$ |
-| 2.98457518 | $2.9\cdot10^{11}$ | $6\cdot10^{19}$ |
+Let $i_+=\lceil\mu+1.5\sqrt N\rceil$, $i_-=\lfloor\mu-1.5\sqrt N\rfloor$, using zero masses outside the support. For $h=i_+-r_0$ and $i\ge i_+$,
+$$
+ P_i\le(P_{i_+}/P_{r_0})P_{i-h}
+$$
+by log-concavity. Sum against $T_{j_0-h_0-i}$ to bound this tail of the convolution by $(P_{i_+}/P_{r_0})\pi_{j_0-h}\le(P_{i_+}/P_{r_0})\pi_{j_0}$. Reflect for the other tail. Moving either endpoint $z$ integer steps towards the mode for $0\le z<.5\sqrt N$ can only increase its mass. Hence
+$$
+ \begin{aligned}
+ V_0&\ge(P_{i_+}+P_{i_-})\sum_{0\le z<.5\sqrt N}(1.5\sqrt N-z)^2\\
+ &\ge(P_{i_+}+P_{i_-})N^{3/2}(1.5^3-1)/3
+ \end{aligned}
+$$
+by integration. Thus $(P_{i_+}+P_{i_-})/P_{r_0}\le.305\cdot1.92\cdot3/(1.5^3-1)<.75$. Since $\sum_i P_i=1$, some $i_0$ with $|i_0-\mu|<1.5\sqrt N$ and $P_{i_0}>0$ satisfies
+$$
+ T_{\ell}\ge.25\pi_{j_0},\qquad \ell=j_0-h_0-i_0.
+$$
+This uses the **exterior marginal** directly, saving the cost of specifying an individual excess.
 
-The replay uses exact rational intervals. The cubic gives $p\in[.19368,.19370]$. Five terms of $2\sum_{j\ge0}3^{-2j-1}/(2j+1)$ with the remaining geometric majorant give $\ln2\in[.693,.694]$. The derivative checks use interval substitution on 1,024 equal closed subintervals of $[0,1]$, computing derivatives of $m=f/g$ from $gm=f$ by the product rule. For the table take $k<.503886174431875$ from [WP, lines 1540–1554](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1540-L1554) and bound $\log(4d+2)$ by its ceiling. At each stated threshold the slope on the left exceeds $32/(d\ln2)$, so the comparison persists for larger $d$.
+Keep $\ell$ and replace $i_0$ by $i=i_0+d-j_0$. This is feasible since $\mu<N$ and $0\le i<N+1.5\sqrt N+.05N<2N$. The overshoot gives $|i-J(p)|\le1.5\sqrt N+2$. For $y(q)=\log(q/(1-q))$ and $y_p=y(p)$, write $D_2(u\Vert p)=u\log(u/p)+(1-u)\log((1-u)/r)$. Integrating the derivative of the transform gives
+$$
+ \begin{aligned}
+ F(y_p)-iy_p-L_{t,s}(i)
+ &=\int_{J(p)}^i [y(J^{-1}(z))-y_p]\,dz\\
+ &\le 1.24N D_2\left(p+\frac{i-J(p)}{1.24N}\,\Big\Vert\,p\right).
+ \end{aligned}
+$$
+Indeed $J'\ge1.24N$ lets us replace the inverse by $p+(z-J(p))/(1.24N)$, increasing the absolute integrand on either side. The following bounds satisfy $1.5+2/\sqrt N\le Y$, $Y/(1.24\sqrt N)\le X$, $0<p-X<p+X<1/2$ and $D_2(p-X\Vert p)\le KX^2$.
 
-Run `python3 -I boundary32.py` with assertions enabled to reproduce the derivative, constant and threshold checks.
+| $N$ | $Y$ | $X$ | $K$ |
+|---|---:|---:|---:|
+| 81 to 110 | 1.723 | .155 | 6.42 |
+| 111 to 129 | 1.690 | .130 | 5.92 |
+| 130 to 139 | 1.676 | .120 | 5.76 |
+| 140 and up | 1.670 | .115 | 5.68 |
+
+Since the second derivative of $D_2(u\Vert p)$ is $1/((\ln2)u(1-u))$, decreasing for $u<1/2$, integrating twice gives $D_2(p+x\Vert p)\le K x^2$ for $|x|\le X$. The cost above is at most $KY^2/1.24$.
+
+For the chosen exterior count, [WP's counting identity](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1370-L1389) reads
+$$
+ \log B_{\rm ext}+F(y_p)-iy_p
+ =ad+bg+\log Z_p(\mathcal H)+tW_T(p)+sW_S(p)+\log T_\ell .
+$$
+It follows by factoring the probability of hitting the clauses over the exterior and the components, using $d=\ell+h_0+i$. Apply (1) and (F). With $.8+2+.64=3.44$, the total loss is at most
+$$
+ .5L_m+3.44+A(N)+KY^2/1.24\le\Lambda(m).
+$$
+For the first three rows check the last inequality using $.111N_{\rm hi}+5.5$ for $A(N)$ and $3N_{\rm lo}+1$ for $m+1$. For the last use $21.5+2.15\ln(N/139)$ and $417(N/139)$, with $2.15\ln2<1.5$. This proves (5).
+
+### Arithmetic for Section 8
+
+The accompanying program uses exact rational intervals. It checks global derivative and bonus bounds on 2,048 intervals, using $-\ln(1-x)\le x+x^2/(2(1-x))$ for $x=q/4$ and $.693<\ln2<.694$. The two bonuses are concave by differentiation, increasing at $.0505$ and decreasing at $.75$. For the 765 active intervals of width $.001$, it also bounds the intermediate derivatives in (4) by taking the smallest lower bound on every grid cell intersecting the expanded interval. The secant check cancels $(q-p)^2$ algebraically. For example, if $m=f/g$ and subscripts 1 and 2 denote the derivative at $p$ and second divided difference about $p$, respectively, then $m_2=(f_2-m(p)g_2-m_1(g_1+(q-p)g_2))/g(q)$. The entropy table uses the first 50 odd powers in the expansion of $\ln x$ in $(x-1)/(x+1)$ with a geometric remainder bound.
+
+## 9. The price of an isolated triple
+
+Here we prove the structural part of the lower bound. Throughout this section $\log$ has base two. Write
+$$
+ p=.193532,\quad r=1-p,\quad a=-\log p,\quad b=-\log r,\quad
+ U=a-1,\quad\alpha=a-2,\quad k=(1-b)/U,\quad\beta=1-k.
+$$
+At this price the following are strict rational enclosures.
+$$
+ \begin{aligned}
+ 2.985468198766784 &< 1+1/k < 2.985468198766785,\\
+ 2.989977573710602 &< a+2b < 2.989977573710603.
+ \end{aligned}
+$$
+
+The issue is that a positive triple on three fresh labels costs slightly more than one unit in the probability estimate. We start using the upper responses of [Wu and Peng (WP)](https://doi.org/10.5281/zenodo.25121706) slightly below slope one. At sufficiently high slopes we can answer a test of three fresh labels negatively. This leaves an interval on which to increase the charge for an isolated triple. The product estimate also needs a small extra charge for two triples joined by a path of length three. We distribute the cost over several configurations that precede this path under successive restrictions.
+
+### States and the counting stop
+
+Let $\mathcal H$ be a multiset of positive clauses, each a subset of the remaining $d+g$ labels. Candidates are all sets of exactly $d$ defective labels meeting every clause. A good label has bit zero, a defective one bit one. Degrees count incidences with repetitions. During the construction of the counting state the maximum degree is at most two. Write $Z_p(\mathcal H)$ for the probability of satisfying the clauses under independent Bernoulli $p$ labels, and $j(\mathcal H)$ for the least mode of the total number of defectives conditional on satisfying them. The [interlacing lemma of WP](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L367-L452) applies to arbitrary clause sizes at this degree bound. Adding a clause increases the mode by at most one. Removing a clause or a free label cannot increase it.
+
+Mark the $t$ isolated positive triples and the $s$ isolated stars, each star comprising a triple with one pair from each position to a distinct outside label. Let $b_2$ count isolated pairs. Recompute these counts after each elementary step. We use the stop
+$$
+ 0\le d-j(\mathcal H)\le\Delta,\qquad
+ \Delta=t\,\frac{pr}{4-p}+s(\ln2)pr\,\frac{1-2p}{5}.
+$$
+Both coefficients are in $(0,.05)$. At a first stop we will have $j(\mathcal H)+\Delta-d\le2$ and $b_2\le4$. The product estimate below uses only the central bonuses
+$$
+ W_T(p)=-\log(1-p/4),\qquad W_S(p)=pr/5+.0014.
+$$
+
+### Clauses and charges
+
+Maintain pairs, triples and the four-clauses specified below. Let $e$ count all clauses. A position in at least one clause is occupied. In the multigraph of pair clauses, a nonempty path has two ends and its length is its edge count. Two equal edges form a cycle. An end incident to a triple is an arm of that triple. Other ends are free ends. A label in no clause is a free position. Two arms of one triple on the same path form a return.
+
+Use [WP's charge $R$](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L855-L902) with parameters
+$$
+ \sigma=.2615,\qquad \ell=.02712,\qquad \gamma=.295,\qquad \chi=.10.
+$$
+For clarity, its contributions before our additions are as follows.
+
+* Count $1/2$ per free end and one per cycle.
+* A triple with three arms contributes $\sigma$ for three distinct paths all of length one, and $\ell$ otherwise. A triple with exactly two arms forming a return contributes $\chi$ for length two and $\ell$ for every other length.
+* Count $\gamma$ per unordered pair of neighboring triples, meaning triples sharing one position whose four remaining positions are arms.
+
+To $R$ add the following four charges. A short arm means a path of length one. A private position of a triple has degree one. A terminal triple, denoted by $A$ or $B$, has two short arms on distinct paths. Its third position is specified in each row. A middle triple, denoted by $M$ or $M'$, has the listed incidences and all remaining positions private. In the table $-$ means a shared position of two triples, and $[i]$ a pair path of length $i$ connecting them. All triples in a row are distinct.
+
+| Row | Configuration | Additional charge |
+|---|---|---:|
+| 0 | $A\ [3]\ B$ | $c_0=.0094$ |
+| 1 | $A-M\ [2]\ B$ | $c_1=.00675$ |
+| 2 | $A-M\ [1]\ M'-B$ | $c_2=.00410$ |
+| 3 | $A-M$ | $c_3=.00205$ |
+
+In row 0 or 1 the indicated long arm and the two short arms at either three-armed terminal must be three distinct paths. In row 3 the two unspecified positions of $M$ are private. The far ends of the terminals' short arms are unrestricted, including paths to other triples. Count each occurrence just once, identifying reversal when appropriate.
+
+These configurations are disjoint in their triples. A terminal has exactly two short arms and the remaining position determines where to look next. A middle triple has either a unique shared position and two private positions, or a unique shared position, a unique arm and a private position. The shared position leads to its terminal and the arm, if present, determines the rest of the row. No triple in a row has a neighboring or return charge. The terminals on long arms have individual charge $\ell$. In particular the individual payment at any triple, including any incident additional charge in full, is below $.4$ even when a neighboring and return payment are both present. Consequently $0\le R\le e-t$ as in WP, since ends and cycles use at most one unit per pair, and isolated triples contribute nothing.
+
+A four-clause may be isolated or share one position with one triple, with all other positions private. Each triple meets at most one four-clause. Before a query any such attached four-clause must meet a terminal with two short arms on distinct paths. If this is no longer so, replace the four-clause by a positive triple containing the shared position before the next query, checking the stopping rule after each replacement. This leaves all charges unchanged. The new triple has two private positions and a shared position, and row 3 is excluded by the condition triggering replacement. The four-clause itself never supplies an arm or a triple for any charge.
+
+### Prices
+
+Set
+$$
+ w=.99275,\quad h=1.3237,\quad H=1.333,\quad \tau=.000999,\qquad
+ X=d-kg,\quad A_u=1+u,\quad B_u=1-ku .
+$$
+For $0\le u\le w$ set $\Gamma_u=ue$. On $w\le u\le U$ put
+$$
+ \lambda=\frac{u-w}{U-w},\qquad q=w+(1-w)\lambda,\qquad
+ z=u-q=\alpha\lambda,\qquad \eta=\tau\lambda,\qquad
+ \Gamma_u=q e+zR+\eta t.
+$$
+Here $q$ and $z$ denote local price coefficients. An isolated pair contributes $u$ at every price. By the [isolated-pair lemma of WP](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L322-L363) its contraction removes one defective, leaves a free label, earns one test and drops $A_ud+B_ug-\Gamma_u$ by exactly one. At the top price $\Gamma_U=e+\alpha R+\tau t$.
+
+As in WP let $\Delta d=d-d'$, $\Delta g=g-g'$, while $\Delta e,\Delta R,\Delta t$ denote the new values minus the old. At an upper price the drop under a restriction is
+$$
+ A_u\Delta d+B_u\Delta g+q\Delta e+z\Delta R+\eta\Delta t . \tag{A}
+$$
+The price replay gives the following bounds on the upper interval.
+$$
+ \begin{aligned}
+ 1-q+z(3-\gamma)&\le1,&
+ 1-q+z(5/2+\sigma-2\ell)&\le1,\\
+ 1-q+z(2+2\sigma)+4\eta&\le1,&
+ 1-q+B_u+3z/2+4\eta&\le1,\\
+ B_u+\max(z,\eta)&\le1,& z(3/2+c_0)+\eta&\le1,\\
+ 2B_u+z(1+\ell)&\le1,&
+ 2B_u+z+\eta&\le1,\qquad 2B_u+2\eta\le1 .
+ \end{aligned} \tag{B}
+$$
+These are affine endpoint checks after expanding the maximum. The price replay uses $q=w$ and $z=\eta=0$ at $w$, and $q=1$, $z=\alpha$, $\eta=\tau$ at $U$. Also $c_2=2c_3$ and for $\xi=\max(c_0-c_1,c_1-c_2)=.00265$ one has $z\xi\le\eta$. In particular $zc_3\le\eta$. For two special types of three-position query we use
+$$
+ \begin{aligned}
+ q+\eta&\le1 &&(w\le u\le h),&
+ 3B_u&\le1 &&(h\le u\le U),\\
+ q+zc_3&\le1 &&(w\le u\le H),&
+ 3B_u+z\ell&\le1 &&(H\le u\le U).
+ \end{aligned} \tag{C}
+$$
+
+### Effects on the path charges
+
+We give the details that change [WP's cut, shrink and join argument](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L917-L1048). Turning an attached end into a free end does not change its path length. At a surviving triple at the other end this alone creates no new row. This is the reason for allowing arbitrary far ends on the two short paths of each terminal.
+
+**Cutting two clauses at a tested degree-two position.** Fix the position defective. The cost is $1-q+z(1+\Delta R)+\eta\Delta t$. Always $\Delta t\le4$. Two pairs or triples have at most four other positions in total. In the case of an attached four-clause and a triple the three other positions of the four-clause are private, leaving only the other two positions of the triple. Deleting a triple exposes at most half a unit per arm. At any remaining position a surviving triple losing its shared incidence can gain at most $c_0$ in a newly completed row. No new neighboring or individual arm payment is made merely for losing a shared incidence.
+
+Cutting a pair path can contribute a free end and shorten the far arm of each surviving piece. The gain at that far end beyond the free end is at most $\sigma$. Indeed a shortened arm with a new row has individual and row charges at most $\ell+c_0$. A shortened arm terminating in the new free end cannot create a return. Losing an arm altogether can gain at most $\chi$ from the two remaining arms or a row charge at most $c_0$, with no new free end at that triple. The position losing the arm is private, so no new neighboring charge is possible there. A broken cycle loses its unit.
+
+* For two triples with four other arms the old neighboring payment disappears. Thus $\Delta R\le2-\gamma$ and $\Delta t\le0$. Otherwise $\Delta R\le3/2+c_0$, since each position lacking an arm contributes at most $c_0$ instead of $1/2$.
+* For a pair and a triple, if the other two triple positions are both arms and the far end of a surviving shortened path newly earns $\sigma$, both the deleted and far triples previously had three arms and each paid at least $\ell$. Then $\Delta R\le3/2+\sigma-2\ell$, and $\Delta t\le0$ since the other two positions were arms and the shortened piece persists. With fewer than two other arms the total gain is at most $1+c_0+\sigma$. With two but no new $\sigma$ it is at most $3/2+\max(\chi,\ell+c_0)$, below $3/2+\sigma-2\ell$. In the latter case $\Delta t>0$ requires removal of the last attachment of another triple. This leaves no surviving shortened piece, and the gain is at most $1+\chi$.
+* Two pairs give $\Delta R\le1+2\sigma$. A triple and a four-clause give at most one, by their incidence rule.
+
+These cases are covered by the first three bounds of (B).
+
+**Shrinking a triple.** Setting a degree-one position good replaces a triple with the pair of remaining positions. No new private position of a surviving triple results. In particular no triple becomes isolated. We have $\Delta R\le1$, and
+$$
+ \Delta R\le 1-\xi\quad\text{if the shrunk triple was not isolated}. \tag{D}
+$$
+After the preliminary replacements prescribed above a triple sharing with a four-clause has no degree-one position. For a shrink, an endpoint formerly in no pair either becomes a free end or makes an arm of a surviving triple. The latter gains at most $.4$ including any row, neighboring or return payment. Two new free ends require the shrunk triple to have been isolated. If a path is extended, there can be no shortening at its far end. Any new return or row using that extension is covered at its newly attached end. An extension ending freely creates neither a return nor a new row. Closing a path gains the cycle unit but loses the old return payment of at least $\ell$.
+
+Joining two distinct paths can create a return of length at least three, costing at most $\ell$. It could instead complete row 0. Both old paths then had length one and the far triples had three distinct short arms each. Each falls from $\sigma$ to $\ell$, more than paying $c_0$. Thus a join of two distinct paths still gains at most $\ell$. In these arguments any newly formed row must use the new path, either as a short arm or as the indicated connecting path. No surviving triple gains a shared position or a private position.
+
+**Adding a pair or triple.** When adding a pair at degree-one or free positions with at least one already in a pair, $\Delta R\le0$. Each used free end pays back half a unit, covering an extension to a free position or an arm with possible additional payment at a triple. Joining two paths can create a return or a row, covered by the two released halves. Closing a path uses them for the cycle payment.
+
+When adding a triple at positions of degree at most one, each new arm uses an old free end, covering all new payments if there is an arm. All path lengths stay the same. Any new row must involve the new triple, since no old triple gains a private position and all new sharing involves that triple. If the new triple has no arms, only row 3 can give an increase. This requires one position on a triple with two short arms on distinct paths, and two free positions.
+
+### Two positions on distinct triples
+
+Suppose the tested positions have degree one on distinct triples. Add the pair if $\Delta R\le0$. Its cost is then at most $q$. Otherwise make both positions good. We check that they can be taken in an order for which
+$$
+ z\Delta R+\eta\Delta t\le z(1+\ell). \tag{E}
+$$
+There is no net change in clause count. We first give the orders when the proposed pair would complete three distinct arms at a triple, or create neighboring triples, as in WP.
+
+1. For three distinct arms shrink that triple first. This joins distinct paths and gains at most $\ell$.
+2. For a new neighboring pair with one member already two-armed, first shrink the tested triple with one arm and a position shared with that member. The latter gets a third arm of length at least two. Its ordinary individual gain is at most $\ell$. If this extension also creates row 0, the pre-existing configuration was row 1. Indeed the shared position and one-armed triple just eliminated accounted for one step in the length-three path, and the tested position was private. If the new arm is the length-two connector in row 1, the pre-existing configuration was row 2 by the same reasoning. These are the only possible new rows since the new arm is a third arm and has length at least two. Thus the total gain is at most $\ell+\xi$.
+3. If both members would become neighbors of each other simultaneously, they already share a position and each has one old arm. The two shrinks join those arms through the shared position by two new edges. A cycle gains at most one, a return at the far ends gains at most $\ell$, and any intermediate payment disappears. If the result is a path, its length is at least four, so no new row uses it. This proves (E) in this case.
+
+Here are the additional triggers for a positive $\Delta R$. The newly inserted pair can only be a length-one edge between the two tested triples. If a new row uses it at a three-armed terminal, case 1 applies. If the edge is the middle edge in row 2, then before insertion each side was row 3, since each middle triple had a second private position in place of the connecting edge. The two lost charges pay $c_2$ exactly, so this gives no net increase. In the remaining case a new row uses the edge to give a terminal $A$ its second short arm while $A$ shares a position with a middle triple $M$. Shrink $A$ first. This extends its previous one-edge arm through the shared position to $M$. The latter has at most one other arm and at least one private position after the shrink. If it already had an arm, that arm went to the other terminal or the other middle triple, so it did not belong to the extended path. No return or neighboring payment arises. The new length-two path cannot give a row because its $M$ end now has no shared position and fewer than three arms. Thus this first shrink has gain at most zero. This also covers simultaneous triggers by choosing any such terminal.
+
+For any of the ordered first shrinks the second gains at most $1-\xi$ by (D) unless its triple is isolated. In that exception $\Delta t\le-1$ across the two steps because the first shrink cannot newly isolate a triple. Then $\eta$ pays $\xi z$. This proves (E), and (B) gives cost at most one.
+
+### Completing the replies
+
+Suppose $g\ge4$, $d>j(\mathcal H)$ with $\mathcal H$ the current family of clauses, and no pending isolated pair. Perform any preliminary four-to-three replacements specified above before choosing a new query, checking for a counting stop after each one. On $[0,w]$ use WP's lower response. If possible fix a tested position in an old clause defective, including a four-clause. Otherwise set a free singleton good or impose the positive pair on two tested free positions. Each costs at most one throughout the lower interval.
+
+On the upper interval first handle any tested position of degree two by the cut above. For the remaining tests first suppose that no four-clause is met.
+
+* Set a free singleton or a singleton in a triple good, at cost at most $B_u+z$. In a pair set the singleton good and its mate defective. Since the pair was not isolated its mate belongs to a second clause. Both clauses disappear. The old free end pays back half. Deleting a triple exposes at most one unit at its two other positions, and shortening a pair path exposes at most $1/2+\sigma$. Thus $\Delta R\le1/2$, $\Delta t\le4$ and the fourth bound of (B) applies.
+* For two free positions or one free and one in a triple, make both good at cost at most $2B_u+z$. For two positions of one triple impose their positive pair and discard the triple. The resulting isolated pair and the discarded third position give $\Delta R\le3/2+c_0$ and $\Delta t\le1$. Otherwise, if a tested position belongs to a pair add the tested pair at cost at most $q$. For distinct triples use (E).
+* With at least three positions, at least two occupied, impose a positive triple using at least two occupied positions. This costs at most $q$ since no isolated triple or new bare middle triple of row 3 appears. With exactly one occupied position we can also impose a positive triple using that position unless it is the third position on a triple $A$ with two short arms on distinct paths.
+* For four or more free positions impose an isolated positive four-clause. For an all-free triple impose a positive triple on $[w,h]$ or answer negatively on $[h,U]$, as in (C).
+* In the remaining case there is one occupied position on $A$ as just described, with two or more free positions. With three or more free positions impose a four-clause using that position and three free positions. This is the permitted attached four-clause, at cost $q$. With two free positions impose a positive triple on $[w,H]$, creating row 3, or answer negatively on $[H,U]$. On a negative the shrink joins two distinct paths, gaining at most $\ell$ in $R$ and never increasing $t$. The second line of (C) applies.
+
+When four-clauses are met and there is no tested degree-two position, all their tested positions are private. Use these rules.
+
+* On a singleton set the position good and shrink the four-clause to a triple. The increase is at most $\eta$ for an isolated triple or $zc_3\le\eta$ for row 3 in the attached case. For two positions in the same four-clause impose the positive pair and discard that clause, costing $z$. At a formerly attached terminal the two short arms remain but the third position is now private.
+* For a pair meeting two four-clauses or a four-clause and a free position, make both positions good at cost at most $2B_u+2\eta$. For a four-clause and a triple, first shrink the four-clause as in the singleton case and then shrink the triple, at total cost at most $2B_u+z+\eta$.
+* For the remaining pair case and for larger queries we use a different preliminary restriction. For a selected isolated four-clause choose a positive triple containing the selected positions in it. For an attached four-clause use its three private positions as a positive triple, leaving its former terminal with two short arms and a private position. Each restriction gives one isolated triple, no other new payment and no new private position except possibly the one at that terminal, which cannot become a middle triple.
+* For a four-clause and a pair position perform that restriction and add the tested pair. The new triple is no longer isolated, so the net cost is at most $q$ by the pair join. For a larger query select three tested positions including one in a four-clause. Perform the preliminary restriction on every four-clause meeting the selected positions, then impose the selected positive triple. Every replacement triple is nonisolated at the end. The added triple meets at least one replacement with no arms, so cannot give row 3 without also having an arm or another shared position. The triple join bound applies and the net cost is at most $q$. Keep both occurrences if two clauses coincide.
+
+These rules preserve the stipulated incidences. In an attached four-clause its shared triple has all three positions of degree two before the query, so that triple cannot itself be shrunk or replaced by any degree-one rule. If this triple is deleted, the four-clause is either also deleted or becomes isolated. If it survives but the two short arms change, apply the zero-cost preliminary restriction before another query. This allows a stop at an intermediate family where a four-clause still meets just one triple at an arbitrary single position.
+
+### Feasibility of the replies
+
+Use the stopping rule before every reply and contraction, between separate shrinks and after each four-to-three restriction. A restriction deleting clauses, deleting fixed bits and then adding a clause can increase the mode by at most one. More precisely, the decrease in $d-j(\mathcal H)$ is at most the number of defectives fixed plus the number of new clauses, by deleting affected clauses before removing the now free bits. This sum is at most one in each elementary step. This includes the three-good reply with a shrink, which replaces just one clause. A contraction removes a pair and one defective and adds no clause. Starting at a positive integer gap, we cannot jump below zero. At least one good remains since a reply starts with $g\ge4$ and removes at most three goods. The exact family thus remains nonempty by upward closure. All restrictions lift to candidates of the old family.
+
+If counting interrupts the preliminary restrictions within a query, at most three charges $\eta$ have accumulated, hence at most one unpaid unit. A stop after the first of two shrinks also costs at most one, by the single-shrink bounds. Such a stop is a restriction of the original family, so no answer to the current test is needed. Otherwise the completed reply forces its stated answer and earns one test. The extra four-to-three replacements performed before a new query have zero cost.
+
+At most nine positions belong to the changed clauses of any one elementary step, counting both old and new clauses. Every newly isolated marked component must contain such a position. They are disjoint, so $\Delta$ increases by at most $9\cdot.05$. At the empty start $\Delta=0$, proving the stated overshoot bound at a first visit. Also a cut deleting two triples can expose at most four isolated pairs. A mixed cut exposes at most two at the triple and one on the shortened path. Cutting two pairs, shrinking twice or replacing one clause by a pair can expose at most two. A four-clause has no incident pair, and adding a clause can create at most its own isolated pair. No other step increases this maximum. All pending pairs are contracted before a new query unless counting has begun.
+
+### Product estimate at the new price
+
+For every maintained family, including the intermediate families allowed at a stop, we claim
+$$
+ \log Z_p(\mathcal H)+\Gamma_U(\mathcal H)+tW_T(p)+sW_S(p)+.16b_2\ge0. \tag{F}
+$$
+We give the details of the changes to [WP's product comparison](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1078-L1277). Normalize the probability by a factor of two per clause, accounting for $e$ in $\Gamma_U$. The normalized probability $V_i$ for a path of length $i$ satisfies
+$$
+ V_0=1,\qquad V_1=2(1-r^2),\qquad V_i=2pV_{i-1}+4prV_{i-2}\quad(i\ge2)
+$$
+by conditioning on its first bit. For the zero probability at an exposed end, extending by one independent bit and imposing the new pair sends $x$ to
+$$
+ D_p(x)=\frac{r(1-x)}{1-rx},\qquad v=D_p(r)=\frac{r}{1+r}.
+$$
+Powers of $D_p$ denote iterates.
+
+An isolated pair has $R=1$ and $\log V_1+\alpha+.16>0$. An isolated triple satisfies
+$$
+ -\log[2(1-r^3)]-W_T(p)<.000995<\tau.
+$$
+An isolated star has normalized probability $2V_1^3(1-v^3)$, excluding the all-outer choice, and $R=3/2+\sigma$. The replay checks (F) with $W_S(p)$.
+
+The only additional row payment used here is $c_0$ for an isolated component $C$ in row 0 whose four short paths are pendants to free ends. First impose the four pendant pairs and the joining path. Before the first triple is imposed the zero probability at its joining endpoint is $x_0$. With that triple imposed, the corresponding probability at the other end is $x_1$, where
+$$
+ x_0=D_p^3(r),\qquad x_1=D_p^3\left(\frac{r(1-v^2)}{p+r(1-v^2)}\right).
+$$
+Indeed the two pendant positions at the first triple have probability $1-v^2$ of containing at least one defective before imposing the triple. Starting at this triple with its constraint included and then extending the path gives the second formula. The normalized probability is therefore
+$$
+ Z_C=4V_1^4 V_3 (1-v^2x_0)(1-v^2x_1).
+$$
+The replay also counts all $2^{12}$ words directly and gets the same value. For weights six through twelve the counts are $33,136,204,150,59,12,1$, with no word at smaller weights. We have $\log Z_C+\alpha(2+2\ell+c_0)>0$.
+
+Remove the independent components just treated. Discard all other row and neighboring payments. Splitting a shared position into independent copies, one at each occurrence, lowers or preserves the probability of satisfying all clauses. Conditional on the other bits, the difference at the two affected clauses is $pr$ times the product of their nonnegative increments when that position changes from zero to one. Split each position shared between a four-clause and a triple. Each split produces an isolated four-clause and can create at most one newly isolated triple. The four-clause pays for this triple even without an isolated-triple charge or bonus, since
+$$
+ 2(1-r^4)>1,\qquad 2(1-r^4)\,2(1-r^3)>1.
+$$
+No path attachment changes and no new three-armed triple is made, so no new isolated star or $C$ appears. In the actual counting family the four-clauses stay in the exterior. Splitting serves only the product comparison.
+
+For the remaining shared triple positions keep an inclusion-minimal set of sharing edges covering the triples without arms. Split the other shared positions. Each retained edge has an armless endpoint meeting no other retained edge, by minimality. Thus each component of retained edges is a star with armless leaves. Designate one armless end as leaf in the single-edge case. Impose pair paths first, then these leaves, then the remaining main triples. The main triples have disjoint position sets. Each leaf contributes $2(1-r^3)$, leaving zero probability $n_1=(r+r^2)/(1+r+r^2)$ at the position shared with the center. All path ends and individual triple payments are preserved. The recurrence and $2p+4pr>1$, $V_4>V_5$ show that $V_i\ge V_5$ for $i\ge4$. Pure paths of length at least two have $V_i>4p=2^{-\alpha}$, which suffices with the two free ends. Cycles have the same unit payment and splitting one vertex reduces them to such paths.
+
+Impose first the main triples with two one-edge pendants and a third arm of length three. Call these triples early and break ties arbitrarily. In the following table $f$ is a lower factor assigned to a position and $q'$ an upper bound on its conditional zero probability. The earlier and later positions refer to the order of imposing the main triples. A three-edge path with a free end uses the earlier role for its attached position.
+
+| Code | Position | $f$ | $q'$ |
+|---|---|---:|---:|
+| 0 | Neither path nor retained leaf | 1 | .806468 |
+| N | Retained armless leaf | .950961 | .592977 |
+| P | One edge to a free end | .794706 | .446434 |
+| B | One edge between triples, earlier | .813482 | .446434 |
+| E | One edge between triples, later | .859537 | .629096 |
+| 2 | Length two | .946018 | .697590 |
+| 3 | Length three, earlier and non-early | .877926 | .557557 |
+| 4 | Length three, opposite code 3 | .891797 | .620779 |
+| I | Length three, earlier and early | .889852 | .557557 |
+| J | Length three, opposite code I | .879845 | .571449 |
+| 5 | Length at least four | .906836 | .648347 |
+
+For distinct attached ends the factors multiply to at most $V_i$. For a free end the corresponding check is $4p f^2\le V_i^2$, since the free end supplies half a unit in $R$.
+
+The zero bounds hold even after exposing earlier positions of the same main triple as zeros. An impossible prefix has miss probability zero. Otherwise remove the path and any already imposed far triple. With its far triple absent the starting zero probability is $r$. Reimposing the far triple changes this to $rH_0/(p+rH_0)$ where $H_0$ is the probability of hitting one of its two other positions. Neither of those positions is among the exposed zeros, and the remaining constraints after substitution are increasing. Conditioning those two positions to be zero can only decrease the probability of those constraints. Thus $H_0\ge1-r^2$, and the starting probability lies in $[n_1,r]$. For code J the other two positions have independent pendant pairs, giving $H_0=1-v^2$. Apply $D_p^i$ to the endpoints of the starting interval, using its monotonicity. For all lengths from four onwards the replay checks the invariant interval $[.59,.648347]$.
+
+For a main triple with no return the normalized lower factor is
+$$
+ 2G f_1f_2f_3(1-q'_1q'_2q'_3).
+$$
+Use $G=1.069240$ for three one-edge arms, $1.006967$ for any other three arms, and $1$ otherwise. The first two factors are below $2^{\alpha\sigma}$ and $2^{\alpha\ell}$ respectively. The row $000$ is excluded by the armless-leaf construction, $PPP$ is an isolated star, and $PP3,PP4$ are excluded by the early order. Also $PPJ$ would join two early triples with four pendants, exactly the component $C$ removed above.
+
+For a return of length $i$ the path is independent of the third position before imposing this triple. On a hit path the conditional probability of two zero endpoints is
+$$
+ b_1^*=0,\quad b_2^*=4r^2p/V_2,\quad b_3^*=8r^2p^2/V_3,\quad
+ b_i^*=16r^2p^2 V_{i-4}/V_i\quad(i\ge4)
+$$
+by forcing their neighbors defective. For $i\ge4$ this is at most $.46$ by the checks at four and five and the same positive recurrence for numerator and denominator. The normalized factor is bounded below by $2G V_i f(1-b_i^* q')$, where $f,q'$ are for the third position. Take $G=1.025932<2^{\alpha\chi}$ for a return of length two with no third arm and $G=1.006967$ otherwise. For lengths at least four use $V_5$ and $.46$ in this lower bound.
+
+All 281 remaining distinct-path rows and the 44 return rows give factors above $1.0009$. Multiplying in the order of imposition proves (F). The rational checks in the two programs below use the odd series for $\ln x$ with $z=(x-1)/(x+1)$. After $k'$ terms for $x\ge1$ the remaining tail is at most $2z^{2k'+1}/((2k'+1)(1-z^2))$. Use inversion for smaller arguments. The product script uses 20 terms and the price script uses 24.
+
+### Selecting the price interval
+
+Set $T_v(u)=\min(u,v)-uv/U$ for an auxiliary slope $v$, and put
+$$
+ C(u)=5T_w(u)+4T_h(u)+4T_H(u),\qquad
+ V=\min_{u\in\{0,w,h,H,U\}}\{d+g+uX-\Gamma_u-C(u)\}.
+$$
+Here $0\le C(u)<1.7$ and both endpoint values vanish. Indeed $T_v$ is nonnegative with maximum $v(U-v)/U$, and the price replay bounds the sum of the three weighted maxima. Continue the minimized expression linearly between the five slopes. The derivative of $\Gamma_u$ is $e$ below $w$ and
+$$
+ D=R+\frac{(1-w)(e-R)+\tau t}{U-w}
+$$
+above $w$. Since $R\le e-t$ and $\tau<\alpha$, we have $D\le e$. Thus the continued expression is convex, with an upward slope jump of at least five at $w$ and exactly four at each of $h,H$.
+
+The first slope is $X-e-C'(0+)$. Every completed response before contractions and every allowed interruption changes $X-e$ by at most two in absolute value. Indeed a clause addition gives $-1$, fixing a defective gives zero or one, a singleton with forced mate gives $1+k$, and deleting up to three goods without changing the clause count gives at most $3k$. Clause replacements and contractions preserve $X-e$ when no goods are deleted.
+
+If the first slope is at least $-2$, use the lower response. At the child the second slope is positive, so a minimum occurs in $[0,w]$. Otherwise use the upper responses, since the first slope at the child will be negative. Only the two query types in (C) still require a choice. Use $v=h$ for an all-free triple and $v=H$ for the other type. Let $M$ be the parent slope immediately left of $v$. If $M\ge-3.75$, impose the stated positive triple. This decreases $M$ by less than $.022$, since the change of $D$ is either $(1-w+\tau)/(U-w)$ or $(1-w+\alpha c_3)/(U-w)$. Hence the child slope immediately right of $v$ is positive, giving a minimum in $[w,v]$.
+
+If $M<-3.75$, reply negatively. The increase in $X$ is $3k<1.53$. On the all-free negative $D$ is unchanged. In the other case $t,e$ are unchanged, while $R$ can decrease by at most two. Indeed the removed triple had two distinct short arms and a private position, with no individual, neighboring or row payment. Only the two far ends can lose payments when the paths join. Neither path had two free ends, and any free end remains free. The payments per far triple including its incident row and any neighboring charge are below $.4$. Thus $D$ decreases by at most two, and the child slope to the left of $v$ stays negative. A minimum occurs in $[v,U]$.
+
+For all these choices the parent minimum is bounded above by the parent expression at such a minimizing child price. Subtracting the child minimum cancels the intercept at that price. Thus the drop in $V$ is at most the response cost already bounded above.
+
+### Transfer to the unrestricted problem
+
+Suppose that the counting argument at a first stop, using (F), gives depth at least
+$$
+ ad+bg-\Gamma_U(\mathcal H)-\Lambda(m)
+$$
+in the current state, with $m$ the **starting** number of labels. Let $\Lambda$ be nondecreasing and at least six, increasing it to six if needed. Contract any pending pair before choosing a test. At each query step take the first splitting test of a pruned optimal tree. Such a test exists at positive gap because a mode-size hitting set admits at least two distinct extensions to $d$ defectives when $g\ge1$. An answered test or isolated pair contraction decreases the optimal depth. The preliminary restrictions before a query preserve every price and strictly reduce the number of four-clauses. Thus the process terminates.
+
+At $g\le3$ we lose at most seven against $V\le d+g$. For one good all clauses are automatic and only singleton tests can split, giving depth $d$. For two goods fix one good label and at most two pair neighbors defective, giving depth at least $d-2$ when $d\ge2$. For three goods and $d\ge4$ fix two good labels not forming a pair, available by the degree bound. Hit each of their at most four incident clauses by fixing one of the other positions defective. With one good left all remaining clauses are automatic, giving depth at least $d-4$. The smaller counts follow from nonnegativity.
+
+At a counting stop $V\le ad+bg-\Gamma_U$, while at the empty root $V\ge\min(m,ad+bg)-1.7$. Evaluating the parent at a minimizing child price as above bounds each decrease by the tests earned, apart from at most one unpaid unit at a final interruption. An unpaid interruption is a counting stop, so it cannot also incur the small-$g$ loss of seven. The allowance $1+\Lambda(m)$ covers either case. Summing gives, for an empty start with $g\ge1$, $d\ge j(\varnothing)$ and $m=d+g$,
+$$
+ M(d,m)\ge\min(m,ad+bg)-1.7-1-\Lambda(m).
+$$
+
+We include the [fixed-good argument of WP](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1466-L1515) to specify the conditions used at the new price. The price-selection proof above replaces their earlier interpolation, which used $\alpha\le.368180$. Here we have $\alpha>0$, $.5<k<.52$ and $p<.1985$. Let $E$ be nondecreasing and satisfy
+$$
+ E(g)\ge1.7+1+\alpha+\Lambda(2g)\quad(g\ge6),\qquad
+ E(g)\ge1.55g\quad(1\le g<6).
+$$
+Write $d_0=\lfloor kg\rfloor$. We use
+$$
+ ad+bg-(2d+\beta g)=\alpha(d-kg),\qquad
+ 2d+\beta g-(d+g)=d-kg.
+$$
+For $g\ge6$ the binomial least mode at $d_0$ is at most $(d_0+g+1)p$. Since $d_0\ge g/2-1$ the starting gap is at least $(1/2-3p/2)g-1-p>0$. Also $d_0+g\le2g$. The empty-root bound and the two identities give $M(d_0,d_0+g)\ge2d_0+\beta g-E(g)$, with the floor costing at most $\alpha$. For $g<6$ use $2d_0+\beta g\le(1+k)g<1.55g$.
+
+Induct on $d+g$ for $d\ge d_0$ to get the minimum of $d+g-1$ and $2d+\beta g-E(g)$. The base $d=d_0$ and the case $g=1$ are covered. Above the base with $g\ge2$, answer a singleton negatively. The floor cannot increase, the cap drops by one and the second expression drops by at most $\beta$. On a larger test impose a positive pair within it and contract it. This earns two tests and leaves $d-1\ge d_0$ with the same $g$. The cap drops by one and the second expression by two.
+
+For $d<d_0$ with $g\le2d$ the size is at most $2g$, and for $g\ge6$ the initial gap is at least $(1/2-3p/2)g-p>0$. Apply the empty-root bound directly. The smaller linear form is $ad+bg$, below $d+g$. For $g<6$ nonnegativity suffices. Thus for all $1\le g\le2d$ we have
+$$
+ M(d,d+g)\ge\min\{d+g-1,\ \min(2d+\beta g,ad+bg)-E(g)\}.
+$$
+
+### Consequences of the lower bound
+
+Apply this transfer with (5), using $E(g)=2\log(2g+2)+28$. We have $1.7+1+\alpha+24.9<28$, which gives the required inequalities. This proves the claim at the beginning of Section 8. At $g=2d$ the inequality $k>1/2$ makes $ad+bg$ the smaller form, and this form minus $E(g)$ lies below $d+g-1$.
+
+For $d<n\le cd$ with $1<c<1+1/k$, the smaller form is $2d+\beta g$. Its surplus over $n$ is $d-kg\ge d(1-k(c-1))$. Therefore
+$$
+ d(1-k(c-1))\ge 2\log(4d+2)+28
+$$
+suffices for $M(d,n)=n-1$. The table gives convenient sufficient starts. The comparisons use [WP Table 1](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L181-L199), our [earlier version, desk 20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) and [n8butcher-debug, PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327). No optimality of these thresholds is claimed.
+
+| $c$ | Here, $d$ from | Earlier sufficient $d$ at the same ratio |
+|---|---:|---|
+| 2.974 | 10,400 | 30,039 in PR 1327 |
+| 2.9742 | 10,600 | 65,001 in PR 1327 |
+| 2.975 | 11,400 | 130,000 in desk 20999 and $1.4\cdot10^8$ in WP |
+| 2.98 | 22,600 | 300,000 in desk 20999 |
+| 2.982 | 36,700 | 520,000 in desk 20999 |
+| 2.983 | 51,500 | 890,000 in desk 20999 |
+| 2.984 | 89,300 | $2.7\cdot10^6$ in desk 20999 |
+| 2.9845 | 140,000 | $2.3\cdot10^7$ in desk 20999 |
+| 2.9845752 | 152,000 | |
+| 2.985 | 300,000 | |
+| 2.9852 | 520,000 | |
+| 2.9854 | 2,220,000 | |
+| 2.98545 | 8,800,000 | |
+| 2.98546 | 20,000,000 | |
+| 2.985468 | 920,000,000 | |
+
+For each row the arithmetic check rounds $\log(4d+2)$ up to an integer and uses an upper bound for $k$. At the starting $d$ it verifies the displayed condition and $d(1-k(c-1))\ln2>2$. The latter makes the difference between the two sides increasing from there onward.
+
+### Exact arithmetic for Sections 8 and 9
+
+Save each program under the indicated name. Run each with Python 3.10 or later, for example using the following commands. All three use only the standard library. They verify the numerical inequalities. The structural and information-theoretic arguments still require mathematical review.
+
+```sh
+python3 -I loss.py
+python3 -I product.py
+python3 -I precursor.py
+```
 
 <details>
-<summary>Logarithmic bound arithmetic <code>boundary32.py</code></summary>
+<summary>Counting and variance <code>loss.py</code></summary>
 
 ```python
-"""Rational checks for the logarithmic loss in the Wu-Peng bound."""
+"""Rational interval checks for the shifted-layer estimate, p=.193532."""
 if not __debug__:
     raise RuntimeError('Enable assertions for the replay')
 
@@ -3222,678 +4229,405 @@ class Box:
         for _ in range(n):y=y*self
         return y
 
-P=Box('.19368','.19370')
+p=F('.193532')
 L=Box('.693','.694')
-def cubic(x):return 8*x**3-24*x**2+25*x-4
-assert cubic(P.a)<0<cubic(P.b)
-a=sum(F(2,(2*j+1)*3**(2*j+1))for j in range(5))
+a=sum(F(2,(2*j+1)*3**(2*j+1)) for j in range(5))
 assert L.a<a<a+F(2,11*3**11)*F(9,8)<L.b
-
-def values(q,kind):
+P=Box(p)
+def values(x,kind):
     if kind=='T':
-        f,f1,f2=3*q-q*q,3-2*q,Box(-2)
-        g,g1,g2=3-f,-f1,-f2
-        u=1/(4-q)-2*L*(q-P)
-        u1=1/(4-q)**2-2*L
-        u2=2/(4-q)**3
-        cuts=1
+        f=3*x-x*x
+        g=3-f
+        m=f/g
+        m1=(3-2*x)*(1+m)/g
+        u=1/(4-x)-2*L*(x-p)
+        u1=1/(4-x)**2-2*L
     else:
-        f,f1,f2=3*q*(2-q)**2,12-24*q+9*q*q,-24+18*q
-        g,g1,g2=7-9*q+3*q*q,-9+6*q,Box(6)
-        u=L*(F(1,5)-F(2,5)*q-2*(q-P))
-        u1,u2=-F(12,5)*L,Box(0)
-        cuts=2
-    m=f/g
-    m1=(f1-m*g1)/g
-    m2=(f2-2*m1*g1-m*g2)/g
-    M=m+q*(1-q)*u
-    M1=m1+(1-2*q)*u+q*(1-q)*u1
-    M2=m2-2*u+2*(1-2*q)*u1+q*(1-q)*u2
-    Q=F
-    assert Q('1.24')<=M1.a<=M1.b<=10
-    assert m1.a>0 and (m1+cuts*(1-2/(2-q)**2)).a>0
-    assert m1.b<=Q('6.3')
-    assert (m1*q*(1-q)).b<=Q('.75')
-    assert (m1+6*q*(1-q)*u**2).b<=Q('6.3')
-    return m,M,m1,M1,M2
-def ratio(f,f1,f2,g,g1,g2):
-    z=f/g;d=(f1-z*g1)/g;d2=(f2-2*d*g1-z*g2)/g
-    return z,d,d2
+        f=3*x*(2-x)**2
+        g=7-9*x+3*x*x
+        m=f/g
+        m1=(12-24*x+9*x*x-m*(-9+6*x))/g
+        u=L*(F(1,5)-F(2,5)*x-2*(x-p))
+        u1=-F(12,5)*L
+    v=x*(1-x)
+    return m,m+v*u,m1,m1+(1-2*x)*u+v*u1,u
 
-def probs(q):
+def secant(q,kind):
+    # M(q)=M(p)+M'(p)(q-p)+C(q)(q-p)^2.
+    m0,_,m1,D,u0=values(P,kind)
+    v0=p*(1-p)
+    if kind=='T':
+        # f2,g2 are the second divided differences about p.
+        g=3-3*q+q**2
+        f2,g2,g1=-1,1,-3+2*p
+        u1=1/(4-p)**2-2*L
+        u2=1/((4-p)**2*(4-q))
+    else:
+        g=7-9*q+3*q*q
+        f2,g2,g1=-12+6*p+3*q,3,-9+6*p
+        u1=-F(12,5)*L
+        u2=Box(0)
+    m2=(f2-m0*g2-m1*(g1+(q-p)*g2))/g
+    v=q*(1-q)
+    C=m2-u0+(1-p-q)*u1+v*u2
+    return C/D
+def miss(q):
     r=1-q
-    g=1+r+r*r
-    n1=ratio(g-1,-1-2*r,2,g,-1-2*r,2)
-    n2=ratio(r*r,-2*r,2,g,-1-2*r,2)
-    # o=v/(1-v^3), l=(v-v^3)/(1-v^3) with v=r/(1+r)
-    g=1+3*r+3*r*r
-    f=r*(1+r)**2
-    o=ratio(f,-1-4*r-3*r*r,4+6*r,g,-3-6*r,6)
-    l=ratio(r+2*r*r,-1-4*r,4,g,-3-6*r,6)
-    return n1,n2,o,l
+    v=r/(1+r)
+    return (r+r*r)/(1+r+r*r),v/(1-v**3),(v-v**3)/(1-v**3)
+def prove(x,lo=None,hi=None):
+    if lo is not None:assert x.a>=F(lo),(float(x.a),lo)
+    if hi is not None:assert x.b<=F(hi),(float(x.b),hi)
 
-bins=1024
-for i in range(bins):
-    q=Box(F(i,bins),F(i+1,bins))
-    t=values(q,'T')
-    s=values(q,'S')
-    low=min(t[3].a,s[3].a)
-    assert all(max(abs(z[4].a),abs(z[4].b))<=low**3 for z in (t,s))
-    n,m,o,l=probs(q)
-    for v in (n,o):
-        assert v[1].a>=-F('1.01') and v[1].b<=0
-        assert v[2].b<=F('.01')
-    assert max(m[2].b,l[2].b)<=F('2.1')
-for kind in ('T','S'):
-    assert values(Box('.027'),kind)[1].b<values(Box('.04'),kind)[0].a
-    assert values(Box('.88'),kind)[1].a>values(Box('.85'),kind)[0].b
-    assert (values(P,kind)[2]*P*(1-P)).b<F('.305')
-print('derivatives and terminal comparisons passed',bins)
+def summary():
+    for kind in 'TS':
+        m,M,d,D,_=values(P,kind)
+        prove(D,'1.24','1.75')
+        prove(M-m,0,'.05')
+        prove(m,0,1)
+        prove(p*(1-p)*d,0,'.305')
+        assert values(Box('.035'),kind)[1].b<values(Box('.0505'),kind)[0].a
+        assert values(Box('.80'),kind)[1].a>values(Box('.75'),kind)[0].b
+    def bonuses(x):
+        z=x/4
+        return ((z+z*z/(2*(1-z)))/L-(x-p)**2,
+                x*(1-x)/5+F('.0014')-(x-p)**2)
+    for x in bonuses(P):
+        prove(x,0,'.075')
+    for q in (Box('.0505'),Box('.75')):
+        for x in bonuses(q):prove(x,hi='-.001')
+    for i in range(2048):
+        q=Box(F(i,2048),F(i+1,2048))
+        for x in bonuses(q):prove(x,hi='.111')
+        for kind in 'TS':
+            m,M,d,D,u=values(q,kind)
+            prove(D,'1.24',10)
+            prove(d,0)
+            prove(d+1-2/(2-q)**2,0)
+            prove(q*(1-q)*d,0,'.75')
+    print('Endpoint and global derivative tests passed.')
 
-for j in range(1,7):
-    j2=F(2,3)**j
-    assert 2*(1+F(2*j-1,8))*j2<=F('1.5')
-    if j>1:
-        bound=F('.01')*F(2,3)**(j-1)+(j-1)*F('1.01')**2*F(2,3)**(j-2)
-        assert bound<=F('2.1')
-assert F(18)/(F('1.24')*1195)<F('.45')*F('.027')
-assert (14*F(1201,1195))/(2*L.a*F('1.24')*F('.55'))<15
-assert (14-F('6.3')-F('1.5'))**2>4*F('6.3')*F('1.5')
-assert F('1.5')/F('1.24')<F('1.21')
-assert 4*F('2.1')/F('1.24')**2+F('1.5')<7
-assert F('.75')+12*F('6.3')**2/(1201*F('1.24')**2)<F('1.01')
-assert (F('2.63')-F('1.01')-F('.375'))**2>4*F('1.01')*F('.375')
-assert 4*F('.811')**2>F('2.63')
-assert (3-F('.172'))**2<8
-assert F('1.21')+8*F('.172')<F('2.59')
-assert F('2.45')**2>6
-d=F('2.59')
-assert (4+2*F('2.63')+7+d*F('.811')*F('2.45')+6*d*d/32)*F(1201,1195)<23
-print('loss per release at most 38j/N')
+def active():
+    for i in range(35,800):
+        q=Box(F(i,1000),F(i+1,1000))
+        v=q*(1-q)
+        n,o,l=miss(q)
+        for j,Q in [(1,l),(2,n*n)]:
+            z=2*(1-Q)*(1-q/4)**j
+            # ln z >= 1-1/z
+            prove(1-1/z-j*L*(F('.08')-(q-p)**2/2),0)
+        for kind in 'TS':
+            prove(secant(q,kind),'-.45','.75')
+            m,M,d,_,u=values(q,kind)
+            b=0 if kind=='T' else q/(2-q)
+            hit=n if kind=='T' else o
+            extra=max(0,(1+2*b-2*M).b)
+            single=d+v*u*u+hit*extra/(2-q)
+            for j in (1,2):
+                span=F(3*j,1)/(F('1.24')*(141-j))
+                # Cover all intermediate prices using the grid values.
+                a=(q.a-span)*1000
+                b=(q.b+span)*1000
+                first=a.numerator//a.denominator
+                last=-((-b.numerator)//b.denominator)
+                D=min(mins[first:last])
+                prove((d+2*v*u*u)/D,hi='2.1')
+                if j==1:
+                    prove(single/D,hi='1.33' if kind=='T' else '1.85')
+    print('765 active intervals passed.')
 
-assert F(4,3)**1000<2**416
-assert F('.416')*P.b+F('.416')**2/4<F('.125')
-assert F('.18')*P.a/(1-P.a)>F('.01')
-assert (1-P.b/4)**40*2**3>1
-assert F('1.64')+F('.425')*600/10<31 and 1801>2**10
-assert F('1.92')**2>12*F('.305') and F('1.92')/F('2.2')<F('.9')
-assert F('.957')**2>3*F('.305') and F('2.2')+F('.957')+F(2,24)<F('3.25')
-assert F('3.25')/(F('1.24')*F('24.4'))<F('.108') and F('24.4')**2<600
-assert 19*L.a*F('.085')*F('.915')>1
-assert 19*F('3.25')**2/(2*F('1.24'))<81
-assert F(10)**3<2**10 and F(10,3)+F('.64')<4
-assert F(235,10)+4<31 and 38*11*L.a>235 and 3*1195>2**11
-assert 4+38*L.b<31
-print('shifted-layer loss at most 31 log2(m+1)')
+summary()
+mins=[min(values(Box(F(i,1000),F(i+1,1000)),kind)[3].a
+          for kind in 'TS') for i in range(1000)]
+active()
 
-K=F('.503886174431875')
-for c,d in [('2.975',130_000),('2.978',200_000),('2.98',300_000),
-            ('2.982',520_000),('2.983',890_000),('2.984',2_700_000),
-            ('2.9845',23_000_000),('2.98457',380_000_000),
-            ('2.984575',13_000_000_000),('2.98457518',290_000_000_000)]:
-    u=1-K*(F(c)-1)
-    assert u*d>=32*(4*d+1).bit_length() and u*d*L.a>32
-    print(c,d)
+# Local losses, including the variance potential.
+def local():
+    b=1/(L*(4-p))
+    d=1/(L*(2-p))
+    prove(b,0,'.38')
+    prove(d,0,'.80')
+    prove(d-b,0,'.421')
+    assert F(1,2)/(L.a*F('3.2')**2)<F('.071')
+    assert F(1,8)/L.b>F('.18')
+    assert F('.071')+F('.38')*F('.45')<F('.25')
+    assert F('.071')-F('.18')+F('.421')*F('.75')<F('.25')
+    assert 1+F('.75')*(F('.80')-p)<F('1.46')
+    assert 1+F('.45')*p<F('1.46')
+    assert F('1.46')*F('1.75')<F('2.6')
+    assert (F('.8')*F('1.46'))**2/(4*F('2.88'))<F('.12')
+    assert 2/L.b>F('2.88')
+    assert 1/(4*L.b)>F('.36')
+    q=F('.035')
+    assert (q/4+q*q/32)/L.b-q*(1-q)/5-F('.0014')>F('.0045')
+    penalty=F('.07')
+    assert penalty*F('2.6')**2*F(141,139)<F('.5')
+    a=F('.67')
+    assert F('1.172')**2<4*F('.344')
+    assert F('.80')/F('1.24')+2*penalty*F('.172')<a
+    assert 6<F('1.24')*139*F('.035')
+    for j in (1,2):
+        # Forced hits have probability >= 5/9.
+        assert (F('2.1')*F(9,5)/L.a+penalty*9*j/4)/(141-j)<F('.08')
+    for h,R,C,bonus in [(2,'.33','1.33',0),(3,'.50','1.85','.0045')]:
+        R=F(R)
+        assert h<F('1.24')*140*F('.035')*R
+        integral=F(1,2)+R/6+R**2/12+R**3/4
+        loss=F(C)*integral/L.a+penalty*h*h/4+a*h/4+a*a/(16*penalty)
+        assert loss*F(141,140)-141*F(bonus)<F('2.15')
+    print('Active loss <= 2.15 j/N')
+local()
+
+def ln(x):
+    assert x>0
+    z=(x-1)/(x+1)
+    A=2*sum(z**(2*i+1)/(2*i+1) for i in range(50))
+    tail=2*abs(z)**101/(101*(1-z*z))
+    return Box(A-tail,A+tail)
+
+def shift():
+    assert (18*(F(3,4)*140+F(1,12)))**10<2**109
+    assert F('.111')*140+F('5.45')<F(21)
+    assert 18*(F(3,4)+F(1,12))<16
+    assert F(1499,1500)**1000>F(1,2)
+    assert (2**21+8*1500*39)**2<2**43 and 39**2>1500
+    assert F('1.92')**2>12*F('.305')+F(1,81)
+    assert 3*F('.305')<1
+    assert F('.305')*F('1.92')*3/(F('1.5')**3-1)<F('.75')
+    assert 3**5<2**8 and F('.18')*p/(1-p)>F('.04')
+    assert 25**3<2**14
+    assert F('.8')+4*F(14,3)+80*F('.075')+F('.64') < F('24.9')+F('1.5')
+    # n0,n1 are component counts. A zero top means no upper limit.
+    for n0,n1,Y,X,K in [(81,110,'1.723','.155','6.42'),
+                          (111,129,'1.690','.130','5.92'),
+                          (130,139,'1.676','.120','5.76'),
+                          (140,0,'1.670','.115','5.68')]:
+        Y,X,K=map(F,(Y,X,K))
+        assert (Y-F('1.5'))**2*n0>=4
+        assert Y**2<=(X*F('1.24'))**2*n0
+        assert 0<p-X<p+X<F(1,2)
+        div=((p-X)*ln((p-X)/p)+(1-p+X)*ln((1-p+X)/(1-p)))/L
+        assert div.b<=K*X**2
+        # A <= top plus 2.15 ln(N/139) only in the last row.
+        top=F('.111')*n1+F('5.5') if n1 else F('21.5')
+        base=3*n0+1 if n1 else 3*139
+        # 1.5 log2(base) >= floor(15 log2(base))/10.
+        credit=F((base**15).bit_length()-1,10)
+        margin=F('24.9')+credit-top-K*Y*Y/F('1.24')-F('3.44')
+        assert margin>0,(n0,float(margin))
+    assert F('2.15')*L.b<F('1.5')
+    assert F('24.9')+F('1.7')+1+F('.37')<28
+    print('Shifted loss <= 2 log2(m+1)+24.9')
+shift()
 ```
 
 </details>
 
-## 9. A larger limiting ratio
-
-Denote the cubic root from Section 8 by $p_0$. Set
-$$
- p=.19368973,\quad a=-\log p,\quad b=-\log(1-p),\quad k=(1-b)/(a-1).
-$$
-For every $d\ge1$ and $1\le g\le2d$ we obtain
-$$
- M(d,d+g)\ge
- \min\{d+g-1,\ \min(2d+(1-k)g,ad+bg)-80\log(2g+2)\}.
-$$
-In particular, at $g=2d$ the leading coefficient is now $a+2b>2.9893666288745$. The sufficient asymptotic ratio increases from $c(p_0)=2.984575189282555\ldots$ to
-$$
- c(p)=1+1/k=2.984576061630835\ldots .
-$$
-For each fixed $1<c<c(p)$, individual testing is optimal for $d<n\le cd$ once $d$ is sufficiently large. Here are some sufficient thresholds using the comparison at the end of Section 8 with coefficient 80.
-
-| $c$ | Sufficient $d$ from |
-|---|---:|
-| 2.984575 | $5.5\cdot10^9$ |
-| 2.98457518 | $6.5\cdot10^9$ |
-| 2.9845752 | $7\cdot10^9$ |
-| 2.984576 | $1.1\cdot10^{11}$ |
-| 2.98457606 | $5\cdot10^{12}$ |
-
-For moderate ratios we can keep the smaller error from Section 8. The change in the limiting ratio is small. Its interest is how it is achieved. [WP's three-probe result](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L2098-L2233) gives a sharp limit on a local comparison required to hold for arbitrary exterior sources. We use the particular distribution arising from independent bits conditioned on positive clauses. Tracking the sites of a hit allows us to defer part of the comparison until later tests. The exact total is imposed throughout on the tree and at the end on the auxiliary law. This preserves the scope of WP's obstruction.
-
-As in Section 8 a mark counted in $N=t+s$ is a marked component. A one in a word denotes a marked label. In this section $k$ also denotes the number of tested exterior positions when discussing a single split. All logarithms are binary except $\ln$.
-
-### Linear slack outside isolated components
-
-Let $p=.19368973$, $r=1-p$. Count $e_T$ triples and $e_P$ pairs outside the $t$ isolated triples, $s$ isolated stars and $b_2$ pending isolated pairs. Put $e_*=e_T+e_P$. With WP's notation for the probability $Z_p(H)$ of hitting every clause and its charge $\Gamma_U$, we have
-$$
- \log Z_p(H)+\Gamma_U(H)+t[-\log(1-p/4)]+s[.2pr-.002]+.16b_2
- \ge .00004(2e_T+e_P)+.002s+.01 b_2-6.3(p_0-p)t .
-$$
-
-Here are details strengthening [WP's product calculation](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L1078-L1277). The adjusted log factor of an isolated triple is $\log(2(1-r^3))-\log(1-p/4)$. It vanishes at $p_0$ and has derivative less than $6.3$ between $p$ and $p_0$. The normalized probabilities of a star and a pending pair are $2[2(1-r^2)]^3[1-(r/(1+r))^3]$ and $2(1-r^2)$ respectively, with $R=1.7735,1$. Use $\alpha=-\log(4p)>-\log(4\cdot.19368989)$ in the charges. This gives the stated margins, with the star margin exceeding $.002001$.
-
-For the remaining clauses, keep WP's splitting, order, port estimates and return comparisons, changing the factor of port **4** from $.891040$ to $.891039$. This change ensures that the product of factors for ports 3 and 4 does not exceed $V_3$ at the new price. The conditional zero bounds in the same table still hold. The replay checks the finite endpoint inequalities and invariant interval at the new $p$. The normalized path probabilities satisfy $V_4>V_5$ and $2p/1.004+4pr/1.004^2>1$. Thus the positive recurrence proves
-$$
- V_i\ge V_5(1.004)^{i-5}\quad (i\ge5).
-$$
-For paths of length $i\ge4$ allocated to triples, WP's factors need at most $V_5$, including when there is a return. Reserve the excess factor $1.004$ per edge beyond the first five. For pure paths and cycles of length at least two, the remaining factor including the endpoint or cycle charge exceeds $1.012$.
-
-Each of the 282 distinct-path products and 44 return products at a main triple exceeds $1.0005$. The minimum occurs at PPI. Charge two units per triple and one per pair. Besides its own two units, a main triple need pay for at most three attached leaves or incident paths, each costing at most five units after reserving the long-path factors. Assign each shared path to either incident main triple. Each main triple therefore pays at most 17 units, which gives the displayed bound since $\log(1.0005)>.0007>17\cdot.00004$.
-
-The arithmetic uses rationals. To enclose $\ln x$ for $x\ge1$ we sum 20 terms of the odd series at $z=(x-1)/(x+1)$ with tail at most $2z^{41}/(41(1-z^2))$. Invert smaller arguments. The second script uses the analogous bounds with 24 terms.
-
-At this price write
-$$
- r=1-p,\qquad z=p/r=2^y,\qquad
- \delta=-\log(1-p/2).
-$$
-Center the smooth bonuses from the logarithmic prescribed-excess estimate at this $p$. The same interval checks apply. Their values and log-odds derivatives here agree with WP's, namely
-$$
- W_T=-\log(1-p/4),\qquad W_S=.2pr-.002,\qquad
- \Delta_T=pr/(4-p),\qquad \Delta_S=(\ln2)pr(1-2p)/5 .
-$$
-Thus $M_A=m_A+\Delta_A$ and $J=t M_T+s M_S$ at this price. Use WP's charged product argument with the numerical modifications in the product estimate above.
-
-We obtain a gain by preserving the full product law conditioned on the existing positive clauses for the first part of the count. This is important in view of WP's counterexample with arbitrary exterior sources. The use of site and disjoint-pool potentials was inspired by [TheBeems, §§1 and 5](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/360).
-
-### Starting the experiment
-
-At a counting stop write $m$ for the current size, $L_m=\log(m+1)$ and $N=t+s$ for the initial number of marks. Put $e_*$ equal to the number of clauses outside the marks and pending isolated pairs. The direct shifted-layer bound with the product estimate gives
-$$
- ad+bg-\Gamma_U(H)-31L_m+.00004e_*+.002s-9.73\cdot10^{-7}t.
-$$
-Indeed the product estimate enters additively, $6.3(p_0-p)<9.73\cdot10^{-7}$ by the cubic and the small pending-pair loss was already allowed. We may use this directly if
-$$
- N\le4.9\cdot10^7 L_m,\qquad\text{or}\qquad e_*\ge.03N,\qquad
- \text{or}\qquad s\ge.001N .
-$$
-In each case the loss is at most $79L_m$. Henceforth assume none of these conditions, so $m\ge3N$ gives $L_m>32$ by substitution and $N>1.5\cdot10^9$.
-
-Keep an auxiliary law on exterior words $e$, always the product of Bernoulli $p$ bits conditioned on hitting the current exterior clauses. The true tree operates on the full exact family. Write $h_0=t+3s$ and $i(e)=d-h_0-|e|$ using the current data at each node. Use
-$$
- \mathcal A=H(e)+\mathbb E[F(y)-i(e)y].
-$$
-This expression makes sense even when some exterior words lack completions. Initially
-$$
- \mathcal A=ad+bg+\log Z_p(H)+tW_T+sW_S
-$$
-since the marked contribution to $Z_p$ is $r^{3t+6s}z^{h_0}G_T^tG_S^s$.
-
-At each step take the first splitting test of a pruned optimal tree for the current exact family, resolving all choices deterministically from the preceding answers. If the query has at least ten exterior positions, privately test ten of them. Otherwise if more than six marks are touched, privately test the queried positions of six touched marks. In all other cases make the actual split. Private tests are on a subset, so a hit determines the original hit and on a miss the original height is still available.
-
-Remove the zeros imposed on a miss, retaining forced ones as constants. In a split meeting $j$ marks sample those marks independently at $p$ and release them. Perform WP's spare replacements on a miss, one per singly tested $T$ and two per $S$ tested only at one outer position. The $C$ contracted pairs are replaced by independent Bernoulli $p$ spares. The exterior law has the stated product form in each child, since a hit adds a positive clause, while on a miss we impose zeros and replace independent isolated pairs. Only the marks actually used in the split are released.
-
-Write $I$ for a miss, $x=\mathbb E I$ and $\varepsilon$ for the indicator of a private split. The earned tests are $1+I(C-\varepsilon)$. Set
-$$
- s_* = 1-H_2(x)+(C\delta-\varepsilon)x-\sum_{A\ \mathrm{released}}W_A .
-$$
-The expected child $\mathcal A$ plus the earned tests, less the old $\mathcal A$, is exactly $s_*$ by WP's entropy chain rule at the single price. The contraction identity is $1+\log(1+z)-\log(2+z)=\delta$. At $j=0$ simply condition on the exterior answer.
-
-### Two kinds of blocks
-
-Each live exterior bit has posterior at least $p$ even after feasibly fixing other bits. Indeed the remaining event is increasing. Similarly any $k$ live bits are all zero with probability at most $r^k$.
-
-A fresh bit is an independent free bit designated as such. Initially all free bits are fresh. All other exterior bits start as ordinary, each with potential $1-q$ for its marginal $q$ of being one. Fresh bits have zero potential. Keep disjoint blocks of the following two types. The owner can lie in other exterior clauses. No other clause meets any private position in a block. Put
-$$
- u=p/(1-r^3),\qquad v=1/(1+r).
-$$
-
-* In a block $B$, an owner $W$ of marginal $w$ meets three private bits $(u_1,u_2,u_3)$ through the hit clauses $(W,u_1)$ and $(u_1,u_2,u_3)$. Their respective marginals are $1-(1-u)w,p+(u-p)w,p+(u-p)w$. Given $W=1$ they form a positive triple, while given $W=0$ the first is forced and the others independent. Even conditioned feasibly outside the block, $w\ge p/(p+ru)>.3711$. This follows by first removing the block clauses, then imposing the positive triple and finally the pair. Give the block potential
-$$
- A_B(w)=\min\{3.825w,R_B(w)\},\qquad
- R_B(w)=1+2r-[u+2(u-p)]w.
-$$
-* In a block $D$, an owner $X$ of marginal $t'$ and two private bits $(Y,Z)$ form a positive triple. The private marginals are $v-(v-p)t'$, and $t'\ge u$ by the analogous comparison. Give the block potential
-$$
- A_D(t')=\min\{3.27t',R_D(t')\},\qquad
- R_D(t')=1+2(1-v)-[1-2(v-p)]t'.
-$$
-
-Each $R$ is the sum of ordinary site potentials in the block. Write
-$$
- c_B(w)=R_B(w)-3.825w,\qquad c_D(t')=R_D(t')-3.27t'.
-$$
-Their positive parts $C_B,C_D$ are the costs of opening blocks by replacing them with ordinary sites. An untouched block keeps its description and has nonincreasing expected potential by concavity. Untested ordinary sites have affine potentials, and untested fresh bits remain independent. At a split open each tested block. Unless one of the special rules below applies, make all surviving tested exterior sites and released marks ordinary, except for spares, which are fresh. A tested zero on a miss is deleted. A forced one carries zero potential.
-
-Write $P$ for the sum of potentials, $L=P-\mathbb E P'$ and $\lambda=.000035$. For $j=0$ take $\rho=0$. For the single-position split on a single $T$ take $\rho=.1$. At other mark contacts take $\rho=.5$. If $f$ fresh positions occur in the split, we claim
-$$
- s_*+\lambda L\ge (.1+\rho)s_*+
- \max\{1.25\cdot10^{-6}j,\,2\cdot10^{-7} f\}. \tag{P}
-$$
-In any split $L\ge-4k-6j$ for $k$ tested exterior positions, counting all opened blocks and newly charged sites. To use affine estimates, if $L\ge m_0-c|x-x_0|$ and $s_*\ge 2.88(x-x_0)^2$, then
-$$
- ( .9-\rho )s_*+\lambda L
- \ge\lambda\left(m_0-\frac{\lambda c^2}{4\cdot2.88(.9-\rho)}\right)
-$$
-by completing the square.
-
-### Exterior splits
-
-Suppose $j=0$. For a private ten-site test $x\le r^{10}<.12$ gives $s_*\ge2.88(.38)^2-.12>.29$. On actual splits $s_*\ge2.88(x-.5)^2$, which pays the costs in (P) if $k\ge4$, since $x\le r^4<.43$ and $k\le9$. The same holds if $k\le3$ and $|x-.5|>.02$, since $.9\cdot2.88(.02)^2>12\lambda+2\cdot10^{-6}$.
-
-It remains to consider $.48\le x\le.52$, $1\le k\le3$. Each tested ordinary or opened site saves $x$ in expectation. On a miss it is deleted, while on a hit its marginal becomes $q/(1-x)$. Testing a fresh site costs $1-x-p$. Subtract the opening costs just once per block. With the two adjustments specified below the resulting bounds are
-$$
- L\ge
- \begin{cases}
- .0095-26|x-.5| & f=0,\\
- .0138-15|x-.5| & f>0.
- \end{cases}
-$$
-Since $f\le2$ in this range, these suffice by the square estimate.
-
-For $k=1$, a fresh site is impossible. In $B$ either $w\ge.48$ or the first private bit is tested and $w>.80$. In $D$ only the owner can be tested. These opening costs are below .38.
-
-For $k=2$, any tested marginal satisfies $q\le1-.48/r<.4047$ by conditioning on that bit being zero. A tested $D$ therefore uses a private bit with $t'>.413$ and has $C_D<.43$. Always $C_B<.884$. Two fresh sites are impossible. With one fresh, the other bit has marginal $1-x/r$. The available saving before opening costs is $2x+p-1>.15$. For a $D$ with positive opening cost this leaves
-$$
- 2x+p-1-c_D\left(\frac{v-1+x/r}{v-p}\right)>.014-15|x-.5|,
-$$
-by the value and slope. For $B$ the first private bit is impossible, and either other private bit requires $w>.75$, giving zero opening cost. If the owner is queried, then on a miss its two unforced private bits are independent free bits. Designate them fresh, saving an additional $2rx>.77$ in expectation.
-
-With two nonfresh sites the available saving is $2x\ge.96$. Opening costs fit with at least .07 left except possibly for two different blocks, at least one a $B$. A site of $B$ has marginal above .2728 even after feasible conditioning outside the block. Thus in the $B,D$ case the tested site of $D$ must have marginal at most $1-.48/(1-.2728)<.34$, giving $C_D=0$. For two different $B$'s, neither tested bit is an owner, since then $x\le(1-.3711)(1-.2728)<.48$. Hence each uses its second or third private bit. For owner marginals $w,w'$, conditional independence given the owners yields
-$$
- x=r^2-r(u-p)(w+w')+(u-p)^2\Pr(W=W'=1).
-$$
-The last probability is at least $.3711^2$ by conditional comparison. If both opening costs are positive, their subtraction leaves
-$$
- 2x-c_B(w)-c_B(w')\ge
- 2x-2c_B\left(\frac{r^2-x+(u-p)^2\cdot.3711^2}{2r(u-p)}\right)
- >.0095-26|x-.5|,
-$$
-again by the value and slope. A single opening cost is already covered.
-
-For $k=3$, every marginal is at most $1-.48/r^2<.262$. No $B$ is possible and every $D$ has zero opening cost. All fresh is impossible since $r^3>.52$. At least two nonfresh sites give a saving of at least $2x-(1-x-p)>.6$. In the remaining case, with one nonfresh site of marginal $q=1-x/r^2$ and two fresh, make the positive child a new $D$ with that owner. Its expected cost is at most $3.27q$, since the owner posterior on the hit is $q/(1-x)$. The old owner had potential $1-q$, so
-$$
- L\ge1-4.27(1-x/r^2)>.0138-7|x-.5|.
-$$
-
-### Mark contacts
-
-For a split on one position of a single $T$, put $x_*=(2-p)/(4-p)$. Here $s_*=D_2(x\Vert x_*)\ge2.88(x-x_*)^2$. When $|x-x_*|>.02$, the available $.8s_*$ suffices for (P) by the bound on $L$ for $k\le1$. With $k\ge2$, $x\le(1-u)r^2<.39$ is much farther away, even allowing $4k+3\le39$.
-
-In the remaining range exactly one exterior site is tested, since with none the miss probability is $1-u$. Its marginal $q=1-x/(1-u)$ is below .234. This excludes every $B$, and a $D$ touched has zero opening cost. On a hit store the newly exposed four positions as $B$ with this exterior site as owner. On a miss the site disappears and the spare is fresh. If the exterior site was nonfresh, then
-$$
- L\ge1-4.825(1-x/(1-u))>.0368-9|x-x_*|,
-$$
-which gives (P) by the square estimate. If the exterior site was fresh, then $L\ge-3.825p$ and $x=r(1-u)>x_*+.0035$. Here $.8\cdot2.88(.0035)^2-3.825\lambda p>1.25\cdot10^{-6}$.
-
-Every other contact has $s_*\ge.002j$. For a single $T$ touched at two positions, use $x\le.265$ and $W_T<.072$, giving $s_*>.07$. For a single $S$ tested at one outer position, even one contraction gives at least $-\log(1-p/4)>.06$ before subtracting $W_S<.030$. All other single $S$ cases have $x\le.393$ by WP, giving $s_*>.002$, improved to $s_*>.06$ if $k>0$ since then $x\le.393r$. For $2\le j\le6$, if $h$ singly touched triples are present, WP gives $x\le Q=.593^h .491^{j-h}<.352$, $C\delta-\varepsilon\ge b=.146h-\mathbf{1}_{j=6}$. At $x_0=\min(Q,(.5-b/5.76)_+)$, the minimum $2.88(x_0-.5)^2+bx_0-.072j$ exceeds $.01j$ in all 25 cases. The bound $L\ge-4k-6j$ finishes (P), using $k=0$ if $j=1$ and $s_*<.01$.
-
-### The exact total during the experiment
-
-Stop when the cumulative number of released marks reaches $.8N$, the cumulative $f$ reaches $5N$, or the cumulative $s_*$ reaches $10^{-5}N$, whichever comes first. We have $0\le s_*<3$ since $\delta<.16$ and $C\le12$. Also stop immediately at any node at which no exterior word satisfies
-$$
- |i(e)-J|\le .002N, \tag{E}
-$$
-using $J$ for the current remaining marks, while $N$ still denotes the initial number. Call this an exceptional stop.
-
-At a nonexceptional node (E) gives a feasible completion with at least one good label among the remaining marks. Indeed there are at least $.2N-6>.199N$ marks left, $M_A\ge p$ and $\max\mathrm{excess}(A)-M_A\ge 1-p$ by the derivative bounds. The marked excess has full interval support and an interior total has multiple realizations. We can therefore choose a first splitting query whenever needed. Use the optimal height $h$ on the current full exact family at these nodes. At every nonexceptional child the earned tests are justified, even on a private miss. A completion at the projected child lifts through all contractions and all the intermediate families have a good label among untouched marks. At an exceptional child assign terminal comparison height $-12$. The parent height dominates this value plus the earned tests even on an impossible branch, since $C\le12$ and the parent has height at least one. The initial node is nonexceptional by the estimates below. A strict height decrease can occur only finitely many times. Any other step either deletes positions in a private exterior miss or releases marks, so the experiment has $O(m)$ steps.
-
-For a sample path retain all hidden exterior bits as sampled and generate new marked words and spares only as needed. A release changes $i$ by subtracting the adjusted excess $B'\in[0,3j]$ of the released words and changes $J$ by subtracting $J_{\rm rel}=\sum_{\rm released}M_A$. Exterior-only steps preserve $i,J$. Write
-$$
- D_0=p-p/(2-p)=pr/(2-p),\qquad
- b_*=\sum_{\rm released}m_A-J_{\rm rel}+Cx D_0.
-$$
-Put $b_*=0$ for $j=0$. For a single-position split on a single $T$ the exact identity $\Delta_T=x_*D_0$ gives $b_*=(x-x_*)D_0$, so $b_*^2\le .027\,\rho s_*$, since $\rho=.1$ and $D_0<.087$. At all other mark contacts $b_*^2\le .25j s_*=.5 j\rho s_*$. Indeed $.013<\Delta_T<.042$ and $.013<\Delta_S<.014$. For two positions of $T$, $|b_*|<.042$ and $s_*>.07$. A single $S$ with no contractions has $|b_*|<.014$ and $s_* >.002$. With contractions $x<.491$, so $|b_*|<.073$ and $s_* >.03$. For $j\ge2$, use $C\le2j,x<.352$ to obtain $|b_*|<.049j$ and recall $s_* >.01j$.
-
-Write $V=\sum\rho s_*$ along a path. At most $.8N+6$ marks are released. Among these the number released in contacts other than single-position single-$T$ splits is at most $.005N+1500$, since their $s_*\ge.002j$ and $\sum s_*\le10^{-5}N+3$. Cauchy–Schwarz gives
-$$
- \left(\sum |b_*|\right)^2
- \le[.027(.8N+6)+.5(.005N+1500)]V
- \le .025NV,\qquad
- \sum |b_*|<.00036N, \tag{D}
-$$
-using $V\le.5(10^{-5}N+3)$.
-
-### Two martingale bounds
-
-Set $R_0=i_{\rm start}-J_{\rm start}$. By WP's variance bound, independence of the initial exterior and marks, and the mode and overshoot bounds,
-$$
- |\mathbb E R_0|\le2+\sqrt{3m/4},\qquad
- \operatorname{Var}R_0\le m/4.
-$$
-Recall that the squared distance from the mean to any mode of a finite unimodal law is at most three times the variance, by the interval-mixture argument of the shifted-layer estimate.
-
-For each release decompose the discrepancy increment as
-$$
- B'-J_{\rm rel}
- =\left(B'-\sum_{\rm released}m_A-C I D_0\right)+C D_0(I-x)+b_* .
-$$
-The first term is a martingale difference for a filtration including all previously sampled hidden data. Given those data the newly released ordinary words have their independent laws, with excess $B_0$ of mean $\sum_{\rm released}m_A$. Conditional on a miss, the isolated pairs being replaced have independent weights $(1,1,z)$. Thus their double indicators have mean $p/(2-p)$. Couple these indicators and the spare bits by independent uniforms per pair with thresholds $p/(2-p)$ and $p$, respectively. Conditional on the miss, the increases are independent Bernoulli variables of mean $D_0$. The second term is a martingale difference in the public filtration of the experiment, including private split answers but excluding hidden data. The public history determines all choices. Write $Z_1,Z_2$ for the respective sums, padding by zeros after stopping. Thus
-$$
- i_{\rm end}-J_{\rm end}=U'-\sum b_*,\qquad U'=R_0-Z_1-Z_2 .
-$$
-
-Conditional on the hidden past, $\operatorname{Var} B_0\le .305j$ by the ordinary component variances. The conditional second moment of $B'-B_0-C I D_0$ is at most $.593\cdot2jD_0<.104j$ since the miss probability given any exterior word is at most $.593$. Therefore the first martingale difference has conditional variance at most $(\sqrt{.305}+\sqrt{.104})^2j<.77j$. Its conditional range has length at most $3.2j$ since $0\le B'\le3j$ and $CD_0\le.174j$. The second difference has range of length at most $.18j$ given the public history. The values of $j$ are predictable and $\sum j^2\le6(.8N+6)<4.81N$, so the sums of squared ranges are at most $50N,.16N$. Orthogonality within each sum gives $\mathbb E Z_1^2<.62N$, $\mathbb E Z_2^2<.04N$. Thus
-$$
- \|U'\|_2\le\sqrt m+2+\sqrt{.62N}+.2\sqrt N,\qquad
- \mathbb E(U')^2\le
- \begin{cases}
- 20N& m\le12N,\\
- 1.7m& m>12N.
- \end{cases} \tag{V}
-$$
-This uses no joint martingale assumption.
-
-For $R_0-\mathbb E R_0,Z_1,Z_2$, an absolute deviation $a$ has probability at most $2\exp(-2a^2/B)$ with respective parameters $B=m,50N,.16N$. Indeed exponential tilting of the initial exterior law by the total count changes the Bernoulli parameter, preserving WP's variance bound $m/4$ at every tilt. Twice integrating the second derivative of the natural log moment generating function gives the centered moment generating function bound $\exp(mv^2/8)$ at $v$. For each martingale sum apply Hoeffding's lemma conditionally, subtracting the predictable squared-range term in the exponent and iterating.
-
-### Terminal comparison
-
-**For $m\le12N$**, the initial $|\mathbb E R_0|<.00008N$. Using (D) and the three tail bounds at $.00045N,.001N,.0001N$, the probability of an exceptional stop or a terminal sample violating (E) is at most
-$$
- 6\exp(-3.3\cdot10^{-8}N)<6(m+1)^{-2.3}.
-$$
-At an exceptional stop every terminal sample violates (E). The initial node is nonexceptional by the bound on $R_0$ itself.
-
-At a nonexceptional terminal node apply the logarithmic prescribed-excess estimate to each weight satisfying (E). Its cost is at most $29L_m$ since $150<38\ln(3\cdot1195)$ and $2+38\ln2<29$. With at least $.199N$ remaining marks, the inverse derivative bound puts the minimizing price in $[.18,.21]$. Hence the loss in evaluating at our fixed price is at most
-$$
- \frac{(i-J)^2}{2\cdot .199N\cdot(\ln2)\cdot.18\cdot.82}\le \frac{25}{N}(i-J)^2 .
-$$
-The logarithm of the exterior multiplicity bounds the entropy conditional on the weight. Average over exterior weights, allowing $L_m$ for the entropy of the weight. On the rare failures discard the comparison at cost at most $20m$ per outcome, since conditional entropy is at most $m$, $|i|\le2m$, $|y|<3$, $F(y)\le5m$ and the comparison height is at least $-12$. The total expected cost is below one. Thus with $K_*=25/N$,
-$$
- \mathbb E h_{\rm end}\ge\mathbb E\mathcal A_{\rm end}
- -30L_m-3-K_*\mathbb E(i_{\rm end}-J_{\rm end})^2 . \tag{T}
-$$
-
-**For $m>12N$**, initially at most $3N+3s+3e_*+8$ positions are in clauses. At most $5N+10$ initially free positions are tested during the experiment. At each node at least $R\ge m-9N>m/4$ initially free positions remain untouched. Given the node, the untouched set is fixed and its law is still independent Bernoulli $p$, independent of the other exterior word $A$. At a terminal node put $i_0=\lfloor J\rfloor$ and
-$$
- k_0=d-h_0-|A|-i_0
-$$
-using current values. Call $A$ valid if $0\le k_0\le R$. At an exceptional stop no $A$ is valid, since a valid one permits an exterior word at excess $i_0$. The initial node is nonexceptional by the same tail argument below applied at time zero.
-
-In fact if $A$ is invalid, the untouched count $Y$ satisfies $|Y-pR|\le pR/2$ with conditional probability at least one half by Chebyshev. On that event $|i-J|=|k_0-Y+i_0-J|\ge pR/2-1>.02m$. By (D) and the three tail bounds at $.005m$ each, the probability of $|i-J|>.02m$ is at most $6\exp(-10^{-5}m)$. Here $|\mathbb E R_0|<.0001m$ and $N<m/12$. The total invalid probability is therefore at most $12\exp(-10^{-5}m)$.
-
-Where the valid event has positive mass, give $A$ its node law conditional on validity, and choose uniformly the $k_0$ ones among the $R$ positions given $A$. All these words have the same exterior weight. Their log multiplicity is at least the conditional entropy of $A$ plus the conditional expectation of $\log\binom R{k_0}$. Apply the prescribed-excess estimate at $i_0$ with loss $29L_m+25/N$. Use the binomial mode comparison
-$$
- \log\binom R{k_0}\ge R H_2(k_0/R)-L_m .
-$$
-Relative to the conditional version of $\mathcal A$ the entropy and linear terms now cost at most $L_m$ plus the conditional mean of $R D_2(k_0/R\Vert p)$, since $k_0-pR=\mathbb E(i\mid A)-i_0$ within this node and $y=\log(p/r)$. The inequality $\ln x\le x-1$ gives $D_2(v\Vert p)\le(v-p)^2/(pr\ln2)$. Jensen's inequality and $R>m/4$ imply at each valid $A$
-$$
- R D_2(k_0/R\Vert p)
- \le\frac{75}{m}\left(\mathbb E((i-J)^2\mid A)+1\right).
-$$
-Average over validity and over terminal nodes. The validity flag costs at most one bit, the expected $20m$ loss on invalid outcomes is below one, and $25/N+75/m<1$. This proves (T) with $K_*=75/m$.
-
-### Combining the estimates
-
-Use (D), (V) and $K_*\le25/N$ to obtain
-$$
- \begin{aligned}
- K_*\mathbb E(i_{\rm end}-J_{\rm end})^2
- &\le3K_*\mathbb E(U')^2+1.5K_*\mathbb E\left(\sum b_*\right)^2\\
- &\le1500+1.5\cdot25\cdot .025\,\mathbb E V
- \le1500+\mathbb E V .
- \end{aligned}
-$$
-Sum (P) and use (T), together with $P_{\rm end}\ge0$. At every nonexceptional stop the cumulative gain beyond $V$ is at least $10^{-6}N$, by whichever stopping threshold was reached. The loss in expectation for exceptional stops is below one. The initial $P$ sums expected zeros over nonfree exterior sites. Counting zeros once per incident clause overcounts, and each positive pair contains at most one zero while each positive triple contains at most two. Thus the product estimate covers $\lambda P_{\rm start}$ on nonpending clauses and its triple shortfall is below $9.73\cdot10^{-7}N$. Allowing also for at most four pending pairs gives
-$$
- h_{\rm start}\ge ad+bg-\Gamma_U(H)-30L_m-1505
- \ge ad+bg-\Gamma_U(H)-79L_m .
-$$
-We used $L_m>32$. This proves the desired shifted-layer estimate in both regimes and in the direct cases at the start.
-
-For WP's prices use $\alpha<.368181$ and $k>.5038859$ in place of the old numerical bounds. Checking the five affine price inequalities at $0,.368181$ with this lower bound on $k$ suffices. The interpolation only needs $U<2$, $U^2<2$, $1/\alpha>2$ and $.5<k<.52$, all unchanged. These five inequalities are the endpoint tests for the cost of a cut, replacement, single or double zero in [WP, lines 906–1075](https://github.com/zxcipo753/hu-hwang-wang-group-testing-bound-157-57/blob/v2.0.0/main.tex#L906-L1075). The two shift coefficients remain positive and below .05. Thus WP's stopping rule, overshoot, interpolation and fixed-good transfer apply with $\Lambda(m)=79\log(m+1)$ and $E(g)=80\log(2g+2)$.
-
-### Replay for Section 9
-
-Save the next two blocks as `product.py` and `prefix.py`. Run each separately with Python 3.10 or later and assertions enabled. The files check the constants and scalar inequalities. The probabilistic argument, combinatorial case reductions and use of the cited results require mathematical review.
-
 <details>
-<summary>Component probabilities <code>product.py</code></summary>
+<summary>Product estimates <code>product.py</code></summary>
 
 ```python
+"""Exact probability comparisons for the five-price argument."""
 if not __debug__:
     raise RuntimeError('Enable assertions for the replay')
 
 from fractions import Fraction as F
-from itertools import combinations_with_replacement as combos
+from itertools import combinations_with_replacement as triples
 from math import prod
-p=F(19368973,10**8)
-pmax=F(19368989,10**8)
-r=1-p
-def cubic(x):return 8*x**3-24*x**2+25*x-4
-assert cubic(p+F(154,10**9))<0<cubic(pmax)
-V=[1,2*(1-r*r)]
-for i in range(2,6):V.append(2*p*V[-1]+4*p*r*V[-2])
-z=F(1004,1000)
-assert V[4]>V[5] and 2*p/z+4*p*r/z**2>1
-rows='0NPBE234IJ5'
-f=dict(zip(rows,[F(x,10**6) for x in (1000000,951570,794960,811000,862790,946440,880000,891039,884000,887000,907890)]))
-q=dict(zip(rows,[F(x,10**6) for x in (806311,592910,446386,446386,628900,697400,557470,620610,557470,571360,648170)]))
-a=F(107220,10**5)
-b=F(100738,10**5)
-c=F(102580,10**5)
-vals=[]
-for abc in combos(rows,3):
- if ''.join(abc) in ('000','PPP','PP3','PP4'):continue
- g=1 if set(abc)&set('0N') else a if set(abc)<=set('PBE') else b
- v=2*g*prod(f[x] for x in abc)*(1-prod(q[x] for x in abc))
- vals.append((v,''.join(abc)))
-assert len(vals)==282
-for i,v,re in [(1,V[1],0),(2,V[2],4*r*r*p/V[2]),(3,V[3],8*r*r*p*p/V[3]),(4,V[5],F(46,100))]:
- for x in rows:
-  g=c if i==2 and x in '0N' else b
-  vals.append((2*v*g*f[x]*(1-re*q[x]),'R'+str(i)+x))
-assert len(vals)==326
-assert min(vals)[0] > F(2001,2000)
-assert min(V[2:])/(4*pmax) > F(1012,1000)
-# ln x bounded by the odd-power series and a geometric remainder.
+
+p = F('.193532')
+r = 1-p
+sigma, ell, chi = map(F, ('.2615', '.02712', '.10'))
+
 def ln_lower(x):
- if x<1:return -ln_upper(1/x)
- t=(x-1)/(x+1)
- return 2*sum(t**(2*j+1)/(2*j+1) for j in range(20))
+    if x < 1:
+        return -ln_upper(1/x)
+    t = (x-1)/(x+1)
+    return 2*sum(t**(2*j+1)/(2*j+1) for j in range(20))
+
 def ln_upper(x):
- if x<1:return -ln_lower(1/x)
- t=(x-1)/(x+1)
- return ln_lower(x)+2*t**41/(41*(1-t*t))
-assert F(693,1000)<ln_lower(F(2))<=ln_upper(F(2))<F(694,1000)
-assert ln_lower(F(2001,2000))>F(7,10000)*ln_upper(F(2))
-al=ln_lower(1/(4*pmax))
-for f0,x0 in [(a,F(2735,10000)),(b,F(2884,100000)),(c,F(1,10))]:
- assert ln_upper(f0)<al*x0
-s=2*V[1]**3*(1-(r/(1+r))**3)
-assert ln_lower(s)+al*F(17735,10000)+(p*r/5-F(2,1000)-F(2001,10**6))*ln_lower(F(2))>0
-assert ln_lower(V[1])+al+F(15,100)*ln_lower(F(2))>0
-# Port entries and returns at the new price.
-D=lambda x:r*(1-x)/(1-r*x)
-n1=(r+r*r)/(1+r+r*r)
-assert r<=q['0'] and n1<=q['N'] and 2*(1-r**3)>=f['N']
-assert f['P']**2<=p*(2-p)**2
-assert 4*pmax*f['P']**2<=V[1]**2
-for ij,i in [('BE',1),('22',2),('34',3),('IJ',3),('55',5)]:
- assert f[ij[0]]*f[ij[1]]<=V[i]
-for x,i in [('2',2),('3',3),('I',3),('5',5)]:assert 4*pmax*f[x]**2<=V[i]**2
-def path(x,i):
- for _ in range(i):x=D(x)
- return x
-assert path(r,1)<=min(q['P'],q['B'])
-assert path(r,3)<=min(q['3'],q['I'])
-for x in (r,n1):
- for i,code in [(1,'E'),(2,'2'),(3,'4')]:assert path(x,i)<=q[code]
- assert F(59,100)<=path(x,4)<=q['5']
-h=1-(r/(1+r))**2
-assert path(r*h/(p+r*h),3)<=q['J']
-assert F(59,100)<=D(q['5'])<=D(F(59,100))<=q['5']
-assert all(16*r*r*p*p*V[i-4]/V[i]<F(46,100) for i in (4,5))
-assert (3*r*r/(1-r**3)+1/(4-pmax))<F(693,1000)*F(63,10)
-print('All product margins passed')
+    if x < 1:
+        return -ln_lower(1/x)
+    t = (x-1)/(x+1)
+    return ln_lower(x)+2*t**41/(41*(1-t*t))
+
+ln2 = ln_lower(F(2))
+alpha_ln2 = ln_lower(1/(4*p))
+assert F('.693') < ln2 <= ln_upper(F(2)) < F('.694')
+
+# Normalized path probabilities. A cycle is bounded below by the same path.
+V = [1, 2*(1-r*r)]
+for i in range(2, 6):
+    V.append(2*p*V[i-1]+4*p*r*V[i-2])
+assert V[4] > V[5] and 2*p+4*p*r > 1
+assert min(V[2:]) > 4*p
+
+def D(x):
+    return r*(1-x)/(1-r*x)
+
+def path(x, length):
+    for _ in range(length):
+        x = D(x)
+    return x
+
+# Isolated pair, triple, star, four-clause, and a split four plus triple.
+u = D(r)
+star = 2*V[1]**3*(1-u**3)
+assert ln_lower(V[1])+alpha_ln2+F('.16')*ln2 > 0
+assert ln_lower(2*(1-r**3)/(1-p/4))+F('.000995')*ln2 > 0
+assert ln_lower(star)+(F(3, 2)+sigma)*alpha_ln2+(p*r/5+F('.0014'))*ln2 > 0
+assert 2*(1-r**4) > 1 and 4*(1-r**4)*(1-r**3) > 1
+
+# Row 0 with four pendant pairs. Compute the probability two ways.
+h = 1-u*u
+x0 = path(r, 3)
+x1 = path(r*h/(p+r*h), 3)
+Z = 4*V[1]**4*V[3]*(1-u*u*x0)*(1-u*u*x1)
+clauses = [(0,1,2), (5,6,7), (2,3), (3,4), (4,5), (0,8), (1,9), (6,10), (7,11)]
+masks = [sum(1 << i for i in edge) for edge in clauses]
+counts = [0]*13
+for word in range(1 << 12):
+    if all(word & mask for mask in masks):
+        counts[word.bit_count()] += 1
+assert counts == [0]*6+[33, 136, 204, 150, 59, 12, 1]
+assert Z == 2**9*sum(c*p**i*r**(12-i) for i, c in enumerate(counts))
+assert ln_lower(Z)+(2+2*ell+F('.0094'))*alpha_ln2 > 0
+
+# Columns are code, lower factor, upper conditional zero probability.
+ports = [
+    ('0', 1000000, 806468), ('N', 950961, 592977), ('P', 794706, 446434),
+    ('B', 813482, 446434), ('E', 859537, 629096), ('2', 946018, 697590),
+    ('3', 877926, 557557), ('4', 891797, 620779), ('I', 889852, 557557),
+    ('J', 879845, 571449), ('5', 906836, 648347),
+]
+f = {code: F(v, 10**6) for code, v, _ in ports}
+q = {code: F(v, 10**6) for code, _, v in ports}
+assert f['0'] == 1 and 2*(1-r**3) >= f['N']
+a, b, c = map(F, ('1.069240', '1.006967', '1.025932'))
+for factor, exponent in [(a, sigma), (b, ell), (c, chi)]:
+    assert ln_upper(factor) < alpha_ln2*exponent
+for (x, y), i in [('BE', 1), ('22', 2), ('34', 3), ('IJ', 3), ('55', 5)]:
+    assert f[x]*f[y] <= V[i]
+for x, i in [('P', 1), ('2', 2), ('3', 3), ('I', 3), ('5', 5)]:
+    assert 4*p*f[x]**2 <= V[i]**2
+
+n1 = (r+r*r)/(1+r+r*r)
+assert r <= q['0'] and n1 <= q['N']
+assert path(r, 1) <= min(q['P'], q['B'])
+assert path(r, 3) <= min(q['3'], q['I'])
+for x in (r, n1):
+    for i, code in [(1, 'E'), (2, '2'), (3, '4')]:
+        assert path(x, i) <= q[code]
+    assert F('.59') <= path(x, 4) <= q['5']
+assert x1 <= q['J']
+assert F('.59') <= D(q['5']) <= D(F('.59')) <= q['5']
+
+# Three positions on distinct paths or without a path.
+values = []
+for row in triples(f, 3):
+    if ''.join(row) in ('000', 'PPP', 'PP3', 'PP4', 'PPJ'):
+        continue
+    factor = 1 if set(row) & set('0N') else a if set(row) <= set('PBE') else b
+    values.append(2*factor*prod(f[x] for x in row)*(1-prod(q[x] for x in row)))
+assert len(values) == 281
+
+# A return of length 1, 2, 3, or at least 4.
+for i in (4, 5):
+    assert 16*r*r*p*p*V[i-4]/V[i] < F('.46')
+returns = [(V[1], 0), (V[2], 4*r*r*p/V[2]), (V[3], 8*r*r*p*p/V[3]), (V[5], F('.46'))]
+for i, (v, both_zero) in enumerate(returns, start=1):
+    for x in f:
+        factor = c if i == 2 and x in '0N' else b
+        values.append(2*v*factor*f[x]*(1-both_zero*q[x]))
+assert len(values) == 325 and min(values) > F('1.0009')
+print('All component comparisons passed, including 281 distinct-path and 44 return rows.')
 ```
 
 </details>
 
 <details>
-<summary>Local gains, stopping estimates and thresholds <code>prefix.py</code></summary>
+<summary>Prices and sufficient thresholds <code>precursor.py</code></summary>
 
 ```python
-"""Exact checks for the Bernoulli product prefix at p=.19368973."""
+"""Five-price endpoint checks, rational arithmetic only."""
 if not __debug__:
     raise RuntimeError('Enable assertions for the replay')
 
-from fractions import Fraction as Q
+from fractions import Fraction as F
 
-def check_prefix():
-    p=Q('.19368973')
-    r=1-p
-    u=p/(1-r**3)
-    v=1/(1+r)
-    # Binary logarithm bounds via 24 terms of the odd series.
-    def logs(x):
+def check_precursor():
+    p=F('.193532')
+    sigma,ell,gamma,chi=map(F,('.2615','.02712','.295','.10'))
+    k0,k1,k2,k3=map(F,('.0094','.00675','.00410','.00205'))
+    w,tau,h,H=map(F,('.99275','.000999','1.3237','1.333'))
+    def ln(x):
         assert x>=1
-        t=(x-1)/(x+1)
-        lo=2*sum(t**(2*j+1)/(2*j+1) for j in range(24))
-        return lo,lo+2*t**49/(49*(1-t*t))
-    l2,h2=logs(Q(2))
-    L,U=Q('.693'),Q('.694')
-    assert L<l2<h2<U
-    al,ah=logs(1/(4*p))
-    bl,bh=logs(1/r)
-    lo,hi=al/h2,ah/l2
-    klo=(1-bh/l2)/(1+hi)
-    khi=(1-bl/h2)/(1+lo)
-    assert Q('.368180')<lo<hi<Q('.368181')
-    assert Q('.5038859')<klo<khi<Q('.503886')
-    assert Q('2.9845760616308')<1+1/khi<1+1/klo<Q('2.9845760616309')
-    assert Q('2.9893666288745')<2+lo+2*bl/h2<2+hi+2*bh/l2<Q('2.9893666288747')
-    # The final thresholds. The slope exceeds the derivative at and above d.
-    assert Q('2.984576061630835')<1+1/khi<1+1/klo<Q('2.984576061630836')
-    for c,d in [('2.984575',5_500_000_000),('2.98457518',6_500_000_000),
-                ('2.9845752',7_000_000_000),('2.984576',110_000_000_000),
-                ('2.98457606',5_000_000_000_000)]:
-        rate=1-khi*(Q(c)-1)
-        assert rate*d>80*(4*d+1).bit_length() and rate*d*L>80
-    # The WP interpolation and adversary price inequalities.
-    for z in (Q(0),Q('.368181')):
-        b=1-Q('.5038859')*(1+z)
-        s,l,g=Q('.27350'),Q('.02884'),Q('.285')
-        assert max(z*(3-g),z*(Q('2.5')+s-2*l),z*(2+2*s),
-                   b+3*z/2,2*b+z*(1+l))<1
-    root=lambda p:8*p**3-24*p**2+25*p-4
-    assert root(p)<0<root(p+Q('1.544e-7'))
-    assert Q('6.3')*Q('1.544e-7')<Q('9.73e-7')
-    x0=(2-p)/(4-p)
-    D=p*r/(2-p)
-    # Bonus and spare bounds.
-    y=p/4
-    assert Q('.06')<y/U and (y+y*y/(2*(1-y)))/L<Q('.072')
-    assert (p/2+(p/2)**2/2)/U>Q('.146') and (p/2)/(1-p/2)/L<Q('.16')
-    assert 1+12*Q('.16')<3 and p*r/5-Q('.002')<Q('.030')
-    assert Q('.013')<x0*D<Q('.042') and D<Q('.087')
-    assert Q('.013')<L*p*r*(1-2*p)/5<U*p*r*(1-2*p)/5<Q('.014')
-    # Opening costs before taking positive parts.
-    F=Q('3.825')
-    G=Q('3.27')
-    CB=lambda w:1+2*r-(u+2*(u-p)+F)*w
-    CD=lambda t:1+2*(1-v)-(1-2*(v-p)+G)*t
-    w=Q('.3711')
-    assert p/(p+r*u)>w and p+(u-p)*w>Q('.2728')
-    assert Q('.407')<u<Q('.408') and v-(v-p)*u==u
-    assert CB(w)<Q('.884')
-    assert r**10<Q('.12') and r**4<Q('.43') and r**3>Q('.52')
-    # Critical window around 1/2.
-    lo=Q('.48')
-    hi=Q('.52')
-    assert CB(lo)<Q('.38') and CD(lo)<Q('.38')
-    assert lo/(1-u)>Q('.80')
-    assert 1-lo/r<Q('.4047') and (v-Q('.4047'))/(v-p)>Q('.413')
-    assert CD(Q('.413'))<Q('.43')
-    assert (1-hi/r-p)/(u-p)>Q('.75') and CB(Q('.75'))<0
-    assert 2*lo+p-1+2*r*lo-Q('.884')>Q('.04')
-    assert 2*lo+p-1>Q('.15') and 2*r*lo>Q('.77')
-    assert 3*lo+p-1>Q('.6')
-    assert 1-lo/(1-Q('.2728'))<Q('.34') and CD((v-Q('.34'))/(v-p))<0
-    assert (1-w)*(1-Q('.2728'))<lo
-    assert 1-lo/r**2<Q('.262') and CD((v-Q('.262'))/(v-p))<0
-    # Affine lower bounds through the value and the absolute slope.
-    half=Q('1/2')
-    def affine(f,x,m,c):
-        assert f(x)>Q(m)
-        assert abs(f(x+1)-f(x))<c
-    affine(lambda x:2*x+p-1-CD((v-1+x/r)/(v-p)),half,'.014',15)
-    affine(lambda x:2*x-2*CB((r*r-x+(u-p)**2*w*w)/(2*r*(u-p))),half,'.0095',26)
-    affine(lambda x:1-(1+G)*(1-x/r**2),half,'.0138',7)
-    affine(lambda x:1-(1+F)*(1-x/(1-u)),x0,'.0368',9)
-    assert r*r*(1-u)<Q('.39') and Q('.47')<x0<Q('.48')
-    assert 1-(x0-Q('.02'))/(1-u)<Q('.234')
-    assert x0<r*(1-u)-Q('.0035')
-    lam=Q('.000035')
-    assert Q('.8')*Q('2.88')*Q('.0035')**2-lam*F*p>Q('1.25e-6')
-    for m,c,rate,target in (('.0095',26,'.9','2e-7'),('.0138',15,'.9','4e-7'),('.0368',9,'.8','1.25e-6')):
-        assert lam*(Q(m)-lam*c*c/(4*Q(rate)*Q('2.88')))>Q(target)
-    assert Q('.8')*Q('2.88')*Q('.02')**2-12*lam>Q('2e-6')
-    assert Q('.8')*Q('2.88')*Q('.07')**2-40*lam>Q('2e-6')
-    # All remaining contact cases.
-    n=r/(1+r)
-    assert 1-u<Q('.593') and r*r/(1+r+r*r)<Q('.265')
-    assert n/(1-n**3)<Q('.491') and (n-n**3)/(1-n**3)<Q('.393')
-    assert Q('2.88')*Q('.235')**2-Q('.072')>Q('.07')
-    assert Q('2.88')*Q('.107')**2-Q('.030')>Q('.002')
-    assert Q('2.88')*(half-r*Q('.393'))**2-Q('.030')>Q('.06')
-    for j in range(2,7):
-        for h in range(j+1):
-            q=Q('.593')**h*Q('.491')**(j-h)
-            b=Q('.146')*h-int(j==6)
-            z=min(q,max(0,half-b/Q('5.76')))
-            assert q<Q('.352') and Q('2.88')*(z-half)**2+b*z-Q('.072')*j>Q('.01')*j
-    assert Q('.4')*Q('.01')-72*lam>6*Q('1.25e-6')
-    assert Q('.4')*Q('.002')-6*lam>Q('1.25e-6')
-    # Predictable drift. Coefficients refer to the indicated entropy reserve.
-    assert 2*Q('.087')*Q('.352')-Q('.013')<Q('.049')
-    assert 2*Q('.087')*Q('.491')-Q('.013')<Q('.073')
-    for m,s in (('.049','.01'),('.073','.03'),('.014','.002'),('.042','.07')):
-        assert Q(m)**2<Q('.25')*Q(s)
-    assert D**2<Q('.027')*Q('.1')*Q('2.88')
-    # Large-N range by successive lower bounds on log2(m+1).
-    Lm=1
-    for _ in range(4):
-        Lm=(3*49_000_000*Lm+1).bit_length()-1
-    assert Lm>=32 and 49_000_000*32>1_500_000_000
-    assert 31+49_000_000*Q('9.73e-7')<79
-    assert min(Q('.00004')*Q('.03'),Q('.002')*Q('.001'))>Q('9.73e-7')
-    assert min(Q('1.25e-6')*Q('.8'),Q('2e-7')*5,Q('.1')*Q('1e-5'))==Q('1e-6')
-    N=1500000000
-    assert Q('.027')*(Q('.8')*N+6)+half*(Q('.005')*N+1500)<Q('.025')*N
-    assert Q('.025')*half*(Q('1e-5')+Q(3,N))<Q('.00036')**2
-    assert Q('.002')/Q('.199')<min(p-Q('.18'),Q('.21')-p)
-    assert 1/(2*Q('.199')*L*Q('.18')*Q('.82'))<25
-    assert Q('1.5')*25*Q('.025')<1
-    # Ordinary component excess variance.
-    for g in ((3,3,1),(7,12,6,1)):
-        weights=[a*(p/r)**i for i,a in enumerate(g)]
-        mu=sum(i*a for i,a in enumerate(weights))/sum(weights)
-        assert sum((i-mu)**2*a for i,a in enumerate(weights))<Q('.305')*sum(weights)
-    assert 2*D*Q('.593')<Q('.104')
-    assert Q('.553')**2>Q('.305') and Q('.323')**2>Q('.104')
-    assert (Q('.553')+Q('.323'))**2<Q('.77')
-    assert Q('.77')*(Q('.8')*N+6)<Q('.62')*N
-    assert 6*(Q('.8')*N+6)<Q('4.81')*N
-    assert Q('3.2')**2*Q('4.81')<50 and Q('.18')**2*Q('4.81')<Q('.16')
-    # Variance and tail bounds in the two regimes.
-    assert Q('3.464')**2<12<Q('3.465')**2 and Q('.788')**2>Q('.62')
-    assert (Q('3.465')+Q('.000052')+Q('.788')+Q('.2'))**2<20
-    assert (1+(Q('.000052')+Q('.788')+Q('.2'))/Q('3.464'))**2<Q('1.7')
-    assert N*Q('.000052')**2>4 and 39000**2>N
-    assert 3*39000+2<Q('.00008')*N
-    assert Q('.00008')+Q('.00036')+Q('.00045')+Q('.001')+Q('.0001')<Q('.002')
-    for e,d in (('.00045','12'),('.001','50'),('.0001','.16')):
-        assert 2*Q(e)**2/Q(d)>Q('3.3e-8')
-    assert Q('3.3e-8')*49000000>Q('2.3')*U
-    assert 2*Q('.005')**2*12/50>Q('1e-5')
-    assert 2/(p*r*L*Q('.25'))<75
-    assert Q('1e-5')*12*49000000>Q('2.3')*U
-    assert (p/2-Q(1,N))/4>Q('.02')
-    assert 3*25*20==1500 and 30+Q(1505,32)<79
-    assert 3+3*Q('.001')+3*Q('.03')+5+Q(18,N)<9
-    assert (p*r*4)/(p*p*3*N)<Q(1,2)
-    assert 25*3*20==1500 and 75*3*Q('1.7')<1500
-    assert 2+38*U<29 and 150<38*11*L and 3*1195>2**11
-    print('All local, concentration and threshold comparisons passed.')
+        z=(x-1)/(x+1)
+        lo=2*sum(z**(2*i+1)/(2*i+1) for i in range(24))
+        return lo,lo+2*z**49/(49*(1-z*z))
+    l,r2=ln(F(2))
+    def log2(x):
+        lo,hi=ln(x)
+        return lo/r2,hi/l
+    r=1-p
+    x,y=log2(1/(4*p))
+    a0,a1=2+x,2+y
+    b0,b1=log2(1/r)
+    kl,kh=(1-b1)/(1+y),(1-b0)/(1+x)
+    assert F('.369355')<x<y<F('.369356')
+    assert F('.503659')<kl<kh<F('.503660')
+    assert F('2.985468198766784')<1+1/kh<1+1/kl<F('2.985468198766785')
+    assert F('2.989977573710602')<a0+2*b0<a1+2*b1<F('2.989977573710603')
+    assert log2((1-p/4)/(2*(1-r**3)))[1]<tau
+    assert 2*(1-r**4)*2*(1-r**3)>1
+    # Individual, neighboring and precursor prices.
+    assert 0<k3<k2<k1<k0<ell<chi<sigma-2*ell
+    assert chi+gamma<F('.4') and ell+k0<sigma<F('.4')
+    d=max(k0-k1,k1-k2)
+    assert k2<=2*k3 and y*d<tau<x
+    assert ell+k0<chi and F('1.5')+k0<1+2*sigma
+    # At w use (w,0,0,B_w). At U separately upper-bound alpha and b.
+    for q,z,E,B in ((w,0,0,1-kl*w),(1,y,tau,b1)):
+        t=1-q
+        costs=(
+            t+z*(3-gamma),                       # TT, four exposed arms
+            t+z*(F('2.5')+sigma-2*ell),          # mixed, expensive
+            t+z*(2+2*sigma)+4*E,                # remaining cuts
+            t+B+F('1.5')*z+4*E,                 # singleton pair
+            B+z, B+E,                           # singleton triple, four
+            z*(F('1.5')+k0)+E,                  # pair within triple
+            2*B+z*(1+ell),                      # ordered double shrink
+            2*B+z+E, 2*B+2*E,                  # four/triple, four/four
+            2*B+z,                             # free/triple
+        )
+        assert max(costs)<1
+    # Fresh and near-fresh triples, interpolation and transfer error.
+    for U in (1+x,1+y):
+        d=(1-w+tau)/(U-w)
+        e=(1-w+(U-1)*k3)/(U-w)
+        assert w+(h-w)*d<1 and 3*(1-kl*h)<1
+        assert w+(H-w)*e<1
+        assert d<F('.022') and e<F('.022') and 3*kh<F('1.53')
+        for A in (H,U):
+            z=(U-1)*(A-w)/(U-w)
+            assert 3*(1-kl*A)+z*ell<1
+        assert (5*w*(U-w)+4*h*(U-h)+4*H*(U-H))/U<F('1.7')
+    assert 14>2**3*F(3,2) and F('1.7')+1+y<F('3.5')
+    assert F('1.7')+1+y+F('24.9')<28 and 28>F('1.55')*5
+    # Check E(2d) versus the minimum surplus. The second inequality
+    # makes the margin increasing from d onward.
+    for c,d in [('2.974',10400), ('2.9742',10600), ('2.975',11400),
+                ('2.98',22600), ('2.982',36700), ('2.983',51500),
+                ('2.984',89300), ('2.9845',140000), ('2.9845752',152000),
+                ('2.985',300000), ('2.9852',520000), ('2.9854',2220000),
+                ('2.98545',8800000), ('2.98546',20000000),
+                ('2.985468',920000000)]:
+        u=1-kh*(F(c)-1)
+        assert u*d>=2*(4*d+1).bit_length()+28 and u*d*l>2,(c,d)
+    print('All five-price checks passed.')
 
 if __name__=='__main__':
-    check_prefix()
+    check_precursor()
 ```
 
 </details>
