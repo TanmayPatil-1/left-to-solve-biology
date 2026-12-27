@@ -35,7 +35,7 @@ Each row specifies which values of $g$ and $d$ are covered. Some of these ranges
 
 The finite exclusions in Sections 2–4 start from no numerical assumptions. The matching upper bounds use a published 25-test tree at $(9,27)$. We include both a proof generator and a separate checker of its transcript.
 
-**A variance theorem.** Start with independent marks of possibly different probabilities, each at least $1/10$. Conditional on every specified pool being positive, the variance of the total number of marks cannot exceed its original value if each label occurs in at most two pools. Section 5 proves this for arbitrary pool sizes. For every lower probability bound from $1/6$ upward it also determines the largest guaranteed decrease in variance per unit increase in the mean. A five-item example shows that the variance can increase at probability $1/20$. This statement is independent of the computational and conditional cutoff results.
+**A variance theorem.** Start with independent marks of possibly different probabilities, each at least $1/10$. Conditional on every specified pool being positive, the variance of the total number of marks cannot exceed its original value if each label occurs in at most two pools. Section 5 proves this for arbitrary pool sizes. It also gives the largest guaranteed decrease in variance per unit increase in the mean when the probability floor is at least $.12387774703$. We prove exactly where this formula starts to hold, using a three-label example to rule out extending it further. A five-item example shows that the variance can increase at probability $1/20$. This statement is independent of the computational and conditional cutoff results.
 
 **Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge23$ we extend this to $100n\le291d$. For $d\ge38$ the six further cases here and the results of [PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) together give $100n\le292d$. These extensions are conditional on the lemmas identified in those sections.
 
@@ -1944,7 +1944,7 @@ for either row of this table.
 | $1/10$ | $0$ |
 | $.1935$ | $.16$ |
 
-The mean increase in parentheses is nonnegative by upward closure. The variance bound is attained with no constraints. The lower bounds on the probabilities are sufficient. Below we give the best coefficient for every common lower bound from $1/6$ upward.
+The mean increase in parentheses is nonnegative by upward closure. The variance bound is attained with no constraints. The lower bounds on the probabilities are sufficient. Below we give the best coefficient for every common lower bound from about $.12388$ upward.
 
 **Mean changes.** Delete deterministic marks and the pools they satisfy. They contribute equally to both means and do not affect the variances. Under any feasible partial assignment we again have independent initial bits subject to positive pools, and $q_i=\Pr_H(I_i=1)\ge p_i$. For $0<q_i<1$ set
 $$
@@ -2029,11 +2029,33 @@ $$
 $$
 Indeed $e^{\lambda t}(K_H-K)'$ is nonincreasing and starts at $R$. At $\lambda=0$ the expression in parentheses means zero by continuity. This bounds the centered upper tail using only the original independent probabilities, even if one drops the last, nonpositive term.
 
+**A consequence for adaptive tests.** Consider independent initial marks and a deterministic rule that chooses each next test, or stops, using earlier answers. Fix any feasible transcript, possibly just a prefix. Let $U$ be the labels outside the union of all negative pools. Delete the other labels from every positive pool, then drop duplicates and supersets. Suppose each remaining label is in at most two of these reduced pools. On this particular path the theorem gives
+$$
+ \operatorname{Var}(Y\mid\text{transcript})
+ +\lambda\left(\mathbb E(Y\mid\text{transcript})-\sum_{i\in U}p_i\right)
+ \le\sum_{i\in U}p_i(1-p_i).
+$$
+Indeed all labels outside $U$ are forced to zero. Given just these zeros, independence on $U$ is unchanged. The only remaining restrictions are the positive pools, since matching every answer also reproduces every choice of test and the stopping decision. The probability lower bound is needed only on $U$. The comparison uses the original probabilities there. In the known-count problem itself the total has zero variance from the outset.
+
+The variance need not decrease at each step. At $p=1/5$ on three labels, first test $\{1,2\}$ and on a hit test $\{2,3\}$. With zero, one and two successive hits, the variances are respectively
+$$
+ 12/25,\qquad 524/2025,\qquad 268/841 .
+$$
+The second hit raises the variance from about $.259$ to $.319$, still below $.48$. For one hit the feasible word counts at weights $1,2,3$ are $2,3,1$. For two hits they are $1,3,1$. Multiply each count by $4^{3-j}$ at weight $j$ and normalize to obtain the displayed values.
+
 **A limitation.** Take the two pools $\{1,2,3\}$ and $\{1,4,5\}$ at $p_i=1/20$. The numbers of feasible words of weights one through five are $1,8,10,5,1$. The conditioned variance is $9366109356/35682832201>.262$, whereas the original variance is $.2375$. Degree two alone would not suffice.
 
-### The optimal coefficient for probabilities at least $1/6$
+### The optimal coefficient and its exact lower endpoint
 
-In the theorem above, let $1/6\le p_0<1$ and $p_i\ge p_0$ for all $m$ labels. Put $r_0=1-p_0$. With the same $D$ and $R$ we have
+The optimal coefficient has a simple formula above a precise threshold. Below that threshold the formula fails even for two pairs. The simpler variance comparison with $\lambda=0$ still holds down to $1/10$ by the first theorem.
+
+Write $a$ for the lower probability bound and put
+$$
+ P(a)=3a^6-4a^5-a^4-2a^3+17a^2+6a-1 .
+$$
+Take $\alpha_*$ to be the unique root of $P$ in $[0,.2361]$. We have $P'>5$ on this interval by separately bounding its negative terms. Exact substitution gives $.123877747028626<\alpha_*<.123877747028628$.
+
+In the theorem above, let $\alpha_*\le p_0<1$ and $p_i\ge p_0$ for all $m$ labels. Put $r_0=1-p_0$. With the same $D$ and $R$ we have
 $$
  D\ge\lambda R,\qquad
  \lambda=\min\left\{p_0,\frac{p_0^2(8+3p_0r_0)}{(1+3p_0)(1+p_0r_0)}\right\}.
@@ -2047,36 +2069,107 @@ $$
 $$
 Their ratio $D/R$ is the second expression in the minimum. It is the smaller one up to $p_0=\sqrt5-2$, so in this range sharpness already holds for pairs.
 
-Use the induction on $m$ from (V), dropping duplicates and pools containing smaller pools. Since $\lambda\le p_0$, the forced and nonnegative cases are unchanged. Take $\Delta_i<0$ and let $Q_1,Q_2$ be the successive hit probabilities of the two incident pools with $i$ removed. Write $s=\sqrt{Q_1Q_2}$ and $h=p_i+(1-p_i)s^2$. Then $s\ge p_0$ and $q_i=p_i/h$. If $p_0\ge\sqrt5-2$, the basic estimate $-\Delta_i\le1-2p_0$ gives
+**Proof.** Use the induction on $m$ from (V), dropping duplicates and pools containing smaller pools. Since $\lambda\le p_0$, the forced and nonnegative cases are unchanged. Take $\Delta_i<0$ and let $Q_1,Q_2$ be the successive hit probabilities of the two incident pools with $i$ removed. Write $s=\sqrt{Q_1Q_2}$ and $h=p_i+(1-p_i)s^2$. Then $s\ge p_0$ and $q_i=p_i/h$. If $p_0\ge\sqrt5-2$, the basic estimate $-\Delta_i\le1-2p_0$ gives
 $$
  \Delta_i^2\le(1-2p_0)^2\le p_0(1+p_0r_0)\le h,
 $$
 where the middle inequality is $(p_0-1)(p_0^2+4p_0-1)\le0$. Hence $q_i\Delta_i^2\le p_i$, sufficient in (V) since $v_i-p_i(1-q_i)=p_i(q_i-p_i)$.
 
-Suppose $p_0\le\sqrt5-2$. Let $f$ be the number of incident pairs. A residual singleton hit of probability $Q<1$ raises the mean by $(1-Q)\Delta$ for that label, at most $1-Q$. The bound also holds at $Q=1$. A larger residual pool has hit probability $Q\ge1-r_0^2$ by upward closure, and keeping two terms in the series above gives $\delta\le c(1-Q/2-Q^2/6)$, with $c=1-p_0/2$. Use $-\Delta_i=\delta_1+\delta_2-1$ to bound $-\Delta_i$ by $A$ as follows.
+It remains to treat $\alpha_*\le p_0\le\sqrt5-2$. Write $a=p_0$. Keep $r=1-a$, $G=(1+3a)(1+ar)$ and $\lambda=a^2(8+3ar)/G$. Set $S=D-\lambda R$, $J=(1-a)(a-\lambda)$ and $g=a(1-a+\lambda)=J+\lambda$. For a forced mark of prior $y\in[a,r]$ the contribution to $S$ is
+$$
+ J(y)=(1-y)(y-\lambda)\ge J
+$$
+by concavity and the endpoints. Here $J$ without an argument means $J(a)$.
 
-* At $f=0$, $s\ge1-r_0^2\ge11/36$. Take $A=r_0-cs-cs^2/3$ using $Q_1+Q_2\ge2s$ and $Q_1^2+Q_2^2\ge2s^2$.
-* At $f=1$, impose the singleton first with probability $Q$, then the other hit with probability $T$. The bounds on the individual increases remain valid in this order. Take $A=c(1-T/2-T^2/6)-Q$. Its positivity gives $s^2=QT<T-T^2/2\le1/2$.
-* At $f=2$, the two residual hits force distinct labels. We have $-\Delta_i\le1-Q_1-Q_2\le1-2s$. Take $A=1-2s$, so $p_0\le s<1/2$.
+**Reduction.** In the induction proving (V), the child surplus terms can be kept. For a negative shift put $z=-\Delta_i$, $p=p_i$, $x=Q_1Q_2$, $h=p+(1-p)x$, with $Q_1,Q_2$ the successive hit probabilities as before. Let $S_+,S_-$ be the child surpluses on all other labels given $I_i=1,0$. Total variance gives the identity
+$$
+ S=q_i S_+ +(1-q_i)\big[S_- - B(p,x,z)\big],\qquad
+ B(p,x,z)=p z^2/h-p\,[h-\lambda(1-x)]/x .
+$$
+For $\alpha_*\le a\le\sqrt5-2$, $B$ is nonincreasing in $p\ge a$. Indeed
+$$
+ -\partial_p B=\frac{h+(p-\lambda)(1-x)}{x}-\frac{x z^2}{h^2}\ge0 .
+$$
+To see this, $h^3/x^2\ge27ar^2/4>(1-2a)^2\ge z^2$ by minimizing $(a+rx)^3/x^2$ at $x=2a/r$. The strict inequality follows at $.12387$ and the two sides move in opposite directions up to $\sqrt5-2$. Thus, with $H=a+rx$, it suffices to give the zero child surplus at least
+$$
+ B(a,x,z)=\frac aH z^2 - g-\frac{a(a-\lambda)}x . \tag{E}
+$$
+All nonnegative-shift and forced cases work exactly as in (V).
 
-Each residual singleton has hit probability below $r_0$ since the other hit raises the mean by at most $r_0$ and $\delta_1+\delta_2>1$. Thus the original probability $p_j$ of each forced label lies in $[p_0,r_0]$. In the zero branch delete these labels and all pools they satisfy, applying induction to the rest. Each contributes $(1-p_j)(p_j-\lambda)\ge r_0(p_0-\lambda)$ to $D-\lambda R$ by concavity and the endpoint values. Put $\Gamma=f r_0(p_0-\lambda)$.
+**Why the endpoint is necessary.** Take the two pairs sharing label $i$ with its prior $a$ and independent outer priors both $b$. Then $x=b^2$, $z=1-2b$, $S_+=0$ and $S_-=2J(b)$. The difference $B(a,b^2,1-2b)-2J(b)$ vanishes at $b=a$. There its derivative in $b$ is
+$$
+ \frac{2(a-1)P(a)}{a(1+3a)(1+ar)^2}.
+$$
+If $0<a<\alpha_*$ this is positive. Increasing both outer priors a sufficiently small amount therefore makes $S<0$. This argument uses only the identity, independent of the induction. For example, the replay checks that at $a=.12$, replacing both outer priors by $.123$ gives $0<D<\lambda R$.
 
-This adds $(1-q_i)\Gamma$ to the right side of (V). Substitute $q_i-p_i=v_i(1-s^2)/h$ and $q_i(1-q_i)=v_i s^2/h^2$. Multiplying by $h/v_i$, it suffices to show
-$$
- h-s^2A^2/h-\lambda(1-s^2)+\Gamma s^2/p_i\ge0.
-$$
-For fixed $s,A$ the derivative in $p_i$ is at least $1-s^2-\Gamma s^2/p_i^2\ge1-(1+f)s^2\ge0$. Indeed the bounds on $s$ above apply and
-$$
- \frac{r_0(p_0-\lambda)}{p_0^2}
- =\frac{r_0(1-4p_0-p_0^2)}{p_0(1+3p_0)(1+p_0r_0)}\le110/123
-$$
-by monotonicity from $p_0=1/6$. Use $p_i=p_0$ in the sufficient inequality.
+**Two incident pairs.** Write $q,w$ for the successive singleton hit probabilities after removing $i$, with original priors $y_1,y_2$. We have $y_1\le q$, $y_2\le w$, $q,w<r$ and $S_-\ge J(y_1)+J(y_2)$. The two forced labels are distinct by removal of duplicate pools. Each gain is at most one minus its hit probability, and the two gains sum to more than one. Since $q,w\ge a$ this gives $q,w<r$. If one of $q,w$ is at least $.30$, put $s=\sqrt{qw}\ge\sqrt{.30a}>(a+.25)/2$. The last strict inequality follows by checking the endpoints of the concave quadratic $1.2a-(a+.25)^2$. The bounds $z\le1-2s$, $S_-\ge2J$ suffice in (E), as checked below for $(a+.25)/2\le s\le.5$.
 
-For completeness the replay checks the remaining polynomials exactly. Write $x=s^2$, $h_0=p_0+r_0x$, $G=(1+3p_0)(1+p_0r_0)$ and $L=p_0(8+3p_0r_0)$. Multiplication by $G h_0$ gives
+For smaller $q,w$ use the following improvement. A label in only one current pool has shift at least $a$, by the upper bound $1-a$ for adding its remaining pool. Consequently an added hit of probability $T$ on labels of current degree at most one raises the mean by **at least** $a(1-T)$. Indeed the all-zero branch loses at least $a\sum u_j\ge aT$ in the earlier exposure argument. The gain on a hit is this loss multiplied by $(1-T)/T$. For $T=1$ the result is immediate.
+
+Before either singleton is imposed, its label has at most one other incident pool. For a singleton of prior $y$ and current probability $q$, that other pool with the label removed has hit probability $T$ under the law with this label marked. Then $q=y/[y+(1-y)T]$ and the singleton gain is at most
 $$
- G(h_0^2-x A^2)-p_0 L h_0(1-x)+f r_0(G-L)x h_0\ge0.
+ (1-q)[1-a(1-T)]=1-q-\frac{a(1-q)(q-y)}{q(1-y)}\le1-q-.70a(q-y)/q .
 $$
-Map the unit interval affinely to $1/6\le p_0\le.2361$, which covers $\sqrt5-2$. For $f=0$ map a second coordinate to $11/36\le s\le1$. For $f=1$ use $Q=p_0+r_0u$, $T=1-r_0^2(1-w)$ and $x=QT$. For $f=2$ take $s=p_0+(.5-p_0)u$. The respective degree bounds are $(5,6)$, $(16,3,5)$ and $(9,4)$. Interpolating on an equally spaced rational grid and converting each axis to Bernstein form gives nonnegative coefficients throughout. A separate expansion in monomials gave the same signs for all 500 coefficients. The ten zero coefficients occur at $f=2$, $u=0$.
+Here $(1-q)/(1-y)\ge.70$. When there is no such pool take $T=1$. In the second imposition the first singleton can be set aside together with the pools it satisfies. We obtain
+$$
+ z\le Z=1-q-w-.70a[(q-y_1)/q+(w-y_2)/w].
+$$
+The expression $J(y_1)+J(y_2)-B(a,qw,Z)$ is concave in the two priors at fixed $q,w$. Thus it suffices to check $y_1\in\{a,q\}$ and $y_2\in\{a,w\}$. Using $Z^2$ at a corner even if $Z<0$ is harmless since the actual $Z$ bounds a positive number.
+
+For the exact check use $a\in[.12387,.2361]$, $q=a+(.30-a)u$, $w=a+(.30-a)v$ for $u,v\in[0,1]$. Multiply the difference by $Gx^2H$. For the preceding $s$ range put $s=(a+.25)(1-u)/2+u/2$ and multiply by $GxH$ instead. Degrees $(13,6,6)$ suffice for the first polynomial and $(13,6)$ for the second. In the first calculation take the three corners up to symmetry. The Bernstein signs on the full boxes are nonnegative apart from the following lines, which use the true restriction $a\ge\alpha_*$.
+
+When $y_1=q$, the coefficient of index $(1,0)$ in $(u,v)$ at **fixed** $a$ is one sixth of the partial derivative in $u$ at the origin, because the value at the origin is zero. Its sign is nonnegative for $a\ge\alpha_*$ by the derivative in the necessity argument, with reversed sign. In fact the unscaled partial derivative in $q$ is minus half that diagonal derivative by symmetry on this axis. Multiplication by $.30-a$ and the positive clearing factor preserves its sign. The index $(0,1)$ for $y_2=w$ is treated identically. Explicitly, for either exceptional line the cleared coefficient as a polynomial in $a$ is
+$$
+ (.30-a)a^4(1-a)P(a)/6 .
+$$
+The replay checks this identity coefficient by coefficient and verifies nonnegativity for all other lines. A separate expansion in monomials gave the same signs. Its largest actual degrees in $a,u,v$ were $12,5,5$.
+
+**At least one larger pool.** Put a singleton residual first if present, and otherwise put a two-label residual last if present. Write $f=1$ if the first residual is a singleton, $f=0$ otherwise. Let $k$ be the size of the last residual capped at three. Write $A=Q_1$, $Q=Q_2$, $x=AQ$ and $\delta$ for the last mean gain. Then $Q\ge1-r^k$, with $A\ge a$ for $f=1$ and $A\ge1-r^k$ otherwise. Put
+$$
+ F(t)=(1-a/2)(1-t/2-t^2/6),\qquad
+ Z_0=\begin{cases}A&f=1,\\1-F(A)&f=0.\end{cases}
+$$
+We have $0<z\le\delta-Z_0$ and $\delta\le F(Q)$. For $k=2$ we can also use
+$$
+ \delta\le\frac{2(1-Q)}{1+\sqrt{1-Q}}
+ \le 1-3Q/4-Q^2/8-3Q^3/64 .
+$$
+For the first inequality use $u_1+u_2\le2-2\sqrt{1-Q}$ in the all-zero argument. For the second expand $2(1-Q)(1-\sqrt{1-Q})/Q$. The positive coefficients of $1-\sqrt{1-Q}$ decrease, so all omitted terms are nonpositive.
+
+If the first residual is a singleton, its gain is at most $1-A$, while the other gain is at most $r$. Since the gains sum to more than one, $A<r$. Its prior is at most $A$, so we may set this forced label aside for a contribution of at least $J$. Its forced label is absent from the last residual by removal of supersets. Define
+$$
+ L(\delta)=a(\delta-Z_0)^2/H-g-fJ-a(a-\lambda)/x .
+$$
+If $L(\delta)\le0$ we are done. In the remaining range the box check below ensures $Q\le r$ and $\delta\ge1-3a$.
+
+Choose a label in the last residual. Just before the last imposition let $u$ be its current probability and put $t=u/Q$. Then
+$$
+ a\le u\le1-(1-Q)/r^{k-1},\qquad
+ t\le T=1-(r^{1-k}-1)(1-Q)/Q .
+$$
+This follows by exposing the other positions after a zero. After the hit the probability is $t$. Write $\Delta'$ for its new shift. Use total variance on this label in the zero child. Its original prior lies in $[a,Q]$, so its prior variance plus $\lambda$ times its prior is at least $g$. For $k=2$ a zero forces the other label, whose prior also lies in $[a,Q]$. Induction therefore gives
+$$
+ S_- - fJ\ge (1-T)g+
+ \begin{cases}J&k=2,\\ TJ&k=3\end{cases}
+ -t(1-t)(\Delta')^2 .
+$$
+Indeed $g-\lambda t=(1-t)g+tJ$, with another $(1-t)J$ available at $k=2$. Here $S_-$ denotes the child given $I_i=0$ as before.
+
+Write $v_+=\max(v,0)$. For a positive $\Delta'$, $(1-t)\Delta'\le1-u-\delta$ as in the $.1$ argument. Since $u\ge a$ and $1-\delta\le3a$, the function $u(1-u-\delta)_+^2$ is nonincreasing. Also $Q-u\ge a(1-Q)/r$. For a negative $\Delta'$, let $\delta'$ be the gain from imposing the remaining pool after a zero at this label, before the final hit. Conditioning on that zero after the hit gives
+$$
+ t\Delta'=\frac{\delta-(1-u)\delta'}{1-Q}.
+$$
+Indeed if $\Delta$ is the pre-hit shift then $(1-t)\Delta'=(1-u)\Delta-\delta$ and $\Delta'=\Delta-\delta'$. For $k=2$, $(1-u)\delta'\le1-Q$ by the singleton gain bound. Otherwise it is at most $r^2$. Combining both signs gives
+$$
+ t(1-t)(\Delta')^2\le
+ \max\left\{\frac{r(r-\delta)_+^2}{1-Q},
+ \frac{Q-a}{a}\left(\frac{(C-\delta)_+}{1-Q}\right)^2\right\},
+ \qquad C=\begin{cases}1-Q&k=2,\\ r^2&k=3.\end{cases}
+$$
+
+**The rational box check.** Subdivide intervals for $a,A,Q$ with outward bounds, starting at $[.12387,.2361]$ and two unit intervals. First intersect with the indicated lower bounds for $A,Q$. For $a\le\sqrt5-2$ in this range $a-\lambda=a(1-4a-a^2)/G$ and $J$ decrease, while $g=a[1-(a-\lambda)]$ increases. This follows directly from the decreasing positive numerator and increasing denominator in the first expression. To cover boxes extending just past $\sqrt5-2$, use zero there for $a-\lambda$.
+
+Bound $L$ above by $K(\delta-z_0)^2-C_0$ using an upper bound $K$ on $a/H$, a lower bound $z_0$ on $Z_0$, and a lower bound $C_0$ on the subtracted terms. The gain has upper bound $d_0$ from the displayed estimates. If the upper bound on $L$ at $d_0$ is nonpositive the box is finished. Otherwise $L>0$ requires $\delta>z_0+\sqrt{C_0/K}$. Round this lower endpoint down by at most $10^{-5}$. Check the restrictions on $Q$ and $\delta$ and the surplus inequality at both endpoints. The upper bound on $L$ at the left endpoint is nonpositive. The loss bound is a maximum of convex functions in $\delta$. Thus convexity suffices throughout. For $k=2$ the positive part of $1-\delta/(1-Q)$ decreases in $Q$, so its upper bound uses the left endpoint for $Q$. A box failing a check is bisected. The replay ends with $172,9,206,67$ terminal boxes in order $(f,k)=(0,2),(0,3),(1,2),(1,3)$. This proves the coefficient formula throughout the claimed range.
 
 ### A sharp deficit with at least three constraints
 
@@ -2092,7 +2185,7 @@ Induct on the number of labels when there are at least five pools. On setting on
 
 For $k$ surviving constraints one also has $D\ge k/20$. Use the better of this and the preceding bound. For a pool of size $w=2$ or $3$, conditioning just on its hit raises the expected count there by $wp(1-p)^w/[1-(1-p)^w]$. Conditioning further on the other hits can only increase this count in expectation. Indeed, conditional on a fixed count in the pool the marked positions are uniform before those further conditions. A uniform permutation couples these sets by inclusion as the count increases, so the likelihood of the other hits is nondecreasing. Sum the gains over pools. Each nonnegative marginal increase is counted at most twice. Thus $.16R$ is at least $k$ times the minimum of $.08wp(1-p)^w/[1-(1-p)^w]$, which exceeds $.05$ for the three probabilities used here.
 
-**Independent check on small families.** The next script checks the rational inequalities, the optimal coefficient and the small-pool deficit calculations. It also evaluates the conditional moments directly for all 1,625 reduced pool families of degree at most two on five labels, including the empty family. Across 256 specified probability vectors, all 416,000 checks pass. These vectors sample the probability range. The general result follows from the proof above. Run `python3 -I variance.py` with Python 3.10 or later.
+**Independent check on small families.** The next script checks the rational inequalities, the optimal coefficient and the small-pool deficit calculations. It also evaluates the conditional moments directly for all 1,625 reduced pool families of degree at most two on five labels, including the empty family. Across 512 specified probability vectors, all 832,000 checks pass. These vectors sample the probability range. The general result follows from the proof above. Run `python3 -I variance.py` with Python 3.10 or later.
 
 <details>
 <summary>Variance checks <code>variance.py</code></summary>
@@ -2103,7 +2196,7 @@ if not __debug__:
     raise RuntimeError('Enable assertions for the replay')
 
 from fractions import Fraction as F
-from math import comb
+from math import comb, isqrt
 
 def variance_theorem():
     from itertools import combinations, product
@@ -2160,6 +2253,16 @@ def variance_theorem():
         m1=sum(i*x for i,x in enumerate(v))
         m2=sum(i*i*x for i,x in enumerate(v))
         return F(m0*m2-m1*m1,m0*m0)
+    # All three stages of the adaptive example, with exact masses.
+    hit_var=[]
+    for steps in range(3):
+        cnt=[0]*4
+        for w in product((0,1),repeat=3):
+            if all(w[j] or w[j+1] for j in range(steps)):
+                cnt[sum(w)]+=1
+        hit_var.append(var(cnt,F(1,5)))
+    assert hit_var==[F(12,25),F(524,2025),F(268,841)]
+    assert hit_var[1]<hit_var[2]<hit_var[0]
     ex=poly((3,3),[(0,1)],[1])
     assert ex==(0,1,8,10,5,1)
     assert var(ex,F(1,20))==F(9366109356,35682832201)>F('.262')>5*F(19,400)
@@ -2199,39 +2302,125 @@ def bernstein_values(y):
     return [sum(a[k]*F(comb(i, k), comb(n, k)) for k in range(i+1))
             for i in range(n+1)]
 
-def sharp_variance():
-    low, high = F(1, 6), F('.2361')
-    assert (low+2)**2 < 5 < (high+2)**2
-    assert 1-(1-low)**2 == F(11,36)
-    p = F('.1935')
-    assert p*p*(8+3*p*(1-p)) > F('.1735')*(1+3*p)*(1+p*(1-p))
-    # For f=0,2 use degree one in an unused last coordinate.
-    for f, n, m, l in [(0,5,6,1), (1,16,3,5), (2,9,4,1)]:
-        def value(t, u, w):
-            p = low + (high-low)*t
-            r, c = 1-p, 1-p/2
-            if f == 0:
-                s = (11+25*u)/36
-                x, A = s*s, r-c*s-c*s*s/3
-            elif f == 1:
-                Q, T = p+r*u, 1-r*r*(1-w)
-                x, A = Q*T, c*(1-T/2-T*T/6)-Q
-            else:
-                s = p + (F(1,2)-p)*u
-                x, A = s*s, 1-2*s
-            h, G = p+r*x, (1+3*p)*(1+p*r)
-            L = p*(8+3*p*r)
-            return G*(h*h-x*A*A)-p*L*h*(1-x)+f*r*(G-L)*x*h
-        b = [[[value(F(i,n), F(j,m), F(k,l)) for k in range(l+1)]
-              for j in range(m+1)] for i in range(n+1)]
+def cutoff_poly(a):
+    return 3*a**6-4*a**5-a**4-2*a**3+17*a*a+6*a-1
+
+def f2cover():
+    lo,hi=F('.12387'),F('.2361')
+    assert cutoff_poly(F('.123877747028626'))<0<cutoff_poly(F('.123877747028628'))
+    assert 6-20*hi**4-4*hi**3-6*hi**2>5
+    assert (hi+2)**2>5 and 1-8*lo-3*lo**2<0
+    assert F(27,4)*lo*(1-lo)**2>(1-2*lo)**2
+    assert all(F('1.2')*a>(a+F('.25'))**2 for a in [lo,hi])
+    p=F('.1935')
+    assert p*p*(8+3*p*(1-p))>F('.1735')*(1+3*p)*(1+p*(1-p))
+
+    # The cleared two-pair comparison. The derivative lines are
+    # checked as polynomials, including their signs at the root.
+    def coeff(d,e,g,fun):
+        b = [[[fun(F(i,d),F(j,e),F(k,g)) for k in range(g+1)]
+              for j in range(e+1)] for i in range(d+1)]
         for _ in range(3):
-            # Convert the leading axis and move it to the back.
             ni, nj, nk = len(b), len(b[0]), len(b[0][0])
             b = [[bernstein_values([b[i][j][k] for i in range(ni)])
                   for k in range(nk)] for j in range(nj)]
-        assert all(x >= 0 for plane in b for row in plane for x in row)
-        print("Sharp variance coefficients passed, f =", f)
+        lines={-1:[],0:[(1,0),(0,1)],1:[(0,1)],2:[]}[l]
+        def entry(p):
+            return (F('.30')-p)*p**4*(1-p)*cutoff_poly(p)/6
+        exact=bernstein_values([entry(lo+(hi-lo)*F(i,d)) for i in range(d+1)])
+        for j in range(e+1):
+            for k in range(g+1):
+                row=[z[j][k] for z in b]
+                if (j,k) in lines:
+                    assert row==exact
+                else:
+                    assert min(row)>=0
+        print('Two-pair comparison',l,(d,e,g),'derivative lines',lines)
+    for l in (-1,0,1,2):
+        def value(t,u,v):
+            p=lo+(hi-lo)*t
+            r=1-p
+            G=(1+3*p)*(1+p*r)
+            L=p*p*(8+3*p*r)
+            if l<0:
+                s=(p+F('.25'))*(1-u)/2+u/2
+                z=1-2*s
+                x=s*s
+                h=p+r*x
+                return p*(G*h*h-L*h*(1-x)-x*G*z*z)+x*h*2*r*(p*G-L)
+            q=p+(F('.30')-p)*u
+            w=p+(F('.30')-p)*v
+            a=p if l>=1 else q
+            b=p if l>=2 else w
+            x=q*w
+            h=p+r*x
+            y=x*(1-q-w)-F('.70')*p*((q-a)*w+(w-b)*q)
+            return p*(G*x*h*h-L*x*h*(1-x)-G*y*y)+x*x*h*((1-a)*(G*a-L)+(1-b)*(G*b-L))
+        coeff(13,6,1 if l<0 else 6,value)
 
+def sharp_cover():
+    # Return g, J and a minus the optimal coefficient.
+    def cash(a):
+        r=1-a
+        d=max(F(0),a*(1-4*a-a*a)/((1+3*a)*(1+a*r)))
+        return a*(1-d),r*d,d
+    def cap(a,t):return (1-a/2)*(1-t/2-t*t/6)
+    # The box is [a,b] x [x,y] x [u,v] for the lower bound and two hits.
+    def covers(f,k,a,b,x,y,u,v,level=0):
+        r=1-a
+        x=max(x,a if f else 1-r**k)
+        u=max(u,1-r**k)
+        if x>y or u>v:return 1
+        g=cash(a)[0]
+        _,J,c=cash(b)
+        C=g+f*J+a*c/(y*v)
+        K=b/(b+(1-b)*x*u)
+        z=x if f else 1-cap(a,x)
+        d=cap(a,u) if k==3 else 1-3*u/4-u*u/8-3*u**3/64
+        top=K*max(0,d-z)**2-C
+        if top<=0:return 1
+        left=z+F(isqrt(int(C/K*10**10)),10**5)
+        if v<1 and left>=1-3*a and v<=1-b:
+            t=1-(1/r**(k-1)-1)*(1-v)/v
+            base=(1-t)*g+J*(1 if k==2 else t)
+            def loss(w):
+                pp=r*max(0,r-w)**2/(1-v)
+                e=1-w/(1-u) if k==2 else (r*r-w)/(1-v)
+                return max(pp, (v-a)/a*max(0,e)**2)
+            if max(loss(left),top+loss(d))<=base:return 1
+        assert level<42,(a,b,x,y,u,v,top)
+        widths=(3*(b-a),y-x,v-u)
+        j=widths.index(max(widths))
+        args=[a,b,x,y,u,v]
+        L=args.copy();R=args.copy()
+        L[2*j+1]=R[2*j]=(args[2*j]+args[2*j+1])/2
+        return covers(f,k,*L,level+1)+covers(f,k,*R,level+1)
+    for f in [0,1]:
+        for k in [2,3]:
+            ends=[F(0),F(1)]*2
+            cells=covers(f,k,F('.12387'),F('.2361'),*ends)
+            assert cells==[[172,9],[206,67]][f][k-2]
+            print('Rational boxes',f,k,cells)
+
+def pair_limits():
+    # Direct check of failure of the two-pair coefficient at 12 percent.
+    from itertools import product
+    p=F('.12')
+    L=p*p*(8+3*p*(1-p))/((1+3*p)*(1+p*(1-p)))
+    for b in (p,F('.123')):
+        s=m=v=F(0)
+        for i,j,k in product((0,1),repeat=3):
+            if (i or j) and (j or k):
+                u=(b if i else 1-b)*(p if j else 1-p)*(b if k else 1-b)
+                s+=u
+                m+=u*(i+j+k)
+                v+=u*(i+j+k)**2
+        excess=m/s-p-2*b
+        deficit=p*(1-p)+2*b*(1-b)-v/s+(m/s)**2
+        assert excess>0
+        if b==p:assert deficit==L*excess
+        else:assert 0<deficit<L*excess
+    print('Three-label endpoint counterexample passed')
 
 def small_families():
     """Exhaust reduced pool systems on five labels. Sample the probabilities."""
@@ -2251,16 +2440,18 @@ def small_families():
     assert len(rows) == 1625
     vectors = set()
     for pair in [(600,1200), (600,5100), (1000,5300), (1140,5800),
-                 (1161,2450), (1200,2100), (1800,4500), (3000,5900)]:
+                 (1161,2450), (1200,2100), (1800,4500), (3000,5900),
+                 (744,745), (746,1197), (750,5801), (777,1721),
+                 (800,888), (810,5990), (880,1300), (900,2101)]:
         vectors.update(product(pair, repeat=n))
     vectors.update([(600,1900,2800,5700,6000), (1000,1900,2800,5700,6000)])
-    assert len(vectors) == 256
+    assert len(vectors) == 512
     tight = 0
     for u in sorted(vectors):
         p = F(min(u), base)
         r = 1-p
         assert p >= F(1,10)
-        L = min(p, p**2*(8+3*p*r)/((1+3*p)*(1+p*r))) if p>=F(1,6) else F(0)
+        L = min(p, p**2*(8+3*p*r)/((1+3*p)*(1+p*r))) if p>=F('.12388') else F(0)
         if p>=F('.1935'):
             assert L > F('.1735')
         wt = [prod(v if (x>>i)&1 else base-v for i,v in enumerate(u)) for x in words]
@@ -2276,12 +2467,14 @@ def small_families():
             assert deficit*L.denominator >= L.numerator*increase
             if increase and deficit*L.denominator == L.numerator*increase:
                 tight += 1
-    assert tight == 1119
+    assert tight == 2323
     print('Variance checks', len(rows)*len(vectors), 'nontrivial equalities', tight)
 
 if __name__ == '__main__':
     variance_theorem()
-    sharp_variance()
+    f2cover()
+    sharp_cover()
+    pair_limits()
     small_families()
 ```
 
