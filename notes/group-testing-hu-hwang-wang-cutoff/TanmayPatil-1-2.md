@@ -1,22 +1,33 @@
 # The cutoff for pooled testing with a known count
 
-**With 16 marked items, both 47 and 48 items require 46 tests in the worst case.** At 47 items an individual scan is optimal. At 48 items pooling saves one test. We determine where this change happens for every known count from 9 to 16.
+**With 10 marks among 46 labels, triples suffice to achieve the optimum of 34 tests.** An individual scan takes 45 tests in the worst case. Pairs and singletons need 37. Even with unrestricted pool sizes, 33 tests are impossible.
+
+**With 17 marks, 50 items and 51 items both require 49 tests in the worst case.** At 50 items an individual scan is optimal. At 51 items pooling saves one test. We locate this transition for each known count from 9 through 17.
 
 Consider an unknown set of exactly $d$ marked labels among $n$. A query to any subset returns one bit saying whether it contains a mark. Queries can depend on all earlier answers. Write $M(d,n)$ for the minimum worst-case number of queries needed to recover the entire set. If $0<d<n$, testing individuals until the last label takes at most $n-1$ tests. Write $M(0,n)=M(n,n)=0$.
 
-**Finite result.** For all 256 pairs with $1\le d\le16$ and $d<n<3d$, individual testing is optimal. At $3d$, pooling saves exactly one test for $9\le d\le18$. Thus the last size at which an individual scan is optimal is exactly $3d-1$ for every $9\le d\le16$. A counterexample strictly below $3d$ would need at least 17 marks.
+**Finite result.** Individual testing is optimal for all $17^2=289$ pairs with $1\le d\le17$ and $d<n<3d$. At $n=3d$, pooling saves exactly one test for $9\le d\le19$. The last size at which an individual scan is optimal is therefore $3d-1$ for each $9\le d\le17$. A counterexample strictly below $3d$ would require at least 18 marks.
 
 In particular $M(10,31)=29$ and $M(11,32)=31$. This settles the question [Spergel left open in §5](https://github.com/cspergel/hhw-conjecture/blob/v1.4.0/paper/HHW.typ#L204). His paper and earlier submissions already give counterexamples to the original conjecture at equality.
 
 | Population size | Marked counts | Exact worst-case tests |
 |---|---|---|
-| $3d-2$ | $17\le d\le19$ | $3d-3$ |
-| $3d-1$ | $1\le d\le16$ | $3d-2$ |
-| $3d$ | $9\le d\le18$ | $3d-2$ |
-| $3d+1$ | $9\le d\le15$ | $3d-1$ |
-| $3d+2$ | $9\le d\le15$ | $3d-1$ |
-| $3d+4$ | $9\le d\le13$ | $3d$ |
+| $3d-2$ | $2\le d\le20$ | $3d-3$ |
+| $3d-1$ | $1\le d\le17$ | $3d-2$ |
+| $3d$ | $9\le d\le19$ | $3d-2$ |
+| $3d+1$ | $1\le d\le16$ | $3d-1$ |
+| $3d+2$ | $8\le d\le16$ | $3d-1$ |
+| $3d+3$ | $1\le d\le9$ | $3d$ |
+| $3d+4$ | $1\le d\le13$ | $3d$ |
 | $33$ | $d=9$ | $28$ |
+
+**Pools of at most three.** We give a strategy using only singletons, pairs and triples. For every $0<d<n$ it takes at most
+$$
+ \min\{n-1,\ 2d+\lfloor(n-2)/3\rfloor\}
+$$
+tests. Section 2 proves the bound by induction and identifies 106 pairs above $3d$ where even unrestricted pools cannot beat it. The smallest pool limit that attains the optimum is three in 72 cases and two in the other 34. With the pool limit of three, the formula is exact for every $n>d$ when $1\le d\le7$, using earlier finite bounds for the last two counts. We also characterize when the formula holds at every population size for any one fixed count.
+
+**Saving three tests.** For every $d$, a population of $3d+4$ suffices to save three tests relative to the individual scan. For $1\le d\le9$ it is the first such size. Section 2 uses this result to narrow [Spergel’s question](https://github.com/cspergel/hhw-conjecture/blob/259b2442f1901b81461084cc92aec4bc6d734fe1/paper/HHW.typ#L200) about when three saved tests can become two.
 
 There is also a formula for entire families with a fixed number $g$ of unmarked labels,
 $$
@@ -26,36 +37,77 @@ Each row specifies which values of $g$ and $d$ are covered. Some of these ranges
 
 | $g$ | All $d$ starting at |
 |---|---|
-| 18 through 22, and 24 | 9 |
+| 1 through 22, and 24 | 9 |
 | 23 and 26 | 11 |
 | 25 and 28 | 12 |
 | 27 and 30 | 13 |
 | 29 | 14 |
 | 31 and 32 | 15 |
+| 33 and 34 | 16 |
+| 36 | 18 |
+| 35 and 38 | 19 |
+| 37 | 20 |
 
-The finite exclusions in Sections 2–4 start from no numerical assumptions. The matching upper bounds use a published 25-test tree at $(9,27)$. We include both a proof generator and a separate checker of its transcript.
+In particular the formula holds throughout $d\ge16$ and $1\le g\le34$.
+
+The finite exclusions in Sections 2–4 start from no numerical assumptions. The upper bounds use a published 25-test tree at $(9,27)$ and the direct construction in Section 2. We include both a proof generator and a separate checker of its transcript.
 
 **A variance theorem.** Start with independent marks of possibly different probabilities, each at least $1/12$. Conditional on every specified pool being positive, the variance of the total number of marks cannot exceed its original value if each label occurs in at most two pools. Section 5 proves this for arbitrary pool sizes. It also gives the largest guaranteed decrease in variance per unit increase in the mean when the probability floor is at least $.12387774703$. We prove exactly where this formula starts to hold, using a three-label example to rule out extending it further. For two positive pools we determine the smallest possible floor for variance nonincrease, $\beta=.06783965549\ldots$. Two triples meeting in one label attain it and give counterexamples just below it. The smallest floor for general families of degree two remains open here. These conclusions are independent of the finite search and the conditional cutoff results.
 
-**Uniform bounds.** Sections 5–7 give an all-count result for $10n<29d$. The same conclusion holds at $10n=29d$ except possibly at $(20,58)$. For $d\ge23$ we extend this to $100n\le291d$. For $d\ge38$ the six further cases here and the results of [PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) together give $100n\le292d$. These extensions are conditional on the lemmas identified in those sections.
+**Uniform bounds.** Under the assumptions in Sections 5–7, individual testing is optimal for every $21n<61d$. This includes $10n\le29d$ without exception. The additional range up to $100n\le291d$ has only two possible exceptions, $(21,61)$ and $(22,64)$. For $d\ge38$ the six further cases here and the results of [PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) together give $100n\le292d$. The case $M(34,99)=98$ extends the conditional result at $3d-3$ through $d=34$. The new value $M(20,58)=57$ that closes the previous gap at $2.90$ follows from the finite proof alone.
 
 **Large populations.** Sections 8–9 give a conditional lower bound at $3d$ of $2.989977573710602d-2\log_2(4d+2)-28$. They raise the limiting sufficient ratio for individual optimality from Wu and Peng's $2.98457518928\ldots$ and our earlier $2.98457606163\ldots$ to $2.98546819876\ldots$. For $n/d\le2.975$ this gives a sufficient start of 11,400 marks, down from 130,000 in our previous note. The improvement uses a variance penalty in the counting argument and a larger charge for isolated triples in the adversary argument.
 
-**How to check the claims.** The two C++ programs in Section 4 generate and check the finite exclusions. Section 7 checks the arithmetic for the uniform bounds. Sections 8 and 9 give mathematical arguments and three rational arithmetic checks. The large-population results can be read independently of the finite search.
+**How to check the claims.** Section 4 includes a generator, a separate checker and an optional small-instance comparison by direct minimax. The short Python replay in Section 5 covers the independent variance results. Section 7 checks the arithmetic for the uniform bounds. Sections 8 and 9 give mathematical arguments and three rational arithmetic checks. The large-population results can be read independently of the finite search.
 
-**Scope.** This is a mathematical research note for human review. No Lean proof is claimed. The test count is a worst-case guarantee under a known exact count, perfect binary answers, arbitrary pool sizes and sequential decisions. In the separate probability model of Section 5 the count is random. That model measures uncertainty about the count given a feasible history of answers. Neither analysis estimates clinical performance under dilution, assay errors or turnaround constraints.
+**Scope.** This is a mathematical research note for human review. No Lean proof is claimed. The test count is a worst-case guarantee under a known exact count, perfect binary answers and sequential decisions. Pool sizes are unrestricted except when a limit is explicitly specified. In the separate probability model of Section 5 the count is random. That model measures uncertainty about the count given a feasible history of answers. Neither analysis estimates clinical performance under dilution, assay errors or turnaround constraints.
 
 ## 1. What changes relative to prior work
 
 - [Hu, Hwang and Wang](https://doi.org/10.1137/0602011) studied the cutoff. [Yolanda101, §7](https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md#L208-L230) and earlier Left to Solve work cover smaller cases. [Wu and Peng](https://doi.org/10.5281/zenodo.25121706) obtain a stronger asymptotic ratio for sufficiently large counts. We use their work in two ways. One extends the uniform bound with no large-count hypothesis. The other improves the large-count error term. See also [PR 277](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/277) and [PR 365](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/365).
 - [NickPlaysCrypto, PR 933](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933) gave the counterexample $M(9,27)\le25$. [C. D. Spergel, v1.4.0](https://doi.org/10.5281/zenodo.25612611) independently gave a tree, proved the upper bound $M(d,3d)\le3d-2$ for every $d\ge9$, and obtained equality for $d=9,10$. We use those upper bounds and the transfers of [§5](https://github.com/cspergel/hhw-conjecture/blob/v1.4.0/paper/HHW.typ#L149-L204).
 - [Darby Bailey, desk 13972](https://github.com/darbybailey/left-to-solve-biology/blob/4361cd67ae4ada98f058bfaa3c36aaba7d56e466/notes/group-testing-hu-hwang-wang-cutoff/darbybailey-5.md) proves the private endpoint lemma and $M(10,29)=28$. [sturdy4days, desk 14953](https://github.com/sturdy4days/left-to-solve-biology/blob/2e605f93e19a5e5216bbfe9c130da1068f4e5626/notes/group-testing-hu-hwang-wang-cutoff/sturdy4days-1.md) gives a finite search using a rank bound, the lower bounds at $(11,33),(12,36),(13,39)$ and an all-count result for $22n\le63d$ under stated inputs. See also [mettavector, desk 16452](https://lefttosolve.com/api/desk/board?problem=group-testing-hu-hwang-wang-cutoff&since=16451).
-- The additional exclusions at $(10,31),(11,34),(12,37),(13,40),(14,43),(15,46)$ settle six successive strict cutoff cases by the pair transfer below. The boundary computation reaches $(14,42),(15,45),(16,48),(17,51),(18,54)$. Our first two versions are [desk 20938](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/28d4f56abe54da7dbc47647cddc2b7c9f9dfdc67/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) and [desk 20964](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/a30c3b6857c55d710318158b85b6012f93902536/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). The latter reached 13 marks for the strict cutoff and 16 at equality. The next version, [desk 20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md), reached 16 and 18 respectively.
-- [PR 1356](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1356) from the same account concerns the upper bound at equality, already known from Spergel. The work here concerns lower bounds. For conditional results on the strict side, [n8butcher-debug, PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) uses parts of desk 20999 and improves several sufficient thresholds. We compare to that work in Sections 6 and 9.
+- The additional exclusions at $(10,31),(11,34),(12,37),(13,40),(14,43),(15,46),(16,49)$ settle seven successive strict cutoff cases by the pair transfer below. The boundary computation reaches $(14,42),(15,45),(16,48),(17,51),(18,54),(19,57)$. Our first two versions are [desk 20938](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/28d4f56abe54da7dbc47647cddc2b7c9f9dfdc67/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) and [desk 20964](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/a30c3b6857c55d710318158b85b6012f93902536/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). The latter reached 13 marks for the strict cutoff and 16 at equality. The next version, [desk 20999](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/4a29712620500aa44a1ef59b3196d68c2f1ff91d/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md), reached 16 and 18 respectively.
+- [PR 1356](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1356) from the same account concerns the upper bound at equality, already known from Spergel. The work here establishes matching lower bounds on an extended range and gives a separate construction for small pools. For conditional results on the strict side, [n8butcher-debug, PR 1327](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/1327) uses parts of desk 20999 and improves several sufficient thresholds. We compare to that work in Sections 6 and 9.
+- Relative to [the earlier finite computation](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/24121702fea413f2461ee591412ead90dd5d8abc/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md), the new starting points are $M(16,49)\ge47$ and $M(19,57)\ge55$. The latter closes the single exception in the all-count $2.90$ bound. Section 5 takes the sufficient floor for nonincrease of variance from $1/10$ to $1/12$ and gives the exact threshold for two positive pools of any sizes, as in [our variance revision](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/3a730adad5213be29b179b106df90b03262ac06e/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md). Our [intermediate revision](https://github.com/TanmayPatil-1/left-to-solve-biology/blob/d05b2c9453b4a80e0a08a4538d49ccd7df6e6a77/notes/group-testing-hu-hwang-wang-cutoff/TanmayPatil-1-2.md) extended the sharp coefficient formula from $1/6$ to its exact lower endpoint and gave the adaptive corollary. For the three-test question we add a uniform threshold and an exact criterion for its loss. The path argument gives a bound for every population size and connects optimality under a pool limit of three to the cutoff one count higher. Some of the individual cases were already known. Section 6 adds the endpoint $(34,99)$ under its hypotheses.
+
+### Checking one result at a time
+
+A good starting point is the 17-mark example. A strategy achieving 49 tests at 51 labels needs a matching lower bound to rule out 48. The search supplies the lower bound by showing that every possible first test has a hard answer. It also rules out 48 at 50 labels. The upper strategies at these sizes come from different sources, a previous pooling construction at 51 and the individual scan at 50.
+
+| Claim | Inputs needed for review | Replay |
+|---|---|---|
+| Finite lower bounds, including $M(20,58)\ge57$ | Sections 2–4 only | Generate the transcript using `lower.cpp`, then run `check.cpp` |
+| Exact finite values | Lower bounds and Section 2 upper transfers, starting with the cited tree or the direct construction where needed | Run `saving.py` for the path strategy and the numerical deductions. Check the unrestricted inputs with the transcript. |
+| Pools of at most three | Section 2 for the strategy. The extension to all sizes at six and seven marks uses the cited finite results of Yolanda101. | `python3 -I saving.py` simulates small inputs. The induction proves the general bound. |
+| Variance comparison, exact two-pool floor and endpoint of the coefficient formula | The variance argument in Section 5, independent of the finite results | `python3 -I variance.py` |
+| Uniform ratios | Cited structural results of B and S, the finite cases, and Sections 5–7 | `python3 -I ratio.py` |
+| Large-population result | Cited inputs of WP and Sections 8–9 | `python3 -I loss.py`, `python3 -I product.py`, `python3 -I precursor.py` |
+
+To extract the nine sources from the raw Markdown, save it as `TanmayPatil-1-2.md` and run the following from its directory. The script creates a fresh directory and only writes the sources. It does not execute them. The Python replays require Python 3.10 or newer and use only the standard library. Review the code before running it.
+
+```sh
+python3 -I - <<'PY'
+import hashlib, pathlib, re
+src = pathlib.Path('TanmayPatil-1-2.md').read_text(encoding='utf-8')
+files = re.findall(r'<code>([\w.]+)</code></summary>\s*`{3}(?:cpp|python)\n(.*?)`{3}', src, re.S)
+expected = ['saving.py','lower.cpp','check.cpp','small.cpp','variance.py','ratio.py','loss.py','product.py','precursor.py']
+assert [name for name, data in files] == expected
+out = pathlib.Path('replay')
+out.mkdir()
+for name, data in files:
+    raw = data.encode('utf-8')
+    (out / name).write_bytes(raw)
+    print(hashlib.sha256(raw).hexdigest(), name)
+PY
+cd replay
+```
+
+The Python scripts check the numerical inequalities used in the arguments. The variance replay took about fifteen seconds on one CPU. The optional small-instance comparison takes only a few seconds in its default mode. The larger C++ replay uses several gigabytes of disk and memory. Its two stages have separate checksums below so reviewers can also compare partial output.
 
 ## 2. Recurrences used by the replay
 
-For a family of feasible inputs, write its value for the minimum possible worst-case height. Restriction never increases the value. Fixing a known negative gives $M(d,n)\ge M(d,n-1)$ and counting leaves gives $M(d,n)\ge\lceil\log_2\binom nd\rceil$.
+For the unrestricted recurrences and transfers take $0<d<n$ unless a boundary value is explicitly specified. For a family of feasible inputs, write its value for the minimum possible worst-case height. Restriction never increases the value. Fixing a known negative gives $M(d,n)\ge M(d,n-1)$ and counting leaves gives $M(d,n)\ge\lceil\log_2\binom nd\rceil$.
 
 **Private pair contraction.** Suppose a family with at least two members is described by a fixed count and positive pools. One of the pools is a pair $\{x,y\}$ with $y$ in no other pool. Remove that pool and $y$, keep $x$, and reduce the count by one. If the reduced family is nonempty with value $v$, the original value is at least $1+v$.
 
@@ -88,13 +140,399 @@ $$
  \min(n-1,2+B[n-1][d-1]),\qquad
  \min(n-1,B[n+2][d]-1)
 $$
-and the monotonicity, counting and restoration rules above. In particular $M(10,31)\ge29$ forces $M(11,32)\ge31$. Apply the same implication to each of the other five exclusions in Section 1. For example $M(14,43)\ge41$ forces $M(15,44)\ge43$. Restoration then covers smaller $n>d$.
+and the monotonicity, counting and restoration rules above. In particular $M(10,31)\ge29$ forces $M(11,32)\ge31$. Apply the same implication to each of the other six exclusions in Section 1. For example $M(14,43)\ge41$ forces $M(15,44)\ge43$. Restoration then covers smaller $n>d$.
 
 **Matching upper bounds.** If $t\le n-2$, the pair upper bound at $(d+1,n+3)$ gives at most $\max(1+n,3+t)=n+1$, using the second transfer and an individual scan. Iterating from $(9,27)$ and then applying the second transfer repeatedly gives
 $$
  M(d,3d+2j)\le 3d-2+j \quad(d\ge9,\ j\ge0).
 $$
 Odd nonnegative offsets use the next even one by monotonicity. Hence $M(d,n)\le n-2$ for every $n\ge3d$, $d\ge9$. For each fixed $g$ in the displayed formula, let $a=\lceil g/2\rceil-2$. For $d<g-1-a$, these upper bounds give $2d+a$. From $d=g-1-a$ onward an individual scan gives $d+g-1$. The finite replay checks the lower bound at the first $d$ in each row. For fixed $g$, the right side of the formula grows by two until the cap $d+g-1$ is reached, then by one. Thus the first transfer in lower-bound form propagates it for every larger $d$.
+
+**Checking the input tree.** For the starting upper bound we replayed [C. D. Spergel's 27-label tree, v1.4.0](https://github.com/cspergel/hhw-conjecture/blob/259b2442f1901b81461084cc92aec4bc6d734fe1/hhw_927.bin.gz). Its compressed SHA-256 is `5ff07d947730c9fcae9e87ff74d85f9a109ce87844b71c6a2b452f6659c53fab`. After decompression there are 9,373,649 little-endian 32-bit words in preorder. A zero denotes a leaf and every other word is a nonempty query mask on the 27 labels.
+
+Here is a short way to repeat the check. Scan backwards, recording the first position $e(i)$ past each subtree. For a leaf use $i+1$. At an internal node the miss child is $i+1$, the hit child is $e(i+1)$, and $e(i)=e(e(i+1))$. Check all indices and require the root to consume exactly the file. Trace every nine-element subset from the root, rejecting a repeated leaf or a 26th test. The 4,686,825 inputs reached distinct leaves. Of these, 1,936,672 required 25 tests. All 16 depth counts matched [Spergel's Table 1](https://github.com/cspergel/hhw-conjecture/blob/259b2442f1901b81461084cc92aec4bc6d734fe1/paper/HHW.typ#L82-L88). This checks the cited construction separately from the new exclusions.
+
+For the $3d+1$ row start with $M(1,4)=2$ by binary search and apply the same pair strategy for increasing $d$. The lowering of the $3d+2$ row to $d=8$ uses $M(8,26)\le23$ by downward transfer. The remaining small upper bounds are given next.
+
+**Separating the arithmetic from the search.** The following 17 unrestricted lower bounds suffice as numerical inputs to deduce both finite tables in the introduction. The list is one sufficient subset. Establishing the bounds themselves still uses earlier transcript rows.
+
+```text
+ d   n   lower bound on M(d,n)
+ 3  14   10
+ 5  20   16
+ 7  24   21
+ 8  27   24
+ 9  30   27
+ 9  33   28
+11  34   32
+11  37   33
+12  37   35
+12  40   36
+13  40   38
+13  43   39
+14  43   41
+15  46   44
+16  49   47
+18  54   52
+19  57   55
+```
+
+For a short numerical check, initialize by leaf counting up to $n=59$, take the maximum with these entries, and apply the two transfers, monotonicity in both coordinates and restoration until the entries stop changing. For example, $M(9,30)\ge27$ gives $M(10,31)\ge29$ and then $M(11,32)\ge31$. The last row gives $M(20,58)\ge\min(57,2+55)=57$. Check the lower bounds in the first table and the first $d$ in each row of the second. The fixed-$g$ argument above does the rest. No assertion about the analytic estimates in Sections 5–9 is needed.
+
+### A strategy with pools of at most three
+
+Write $M_{\le3}$ for the value when each test may use one, two or three labels. For every $0<d<n$,
+$$
+ M(d,n)\le M_{\le3}(d,n)\le F(d,n),\qquad
+ F(d,n)=\min\{n-1,\ 2d+\lfloor(n-2)/3\rfloor\}.
+$$
+This part has a direct proof, with no search or external input. In particular $M(d,3d+1+3j)\le3d-1+j$ for all $j\ge0$. At those sizes we can save at least $2j+1$ tests.
+
+For $n\ge3d+2$ the strategy begins with a triple and continues along a path of overlapping pairs for as long as every answer is positive. The main point is what to do after a miss. It erases three labels and allows us to reuse earlier positive answers in a smaller problem.
+
+**The path.** For $n\ge2d+2$, name distinct labels $B,C,x_0,\ldots,x_{2d-1}$. Until the first miss prescribe the tests
+$$
+ \{B,C,x_0\},\quad \{x_0,x_1\},\quad \{x_1,x_2\},\quad\ldots,\quad \{x_{2d-2},x_{2d-1}\}.
+$$
+If all hit, the $d$ disjoint pairs starting at even indices use every mark. Hence $B,C$ are unmarked, $x_0$ is marked and $x_1$ is unmarked. The remaining hits force alternation. This leaves a unique input, with exactly the even-indexed $x_i$ marked.
+
+Write $P(d,n)$ for the minimum height subject to this prescription, allowing any tests of size at most three after a miss. Let $D=d+1$, $N=n+3$. Then
+$$
+ P(D,N)\le\max\{1+M_{\le3}(D,n),\ 3+P(d,n)\}.
+$$
+A triple miss gives the first term. After the triple hits, suppose the first $k$ pairs hit and the next pair $\{x_k,x_{k+1}\}$ misses. This has used $k+2$ tests.
+
+- If $k=0$, resolve the positive pair $B,C$ with one more test. Delete the two negatives from the miss and one located mark. The other member of $B,C$ can stay even if known negative. Start the smaller strategy on $n$ labels.
+- If $k=1$, the miss forces $x_0$ marked. Remove it and the two negatives. Start the smaller strategy after three tests.
+- If $k\ge2$, the miss forces $x_{k-1}$ marked. Remove $x_{k-1},x_k,x_{k+1}$. On the $n$ remaining labels the triple and the first $k-2$ pairs have hit. Relabel the unused positions arbitrarily and resume the smaller strategy **after** its first $k-1$ tests. This costs at most $k+2+P(d,n)-(k-1)=3+P(d,n)$ in total.
+
+For example, suppose the triple and $\{x_0,x_1\},\{x_1,x_2\},\{x_2,x_3\}$ hit, then $\{x_3,x_4\}$ misses. We have located the mark $x_2$. After removing $x_2,x_3,x_4$, the smaller problem already has answers for the triple and the first pair. Five tests have done the work of two in the smaller problem while accounting for the three extra labels.
+
+The all-hit branch also fits since $P(d,n)\ge2d$ and the prescribed branch for $D$ uses $2d+2$ tests. All these arguments work with unrestricted pools after the first miss as well.
+
+**Proof of the bound.** Induct on $n$, requiring the prescribed path whenever $n\ge3d+2$. For $n\le3d$ use the individual scan. For $n=3d+1$ test a pair. A miss costs at most $1+(n-3)=3d-1$ with the scan. A hit and a singleton cost two tests and leave at most $3d-3$ more by induction at $(d-1,3d)$, or zero if $d=1$.
+
+For $n\ge3d+2$ the triple miss costs at most $1+F(d,n-3)\le F(d,n)$. With $d=1$ the other branches take at most three tests. For $d\ge2$ the smaller problem has $n-3\ge3(d-1)+2$ labels, so its strategy has the required path and
+$$
+ 3+F(d-1,n-3)=F(d,n).
+$$
+This proves the bound with pools of size at most three throughout. The implementation drops a known negative immediately when the singleton resolving a pair misses. In those cases the next problem starts without a prescribed positive prefix, and dropping a label cannot increase $F$.
+
+[Bailey, Sections 5–6](https://github.com/darbybailey/left-to-solve-biology/blob/07d085f0c6c76a8cf59e12e810d51779b929a25c/notes/group-testing-hu-hwang-wang-cutoff/darbybailey-2.md) also uses a member of a positive triple with a fresh label, then tests the other two members. The path here continues with a new label at each step and reuses the surviving prefix. For comparison, at $n=3d+7$ it gives $3d+1$, one below the bound $\lceil(n+3d)/2\rceil-2$ there for $d\ge9$. At $n=3d$ and $3d+2$ the earlier unrestricted constructions for $d\ge9$ remain better. [Cariolaro, Shen and Zhang](https://arxiv.org/abs/1407.3631) study a different restriction requiring tests of exactly a fixed size. Here a singleton is always legal.
+
+### Where the bound is exact
+
+**Unrestricted pools.** At the following 106 pairs even arbitrary pools cannot improve the path and pair bound. Set $n=3d+c$. In every row,
+$$
+ M(d,n)=M_{\le3}(d,n)=3d+\lfloor(c-2)/3\rfloor.
+$$
+
+| $c$ | Inclusive range of $d$ | Value |
+|---:|---:|---:|
+| 1 | 1–16 | $3d-1$ |
+| 2 | 1–5 | $3d$ |
+| 3 | 1–9 | $3d$ |
+| 4 | 1–13 | $3d$ |
+| 5 | 2–5 | $3d+1$ |
+| 6 | 1–9 | $3d+1$ |
+| 7 | 1–12 | $3d+1$ |
+| 8 | 5 | $3d+2$ |
+| 9 | 3–9 | $3d+2$ |
+| 10 | 2–12 | $3d+2$ |
+| 12 | 5–9 | $3d+3$ |
+| 13 | 4–11 | $3d+3$ |
+| 16 | 5–10 | $3d+4$ |
+
+These ranges follow from the computation and include previously known values. We make no claim of priority for every entry or of failure outside the table. The 17 lower bounds above suffice for the introductory tables. To obtain this expanded table, include the 34 additional unrestricted rows in the list `extra` below and repeat the same numerical closure. All 51 inputs are checked against the transcript. As an example, 12 marks among 46 labels require 38 tests, even though pools of size three or smaller suffice.
+
+**When are triples necessary?** [Fischer, Klasner and Wegener](https://doi.org/10.1016/S0166-218X(98)00119-X) established the cutoff for tests of size at most two. For comparison we include the short argument giving the cost at every size with this restriction,
+$$
+ M_{\le2}(d,n)=\min\{n-1,\ \lfloor(n+3d)/2\rfloor-1\}.
+$$
+
+Induct on $n$ with the one-negative case as a base. The contraction proof preserves the pool limit. At $n\le3d$ a singleton miss requires $n-2$ more tests by induction. A pair hit requires at least $1+M_{\le2}(d-1,n-1)$ more, so the full cost is at least $n-1$ by substitution, including $d=1,n=3$. An individual scan attains it. At $n>3d$ a miss costs at least $1+M_{\le2}(d,n-2)$ including the first test, even if it was a singleton. This equals the formula. The pair strategy attains it, since its hit term $2+M_{\le2}(d-1,n-1)$ also fits.
+
+Thus for any $c\ge1$, raising the allowed size from two to three saves at least
+$$
+ M_{\le2}(d,3d+c)-F(d,3d+c)=\lfloor c/2\rfloor-1-\lfloor(c-2)/3\rfloor
+$$
+tests in the worst case. The guarantee increases by one when six labels are added at fixed $d$. The bound on the difference is exact throughout the table. Across the 106 pairs the difference is zero in 34 cases, one in 42, two in 24 and three in six. Individual testing is suboptimal in every row. Thus the least possible maximum query size of an optimal strategy is two in 34 cases and three in 72. For example, at $(10,46)$ the pair formula gives 37. The path gives 34, and the unrestricted exclusion `33 46 10` supplies the matching lower bound. This yields a minimum pool limit even though the proof of the lower bound allows arbitrary pools.
+
+**A cap of three.** For a fixed $d\ge1$ the following are equivalent.
+$$
+ \begin{aligned}
+ & M_{\le3}(d,n)=F(d,n) &&\text{for every }n>d,\\
+ & M_{\le3}(d+1,3d+3)=3d+2. &&
+ \end{aligned}
+$$
+Indeed the two transfers and the pair strategy above preserve the cap. The simulations use relabeling, deletion of known slots, singletons and pairs. As in the step criterion below, individual optimality at $(d+1,3d+3)$ is equivalent to $M_{\le3}(d,3d+2)\ge3d$. The forward direction of the displayed equivalence now follows.
+
+For the converse, the assumed optimality also gives $M_{\le3}(d,3d)=3d-1$, since a saving there propagates to $(d+1,3d+3)$. Restoration covers smaller populations. The value at $3d+2$ forces $3d-1$ at $3d+1$ by restoration and $3d$ at $3d+3$ by monotonicity and the upper bound. For $n>d+3$,
+$$
+ M_{\le3}(d,n)\ge1+M_{\le3}(d,n-3).
+$$
+Take a miss on the first query and fix enough extra negatives to remove exactly three labels. This propagates the three starting values to every larger size, as $F$ increases by one every three labels in this range.
+
+In particular the formula holds for **all $n>d$ when $1\le d\le7$**. The unrestricted results at $(7,21)$ and $(8,24)$ used here are from [Yolanda101, Section 7](https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/paper/entropy-bound.md#L208-L230). See also [Jung](https://doi.org/10.5281/zenodo.25531922) and [PR 277](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/277) for overlapping results. We replayed Yolanda101's [six-mark](https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/verification/replay.py) and [seven-mark](https://github.com/Yolanda101/minimax-group-testing/blob/0529b290dde85ed7385f4d6ac3f02b4bf45c9589/verification/replay_triple.py) programs at the cited revision. The outputs matched both logs, with 7,761 states in the former and 131,253 rows in the latter. These prior inputs are separate from the 51 rows used above.
+
+For $d\le5$ the result already follows from the 106 pairs and the strict table, using restoration at $3d+1$ and the miss rule. The same rule applied to the first and third rows gives $M_{\le3}(d,3d+1+3j)=3d-1+j$ for every $1\le d\le16$ and $j\ge0$, and $M_{\le3}(d,3d+3+3j)=3d+j$ for $1\le d\le9$ and $j\ge0$. The unrestricted tree at $(9,27)$ does not settle the capped question at that size. The cited tree contains tests of up to eight labels.
+
+For a practical distinction between the two mathematical models, consider one mark among 16 labels. Four unrestricted queries suffice by bisection. With at most three labels per query the exact cost is six. The cap here constrains only how many labels can be queried together. Answers are still noiseless.
+
+### When does a saving of three tests persist?
+
+Write the saving as $n-1-M(d,n)$. [Spergel, after Corollary 3](https://github.com/cspergel/hhw-conjecture/blob/259b2442f1901b81461084cc92aec4bc6d734fe1/paper/HHW.typ#L196-L200) proves that savings of at least one and at least two persist under $(d,n)\mapsto(d+1,n+3)$. Four can become three. He asks whether three can become two.
+
+**Result.** A saving of three cannot fall to two if $d\le9$ or $n\ge3d+4$. In fact
+$$
+ M(d,3d+4)\le3d\quad(d\ge1),\qquad
+ M(d,3d+3)=M(d,3d+4)=3d\quad(1\le d\le9).
+$$
+For $10\le d\le16$ the only possible starting size for such a fall is $n=3d+3$. We give an exact criterion for all counts. The general question remains open here.
+
+The first bound follows from the path strategy. The second uses the lower bounds in the introductory table. The monotonicity and restoration inequalities imply that the saving is nondecreasing in $n$ and increases by at most one per step. Thus the first size saving three for $1\le d\le9$ is $3d+4$. Starting at or above this line, the saving remains at least three after any number of steps $(d,n)\mapsto(d+1,n+3)$.
+
+There is also a sufficient condition below the line. Suppose $n\ge2d+2$ and some tree of height at most $n-4$ uses the prescribed path until the first miss, with unrestricted queries afterward. Then the same is true at $(d+1,n+3)$ with height at most $n-1$. In the path recurrence the first term is at most $n-1$ by the pair upper bound
+$$
+ M(d+1,n)\le\max\{1+M(d+1,n-2),\ 2+M(d,n-1)\}\le n-2.
+$$
+The second term is at most $3+(n-4)$. This argument can be iterated as well.
+
+**Exact criterion.** Write $N(d)$ for the largest size with zero saving, and $C_j(d)$ for the smallest size saving at least $j$. These sizes exist since $M(d,d+1)=d$ and the savings above are unbounded as $n$ grows. By the step criterion in Spergel's Section 5, $C_2(d)=N(d+1)$. Indeed
+$$
+ M(d+1,n+1)\le n-1 \quad\Longleftrightarrow\quad M(d,n)\le n-3.
+$$
+The forward implication is downward transfer. For the reverse direction the pair strategy gives at most $\max(1+M(d+1,n-1),2+M(d,n))\le n-1$. A first saving at $(d+1,d+2)$ is impossible. As $C_1(d)=N(d)+1$, single-step growth and the two-label transfer now give
+$$
+ C_{j+1}(d)-C_j(d)\in\{1,2\},\quad
+ N(d+1)-N(d)\in\{2,3\},\quad
+ C_3(d)=N(d+1)+e_d,\quad e_d\in\{1,2\}.
+$$
+
+A saving of three becomes two **if and only if**
+$$
+ n=N(d+1)+1,\qquad (e_d,\ N(d+2)-N(d+1),\ e_{d+1})=(1,3,2).
+$$
+Indeed the size must satisfy $C_3(d)\le n<C_3(d+1)-3$. The difference of thresholds is at most four, with equality precisely for the displayed pattern. In that case the two sizes are $C_3(d)$ and $C_3(d+1)-1$, giving savings of exactly three and two. In particular the same loss cannot occur at two consecutive values of $d$. For $10\le d\le16$ substitute $N(d+1)=3d+2$ from the finite cutoff. Define $X_d=3d-M(d,3d+3)\in\{0,1\}$ for these seven counts. For $10\le d\le15$ the loss is precisely a transition from $X_d=1$ to $X_{d+1}=0$.
+
+Two further tests for a possible counterexample follow.
+
+1. A loss at $(d,n)$ requires $C_4(d)=n+2$. Otherwise $M(d,n+1)\le n-4$. At $(d+1,n+3)$ test a triple, then on a hit test a singleton in it, resolving the remaining positive pair if necessary. This uses at most
+   $$
+   \max\{1+M(d+1,n),\ 2+M(d,n+2),\ 3+M(d,n+1)\}\le n-1,
+   $$
+   since $n>N(d+1)$ and $M(d,n+2)\le M(d,n)+1=n-3$. This would preserve a saving of three.
+2. If $r$ is the first index in $10,\ldots,16$ with $X_r=1$, any tree of height $3r-1$ at $(r,3r+3)$ must use at least three labels in both its first test and the next test after a hit. A smaller first test leaves a miss with value at least $M(r,3r+1)=3r-1$. For a second test of at most two labels, take its hit if it contains two members of the first pool. Otherwise take its miss. In either case restrict to a positive pair from the first pool among at least $3r+1$ labels. This costs at least $1+M(r-1,3r)=3r-2$ further tests, one too many. Here $M(r-1,3r)=3r-3$ follows from the table for $r=10$ and from the choice of $r$ otherwise.
+
+**Replay.** Run `python3 -I saving.py` to check the numerical implications and simulate the bounded-pool strategy on physical labels. At each node the simulation partitions the inputs by the answer to the actual query. It stops early only if at most one input remains. It checks pool sizes, depth and the number of inputs reaching leaves. There are 524,250 inputs over all nontrivial counts and sizes through 18 labels. We also get the following results at $3d+4$.
+
+| $d$ | $n$ | Inputs | Maximum depth | Leaves at that depth |
+|---:|---:|---:|---:|---:|
+| 1 | 7 | 7 | 3 | 6 |
+| 2 | 10 | 45 | 6 | 30 |
+| 3 | 13 | 286 | 9 | 164 |
+| 4 | 16 | 1,820 | 12 | 942 |
+| 5 | 19 | 11,628 | 15 | 5,586 |
+| 6 | 22 | 74,613 | 18 | 33,864 |
+| 7 | 25 | 480,700 | 21 | 208,620 |
+| 8 | 28 | 3,108,105 | 24 | 1,300,926 |
+
+The same script computes a second set of depth counts by recursion. A singleton scan branches into the two possible remaining counts. A pair test has a miss and two ways to resolve a hit. For a positive triple followed by $k$ positive pairs, the next hit extends the path. Its miss has exactly the smaller families in the proof, since the forced mark satisfies every deleted positive constraint. Add the depths already spent and sum the branch histograms. The recursion checks the total against $\binom nd$ and the maximum against $F$ for all 106 pairs. Every depth count agrees with direct simulation on the smaller cases above.
+
+For $(10,46)$ the recursion counts all 4,076,350,421 inputs. Exactly 1,389,390,552 of them reach depth 34 in this strategy. This uses counts of disjoint families, so it does not require a loop over four billion placements. The count at maximum depth describes this particular strategy. Optimality of the depth itself requires the separate lower bound.
+
+To check that the 51 numerical inputs occur in a successfully verified transcript, also run
+
+```sh
+LC_ALL=C grep -E '^[0-9]+ [0-9]+ [0-9]+$' proof.txt > roots.txt
+python3 -I saving.py roots.txt
+```
+
+Merely finding a line in the transcript does not prove it. The checker in Section 4 establishes the exclusions.
+
+<details>
+<summary>Three-test saving and numerical transfers <code>saving.py</code></summary>
+
+```python
+"""Check numerical implications and a strategy using a triple and a path."""
+if not __debug__:
+    raise RuntimeError('Enable assertions for the replay')
+
+from collections import Counter
+from functools import lru_cache
+from itertools import combinations
+from math import comb
+import sys
+
+# The short numerical implication check. The actual lower bounds in "seed"
+# require a successful transcript replay by check.cpp.
+seed=[
+    (3,14,10),(5,20,16),(7,24,21),(8,27,24),(9,30,27),(9,33,28),
+    (11,34,32),(11,37,33),(12,37,35),(12,40,36),(13,40,38),
+    (13,43,39),(14,43,41),(15,46,44),(16,49,47),(18,54,52),(19,57,55)]
+# Further unrestricted lower bounds for the larger table.
+extra=[
+    (2,8,6),(2,11,7),(2,16,8),(3,11,9),(3,18,11),
+    (4,14,12),(4,17,13),(4,21,14),(4,25,15),(5,17,15),
+    (5,23,17),(5,27,18),(5,31,19),(6,27,20),(6,30,21),
+    (6,34,22),(7,27,22),(7,30,23),(7,33,24),(7,37,25),
+    (8,30,25),(8,33,26),(8,36,27),(8,40,28),(9,36,29),
+    (9,39,30),(9,43,31),(10,43,33),(10,46,34),(11,40,34),
+    (11,43,35),(11,46,36),(12,43,37),(12,46,38),
+]
+
+def close(B):
+    while True:
+        A=B.copy()
+        for n in range(2,60):
+            for d in range(1,n):
+                B[d,n]=min(n-1,max(A[d,n],A[d-1,n],A[d,n-1],
+                          A[d-1,n-1]+2,A.get((d,n+1),0)-1,A.get((d,n+2),0)-1))
+        if A==B: break
+
+def numerical():
+    if len(sys.argv)>1:
+        assert len(sys.argv)==2
+        with open(sys.argv[1]) as f:
+            roots={tuple(map(int,line.split())) for line in f}
+        assert all((v-1,n,d) in roots for d,n,v in seed+extra)
+        print('All 51 unrestricted exclusions are present.')
+    else:
+        print('Testing numerical implications only. Check the exclusions separately.')
+    B={(d,n):(comb(n,d)-1).bit_length() for n in range(60) for d in range(n+1)}
+    for d,n,v in seed:
+        B[d,n]=max(v,B[d,n])
+    close(B)
+    assert all(B[d,n]==n-1 for d in range(1,18) for n in range(d+1,3*d))
+    assert all(B[d,3*d-2]==3*d-3 for d in range(2,21))
+    for j,first,last in [(0,9,19),(1,1,16),(2,8,16),(3,1,9),(4,1,13),(6,9,9)]:
+        for d in range(first,last+1):
+            assert B[d,3*d+j]==3*d-2+(j+1)//2
+    start=[9]*22+[11,9,12,11,13,12,14,13,15,15,16,16,19,18,20,19]
+    for g,d in enumerate(start,1):
+        assert B[d,d+g]==min(d+g-1,2*d+(g+1)//2-2)
+    for d,n,v in extra:
+        B[d,n]=max(v,B[d,n])
+    close(B)
+    rows=[(1,1,16),(2,1,5),(3,1,9),(4,1,13),(5,2,5),(6,1,9),(7,1,12),
+          (8,5,5),(9,3,9),(10,2,12),(12,5,9),(13,4,11),(16,5,10)]
+    cases=[(d,3*d+c) for c,a,z in rows for d in range(a,z+1)]
+    assert len(set(cases))==106
+    assert all(max(counts(d,n))==bound(d,n) for d,n in cases)
+    assert all(B[d,n]==bound(d,n) for d,n in cases)
+    def pair_cost(d,n):
+        return min(n-1,(n+3*d)//2-1)
+    differences=Counter(pair_cost(d,n)-bound(d,n) for d,n in cases)
+    assert differences=={0:34,1:42,2:24,3:6}
+    assert all(bound(d,n)<n-1 for d,n in cases)
+    assert pair_cost(10,46)==37 and B[10,46]==34
+    assert sum(counts(10,46).values())==4076350421
+    assert counts(10,46)[34]==1389390552
+    print('Both sets of numerical consequences and the pool limits passed.')
+
+
+def bound(d,n):
+    return min(n-1,2*d+(n-2)//3)
+
+# Depth histograms for a second replay. Drop a known negative immediately
+# when a singleton miss finishes a positive pair.
+
+def join(*children):
+    result=Counter()
+    for cost,child in children:
+        for depth,multiplicity in child.items():
+            result[depth+cost]+=multiplicity
+    return result
+
+@lru_cache(None)
+def scan_counts(d,n):
+    if d==0 or d==n: return Counter({0:1})
+    return join((1,scan_counts(d,n-1)),(1,scan_counts(d-1,n-1)))
+
+@lru_cache(None)
+def counts(d,n):
+    if d==0 or d==n: return Counter({0:1})
+    if n<=3*d:
+        a=scan_counts(d,n)
+    elif n==3*d+1:
+        a=join((1,counts(d,n-2)),(2,counts(d-1,n-1)),(2,counts(d-1,n-2)))
+    else:
+        a=join((1,counts(d,n-3)),(1,continuation(d,n,0)))
+    assert sum(a.values())==comb(n,d) and max(a)<=bound(d,n)
+    return a
+
+@lru_cache(None)
+def continuation(d,n,k):
+    if k==2*d-1: return Counter({0:1})
+    hit=(1,continuation(d,n,k+1))
+    if k==0: return join(hit,(2,counts(d-1,n-3)),(2,counts(d-1,n-4)))
+    if k==1: return join(hit,(1,counts(d-1,n-3)))
+    return join(hit,(1,continuation(d-1,n-3,k-2)))
+
+def check(r,N):
+    hist=Counter()
+    limit=bound(r,N)
+    def query(xs,Q,h):
+        assert 0<Q<(1<<N) and Q.bit_count()<=3 and h<limit
+        return [s for s in xs if not s&Q],[s for s in xs if s&Q]
+    def done(xs,h):
+        assert h<=limit
+        if len(xs)>1: return False
+        if xs: hist[h]+=1
+        return True
+    def scan(xs,L,h):
+        if done(xs,h): return
+        assert len(L)>1
+        for child in query(xs,L[0],h): scan(child,L[1:],h+1)
+    def start(xs,L,d,h):
+        if done(xs,h): return
+        n=len(L)
+        assert 0<d<n and h+bound(d,n)<=limit
+        if n<=3*d: return scan(xs,L,h)
+        if n==3*d+1:
+            a,b=L[:2]
+            miss,hit=query(xs,a|b,h)
+            start(miss,L[2:],d,h+1)
+            if done(hit,h+1): return
+            neg,pos=query(hit,a,h+1)
+            start(neg,L[2:],d-1,h+2)
+            start(pos,L[1:],d-1,h+2)
+            return
+        miss,hit=query(xs,L[0]|L[1]|L[2],h)
+        start(miss,L[3:],d,h+1)
+        path(hit,L,d,0,h+1)
+    def path(xs,L,d,k,h):
+        # L is B,C,x0,x1,... and k pairs have already hit.
+        assert h+bound(d,len(L))-1-k<=limit
+        if done(xs,h): return
+        assert 0<=k<2*d-1
+        miss,hit=query(xs,L[2+k]|L[3+k],h)
+        path(hit,L,d,k+1,h+1)
+        if done(miss,h+1): return
+        if k==0:
+            neg,pos=query(miss,L[0],h+1)
+            start(neg,L[4:],d-1,h+2)
+            start(pos,L[1:2]+L[4:],d-1,h+2)
+        elif k==1:
+            start(miss,L[:2]+L[5:],d-1,h+1)
+        else:
+            path(miss,L[:k+1]+L[k+4:],d-1,k-2,h+1)
+    L=[1<<i for i in range(N)]
+    start([sum(c) for c in combinations(L,r)],L,r,0)
+    assert sum(hist.values())==comb(N,r) and max(hist)<=limit
+    assert hist==counts(r,N)
+    return comb(N,r),max(hist),hist[max(hist)]
+
+numerical()
+print('Depth distribution for (10,46):',sorted(counts(10,46).items()))
+print('All populations through 18 labels:',
+      sum(check(d,n)[0] for n in range(2,19) for d in range(1,n)))
+for d in range(1,9):
+    n=3*d+4
+    print(d,n,*check(d,n))
+```
+
+</details>
 
 ## 3. Search proof
 
@@ -136,13 +574,13 @@ The conditional strategy queries a subset of $i$ labels from the positive pool. 
 2. Group labels with identical pool incidences. Any permutation within a group preserves the family. Enumerate a query by the numbers taken from each group. For isolated pools of the same size the generator also orders these numbers nonincreasingly, using the freedom to exchange the pools. The separate checker omits that reduction.
 3. A hit family only grows under enlargement of a query. Hence if a hit is too hard, prune all supersets. A forced hit also stays forced. A query with no hits need not be checked, but its extensions can still split. The miss family of a size-$a$ test has at most $\binom{n-a}{d}$ inputs, giving a further limit on the sizes worth trying.
 4. On a miss delete tested labels. On a hit add the query to the positive pools. A successful exclusion can be reused for an equal or smaller height. The generator records the complete incidence codes and multiplicities after relabeling, together with $n,d$ and the pool count. Equal keys therefore certify isomorphism. Different choices in ordering tied pools can only lose reuses.
-5. Each job specifies the height to exclude, an initial set of disjoint positive triples, optional extra positive pools as bit masks, and search limits. A depth or effort limit can leave a job unresolved. No bound is inferred from such a failure. A pure job may be skipped when the lower table already proves it.
+5. Each job specifies the height to exclude, an initial set of disjoint positive triples, optional extra positive pools as bit masks, and search limits. A depth or effort limit can leave a job unresolved. No bound is inferred from such a failure. The first stage can skip an unrestricted job when the numerical table already proves it.
 
 The lower table starts with counting and the elementary recursion
 $$
  B[n][d]\ \gets\ \max\{B[n][d],B[n-1][d],1+B[n-1][d-1],1+\min(B[n-1][d],1+B[n-1][d-1])\}.
 $$
-The last term considers a singleton miss or a hit containing a specified positive pair. The same recursion propagates every newly proved pure exclusion. The stronger transfers of Section 2 can also be applied by hand.
+The last term considers a singleton miss or a hit containing a specified positive pair. The same recursion propagates every newly proved pure exclusion. The second stage and the checker also close the table under monotonicity and both transfers from Section 2.
 
 ### Weighted counting for disjoint triples
 
@@ -163,7 +601,7 @@ For an exact-size family let $W_t$ be the sum over feasible exterior words of $A
 
 If two tested labels belong to one triple, impose a hit on just those labels and move this triple into the exterior. The resulting sum comes from $(G-1)A_{t-1}$ and is at most $2^{h-1}$. Its double dominates $A_t$ since $L\le4/3$. If the test touches at least two triples, one label in each, choose just two of them, impose a hit on their tested positions and release both triples. Each tested position has miss polynomial $R$, so this gives $(G^2-R^2)A_{t-2}$. The third term of the minimum applies. Both imposed hits force the actual hit regardless of the other tested labels.
 
-This leaves a test touching one label of one triple. Release the triple. For an exterior word hitting the test the hit contributes $GA_{t-1}$. Otherwise the hit contributes $(G-R)A_{t-1}$ and a miss leaves a positive pair. If a zero remains after the miss, the family has at least two words. One can swap the two orientations of a singly marked pair. If both endpoints are marked, move one mark to an active zero using upward closure. Thus the isolated pair can be contracted. The spare contributes $(1+X)A_{t-1}$ and the resulting height is at most $h-2$. Count the contracted weight twice, multiplied by $z$. If no zero remains after the miss, the uncontracted miss is a singleton. Give it just weight $z$. This loses $z$ only at excess $2t-1$, since the tested triple has two marks and every other designated triple is full. Its former coefficient from the miss was $2z$ by $A_{t-1}(2t-2)=1$. This proves the second term suffices even in that case. Over all exterior words the resulting sum is at most $2^{h-1}(1+z)$ by the child height bounds, including the singleton case since $h\ge1$. Multiplying by $L$ proves the claim.
+This leaves a test touching one label of one triple. Fix a word on the old exterior and release the triple. If this word hits the test, the hit contributes $GA_{t-1}$. Otherwise the hit contributes $(G-R)A_{t-1}$ and a miss leaves a positive pair. If a zero remains after the miss, the family has at least two words. One can swap the two orientations of a singly marked pair. If both endpoints are marked, move one mark to an active zero using upward closure. Thus the isolated pair can be contracted. The spare contributes $(1+X)A_{t-1}$ and the resulting height is at most $h-2$. Count the contracted weight twice, multiplied by $z$. If no zero remains after the miss, the uncontracted miss is a singleton. Give it just weight $z$. This loses $z$ only at excess $2t-1$, since the tested triple has two marks and every other designated triple is full. Its former coefficient from the miss was $2z$ by $A_{t-1}(2t-2)=1$. This proves the second term suffices even in that case. Over all exterior words the resulting sum is at most $2^{h-1}(1+z)$ by the child height bounds, including the singleton case since $h\ge1$. Multiplying by $L$ proves the claim.
 
 **Choosing different bounds in the children.** More generally take two valid predecessor polynomials $H,M$ for $t-1$ triples and one $K$ for $t-2$. Use any $1\le L\le4/3$. The following coefficientwise minimum is valid after setting the top coefficient to one,
 $$
@@ -177,27 +615,58 @@ With $n$ labels, $d$ marks and no other pools, the weighted count is
 $$
  \sum_{i=0}^{2t} A_t(i)\binom{n-3t}{d-t-i}.
 $$
-Out-of-range coefficients vanish. Apply inclusion-exclusion to any other pools, all in the exterior. The comparison uses scaled integers throughout. At most 15 pools enter a count in the generator. With $n\le54,d\le18$ the sum of absolute ordinary terms is bounded by $2^{15}\binom{54}{18}<2^{63}$. For the weighted comparison $A_t\le(4/3)^tG^t$ coefficientwise. Even allowing $n\le58$, $t\le16$, a scale of $2^{16}$ and $2^{15}$ terms gives a bound of $2^{16+58+15}(4/3)^{16}<2^{96}$. The short coefficient recurrences and scores also fit in signed 128-bit integers.
+Out-of-range coefficients vanish. Apply inclusion-exclusion to any other pools, all in the exterior. The comparison uses scaled integers throughout. There are at most 15 pools in any row and 16 after adding a query. The generator uses signed 128-bit sums for inclusion-exclusion. The bound $2^{15}\binom{57}{19}$ for an ordinary sum already exceeds $2^{64}$. The separate checker uses a recursive difference of nested subfamily counts, so each intermediate is nonnegative and at most $\binom{59}{29}<2^{56}$. For the scaled weights $A_t\le(4/3)^tG^t$ coefficientwise. Even allowing 59 labels, 16 triples and $2^{16}$ terms at scale $2^{16}$ gives $2^{16+59+16}(4/3)^{16}<2^{98}$. The short coefficient recurrences and scores also fit in signed 128 bits.
 
 ## 4. Replaying the finite proof
 
 The generator works from the unrestricted lower table and a list of target states. For example, to rule out height 40 at $(14,43)$, a key family consists of five disjoint triples known to be positive. At height 35 it is still too difficult. The generator first treats some harder-to-reach histories, including a path of five triples joined by four two-label positive pools. The path gives a bound for a hit branch. Shortened triples handle a miss. The proof of the unrestricted result still checks all first queries.
 
-Both programs below use GNU C++17. Save their contents as `lower.cpp` and `check.cpp`. The first program alone proves the finite lower bounds. To have the second program check its work, run
+The first stage proves the bounds through $(18,54)$ and the separate strict case from $(16,49)$. The second stage searches for $(19,57)$. It starts with the earlier unrestricted rows through $(18,54)$ and proves its own auxiliary exclusion at $(12,56)$. Restarts can forget successful or failed searches, reorder tied pools and reuse selected earlier exclusions. The batch limits, including two fixed prefix lengths, set the order of search only. Each kept row is checked without those choices.
+
+Save the two programs as `lower.cpp` and `check.cpp`. With GNU C++17 and assertions enabled, run
 
 ```sh
+set -e
 g++ -O3 -march=native -std=c++17 lower.cpp -o lower
 g++ -O3 -march=native -std=c++17 check.cpp -o check
-./lower --certificate --prune > proof.txt && ./check proof.txt
+./lower --certificate --prune > proof.txt
+./check proof.txt
 ```
 
-The optional `--prune` flag retains every unrestricted exclusion and the earlier rows used to prove them, recursively. It reduces the amount of checking without changing the format.
+The transcript contains every unrestricted exclusion and the earlier rows used to prove them, recursively. A line gives $h,n,d$ followed by decimal positive pool masks. It asserts that height $h$ is impossible. It must follow from direct inequalities, numerical recurrences or earlier rows. The checker constructs independent incidence keys. It can make one additional private pair contraction followed by ordinary normalization, counting, rank or an earlier row. Longer chains can use those earlier rows. A successful exclusion of a nonnegative budget for the reduced family guarantees at least two inputs, so each such contraction can be lifted.
 
-A row of `proof.txt` lists $h,n,d$ followed by positive pool masks in decimal. It asserts that height $h$ is impossible. Each row must follow from direct inequalities, numerical recurrences and earlier rows. The verifier rebuilds the state keys by a different procedure and visits queries by increasing cardinality. A vector of class counts needs testing only when all its immediate predecessors survived as queries whose miss was ruled out. A missing predecessor has a forced hit or a certified hard hit, inherited by every extension. Thus the checker does not need the generator's branch order, search limits or history of failures.
+For a row that requires testing queries, the checker visits vectors of class counts in increasing order of cardinality. It can omit a vector if any immediate predecessor is missing. Every omitted predecessor has a forced hit or a certified hard hit, a property inherited by every extension. This procedure does not rely on the generator's enumeration order or its ordering restriction on interchangeable pools.
 
-The complete replay produced **3,795,797 rows** and examined 232,205,512 query prefixes during generation. The checker explicitly evaluated 38,160,678 queries. Its final numeric assertions test the claimed exclusions. For comparison, the sum of the numbers of nonempty class vectors before pruning was 2,648,898,201,686. These counters describe this run. The programs require no downloads or precomputed input. Run with assertions enabled. The generated transcript was about 453 MiB, with SHA-256
-`0ce6a9266d6422951897f127714eb219577d330a111bcc09d0a51c67e88df1ba`.
-One local run took about 6½ CPU minutes to generate and 7 CPU minutes to check. This is a note for human review.
+**Reproduction record.** On 64-bit Linux with GCC 14.2.0, the generator took about 69 minutes and checking took about 21 minutes. These are elapsed times on one CPU per program, with other work on the machine. We used the two optimization flags shown above. Adding `-DTRACE_JOBS` when building the generator and `-DSHOW_PROGRESS` when building the checker enables progress lines on standard error. Reserve at least 4 GB just for the transcript and several GB of RAM. The largest resident memory observed during generation was about 4.5 GB. The transcript can be regenerated locally, so only its sources and checksums are included here.
+
+| Stage | Exclusions before pruning | Query prefixes | Recursive calls | Kept rows | Bytes |
+|---|---:|---:|---:|---:|---:|
+| Through $(18,54)$ and $(16,49)$ | 16,015,156 | 659,850,338 | 255,120,457 | 11,296,497 | 1,464,385,924 |
+| Through $(19,57)$ | 27,071,861 | 1,125,156,216 | 449,732,237 | 16,696,937 | 2,457,236,011 |
+
+The two pieces matched separate runs byte for byte. The full transcript has **27,993,434 rows and 3,921,621,935 bytes**. Here are the SHA-256 checks for the first piece, second piece and entire file, respectively.
+
+```sh
+head -c 1464385924 proof.txt | sha256sum
+# 5de3f3f013173d87182f4af71aaa6762e368b0bbf4a525f772327616466e7252
+tail -c +1464385925 proof.txt | sha256sum
+# c961fa348fd47b1962929ce49cacc4747a4f8ad4b07817c452e4f56a1af1ef2e
+sha256sum proof.txt
+# b7cdbc6d64f6e2274345c9b7ff614a2abea6e6381f77f47baf90515d53ef495e
+```
+
+The checker passed the following totals. The class-vector count is the sum of the numbers of nonempty vectors over the rows, **before** shortcuts. Only the evaluated vectors reached explicit query counting.
+
+```text
+weight exclusions 2123471
+prefix transfers 2424
+counts (rank,shared,private,recursive) = 8042309, 4070011, 0, 6958153
+Checked 27993434 rows, 39159718327818 class vectors, 244769814 evaluated
+M(16,49) >= 47, M(17,50) >= 49, M(19,57) >= 55, M(20,58) >= 57
+All final assertions passed.
+```
+
+The checker also prints its CPU time. A replay on the joined pieces with `-fsanitize=signed-integer-overflow,shift,bounds -fno-sanitize-recover=all` passed in about 25 minutes. As a negative control the checker rejected the lone input row `2 4 1` at query mask 3. That false exclusion would rule out binary search with one mark among four labels. Checksums serve to identify the run. If a build produces a different order of exclusions, the question is still whether every row and all final assertions pass. None of these software checks replaces review of the mathematical reductions.
 
 <details>
 <summary>Finite proof generator <code>lower.cpp</code></summary>
@@ -205,9 +674,7 @@ One local run took about 6½ CPU minutes to generate and 7 CPU minutes to check.
 ```cpp
 // Finite lower bounds for exact OR decision trees.
 // g++ -O3 -std=c++17 lower.cpp -o lower
-// ./lower
-// ./lower --certificate > proof.txt
-// ./lower --certificate --prune > shorter.txt
+// ./lower --certificate --prune > proof.txt
 // Input consists only of the jobs below. No supplied numerical bounds.
 #ifdef NDEBUG
 #error Assertions are required
@@ -224,12 +691,30 @@ One local run took about 6½ CPU minutes to generate and 7 CPU minutes to check.
 #include <vector>
 using namespace std;
 using U = uint64_t;
-using I = int64_t;
-// The signed inclusion-exclusion sum is bounded by 2^(K+1) C(n,d)
-// at each job root. Descendants only delete labels with their known
-// statuses. The scaled weights use signed 128-bit sums.
+using I = __int128_t;
+// Both the signed inclusion-exclusion sum and the scaled weights use
+// signed 128-bit integers. After selecting a job, any restriction can
+// only decrease the number of feasible sets.
 constexpr int N = 60, P = 16;
 U C[N][N];
+// Joint count of size-d sets hitting t disjoint triples and p disjoint
+// pairs. To impose one more pool, subtract the sets missing that pool.
+U isolated[P][P][N][N];
+void init_isolated() {
+    for (int t = 0; t < P; ++t)
+        for (int p = 0; p + t < P; ++p)
+            for (int n = 3 * t + 2 * p; n < N; ++n)
+                for (int d = t + p; d <= n; ++d) {
+                    if (p)
+                        isolated[t][p][n][d] =
+                            isolated[t][p - 1][n][d] - isolated[t][p - 1][n - 2][d];
+                    else if (t)
+                        isolated[t][p][n][d] =
+                            isolated[t - 1][p][n][d] - isolated[t - 1][p][n - 3][d];
+                    else
+                        isolated[t][p][n][d] = C[n][d];
+                }
+}
 int B[N][N], budget = 12;
 U calls = 0, tests = 0, maxcalls = 0, wins = 0, captests = 0;
 constexpr U bit(int x) {
@@ -375,6 +860,7 @@ void makeupper() {
 }
 // Close the already proved pure bounds using a singleton miss or
 // a hit on a pair. The remaining lower bound is ordinary leaf counting.
+bool use_transfers = false;
 void update() {
     for (int n = 0; n < N; n++) {
         C[n][0] = 1;
@@ -385,6 +871,24 @@ void update() {
             B[n][d] = max({a, b + 1, 1 + min(a, 1 + b), B[n][d], high(C[n][d] - 1) + 1});
             assert(B[n][d] < n);
         }
+    }
+    if (use_transfers) {
+        // Use both transfers of Section 2 in lower-bound form together
+        // with monotonicity. At most n-1 is possible for 0 < d < n.
+        bool changed;
+        do {
+            changed = false;
+            for (int n = 2; n < N; n++)
+                for (int d = 1; d < n; d++) {
+                    int v = max({B[n][d], B[n-1][d], B[n][d-1], min(n-1, B[n-1][d-1]+2)});
+                    if (n+1 < N) v = max(v, B[n+1][d]-1);
+                    if (n+2 < N) v = max(v, min(n-1, B[n+2][d]-1));
+                    if (v > B[n][d]) {
+                        B[n][d] = v;
+                        changed = true;
+                    }
+                }
+        } while (changed);
     }
 }
 struct State {
@@ -581,7 +1085,7 @@ struct Plan {
                 s.r[pos(c)] |= bit(j);
         }
         groups[count++] = {codes[a], s.n - a, bit(s.n) - bit(a)};
-        key.reserve(4 + 4 * count);
+        key.reserve(3 + 3 * count);
         key.push_back(s.n);
         key.push_back(s.d);
         key.push_back(s.k);
@@ -589,8 +1093,10 @@ struct Plan {
             int c = groups[j].incidence;
             key.push_back(c & 127);
             key.push_back((c >> 7) & 127);
-            key.push_back(c >> 14);
-            key.push_back(groups[j].count);
+            // There are at most 15 positive pools and fewer than 64
+            // labels. Store incidence bit 14 above the six width bits.
+            assert(c < (1 << 15) && groups[j].count < 64);
+            key.push_back(((c >> 14) << 6) + groups[j].count);
         }
         {
             U last[N] = {};
@@ -608,35 +1114,46 @@ struct Plan {
 // stop repeated unsuccessful searches in the current job.
 int generation = 0;
 struct Info {
-    size_t row = 0;
-    int deny = -1, seen = 0, at = 0, generation = 0;
+    uint32_t row = 0;
+    int16_t deny = -1, seen = 0, at = 0, generation = 0;
 };
-unordered_map<string, Info> memo;
+// The hash chooses a bucket only. Equality always compares the entire key.
+struct KeyHash {
+    size_t operator()(const string &key) const noexcept {
+        return hash<string>{}(key);
+    }
+};
+unordered_map<string, Info, KeyHash> memo;
 bool saving = false;
-// Optional transcript compression. A successful call either uses a direct
+// Transcript compression. A successful call either uses a direct
 // inequality or returns a row number. Retain a call's successful children
 // when recording its row. A failed call leaves no dependencies in its parent.
 // All pure rows are roots, since their numerical consequences may be used
 // anywhere later. The independent checker reads the same line format.
 bool pruning = false;
 struct Record {
-    size_t data, edge;
+    // Rehashing preserves pointers to keys. Only unreferenced entries are discarded.
+    const string *key;
+    uint32_t edge;
+    int16_t h;
     bool keep;
 };
 deque<Record> history;
-deque<U> fields;
-deque<size_t> dependencies;
-vector<size_t> references;
+deque<uint32_t> dependencies;
+vector<uint32_t> references;
 struct Frame {
-    size_t start = references.size(), row = 0;
-    void record(const State &s) {
-        history.push_back({fields.size(), dependencies.size(), s.k == 0});
-        row = history.size();
-        fields.push_back(s.h);
-        fields.push_back(s.n);
-        fields.push_back(s.d);
-        for (int j = 0; j < s.k; j++)
-            fields.push_back(s.r[j]);
+    size_t start = references.size();
+    uint32_t row = 0;
+    void record(const State &s, const string &key) {
+        assert(dependencies.size() <= UINT32_MAX && 0 <= s.h && s.h < N);
+        history.push_back({&key, uint32_t(dependencies.size()), int16_t(s.h), s.k == 0});
+        assert(history.size() <= UINT32_MAX);
+        row = uint32_t(history.size());
+        // Multiple queries can require the same earlier row. Keep one
+        // reference per child, since only reachability matters below.
+        auto first = references.begin() + start;
+        sort(first, references.end());
+        references.erase(unique(first, references.end()), references.end());
         for (size_t j = start; j < references.size(); j++) {
             assert(references[j] > 0 && references[j] < row);
             dependencies.push_back(references[j]);
@@ -650,9 +1167,29 @@ struct Frame {
         }
     }
 };
+State decode(const Record &entry) {
+    // Decode consecutive labels with identical pool incidences.
+    const string &key = *entry.key;
+    int n = key[0], d = key[1], k = key[2], off = 0;
+    State s(n, d, entry.h);
+    s.k = k;
+    for (size_t j = 3; j < key.size(); j += 3) {
+        assert(j + 2 < key.size());
+        int code = key[j] + (key[j + 1] << 7) + ((key[j + 2] >> 6) << 14);
+        int width = key[j + 2] & 63;
+        assert(code < (1 << k) && off + width <= n);
+        U mask = bit(off + width) - bit(off);
+        for (int m = code; m; m &= m - 1)
+            s.r[pos(m)] |= mask;
+        off += width;
+    }
+    assert(off == n);
+    return s;
+}
 size_t print_pruned() {
     const size_t count = history.size();
-    history.push_back({fields.size(), dependencies.size(), false});
+    assert(dependencies.size() <= UINT32_MAX);
+    history.push_back({nullptr, uint32_t(dependencies.size()), 0, false});
     for (size_t i = count; i > 0; i--)
         if (history[i - 1].keep)
             for (size_t j = history[i - 1].edge; j < history[i].edge; j++)
@@ -660,8 +1197,9 @@ size_t print_pruned() {
     size_t kept = 0;
     for (size_t i = 0; i < count; i++)
         if (history[i].keep) {
-            for (size_t j = history[i].data; j < history[i + 1].data; j++)
-                cout << fields[j] << (j + 1 == history[i + 1].data ? '\n' : ' ');
+            State s = decode(history[i]);
+            s.dump(cout);
+            cout << "\n";
             kept++;
         }
     return kept;
@@ -674,6 +1212,8 @@ struct Query {
     U lim, total, cap;
     int left;
     vector<U> unions;
+    int t = 0;
+    U triples[P];
     Query(State &s, Plan &p, int left, U volume) : s(s), p(p), left(left) {
         lim = s.h > 0 ? bit(s.h - 1) : 0;
         total = volume ? volume : amount(0);
@@ -687,14 +1227,46 @@ struct Query {
     // requirements to fail excludes its union as well.
     U amount(U q) {
         if (unions.empty()) {
-            unions.resize(1 << s.k);
-            for (int i = 0; i < s.k; i++)
-                for (int j = 0; j < (1 << i); j++)
-                    unions[(1 << i) + j] = unions[j] | s.r[i];
+            U used = 0, repeated = 0;
+            for (int i = 0; i < s.k; ++i) {
+                repeated |= s.r[i] & used;
+                used |= s.r[i];
+            }
+            U rest[P];
+            int count = 0;
+            for (int i = 0; i < s.k; ++i) {
+                U edge = s.r[i];
+                if (pop(edge) == 3 && !(edge & repeated))
+                    triples[t++] = edge;
+                else
+                    rest[count++] = edge;
+            }
+            unions.resize(1 << count);
+            for (int i = 0; i < count; ++i)
+                for (int j = 0; j < (1 << i); ++j)
+                    unions[(1 << i) + j] = unions[j] | rest[i];
         }
+        // On a miss each isolated triple either persists, shrinks to a
+        // pair, forces a mark or makes the miss impossible. Its surviving
+        // labels are disjoint from all the remaining positive pools.
+        int full = t, pairs = 0, forced = 0;
+        for (int j = 0; j < t; ++j) {
+            int removed = pop(q & triples[j]);
+            if (removed == 3)
+                return 0;
+            if (removed) {
+                --full;
+                pairs += removed == 1;
+                forced += removed == 2;
+            }
+        }
+        if (s.d < forced + pairs + full)
+            return 0;
+        auto &counts = isolated[full][pairs];
         I x = 0;
-        for (int j = 0; j < (1 << s.k); j++) {
-            I value = C[s.n - pop(unions[j] | q)][s.d];
+        for (size_t j = 0; j < unions.size(); ++j) {
+            int n = s.n - forced - pop(unions[j] | q);
+            I value = counts[n][s.d - forced];
             x += __builtin_parity(j) ? -value : value;
         }
         assert(x >= 0);
@@ -814,7 +1386,8 @@ bool prove(State s, int left, U vol) {
             return false;
     }
     auto certify = [&]() {
-        Info &info = memo[p.key];
+        auto entry = memo.try_emplace(p.key).first;
+        Info &info = entry->second;
         info.deny = s.h;
         wins++;
         if (!s.k) {
@@ -822,7 +1395,7 @@ bool prove(State s, int left, U vol) {
             update();
         }
         if (pruning) {
-            frame.record(s);
+            frame.record(s, entry->first);
             info.row = frame.row;
         } else if (saving) {
             s.dump(cout);
@@ -878,7 +1451,7 @@ bool prove(State s, int left, U vol) {
 // Jobs fix the search order. k initial pools are disjoint triples.
 // Additional masks use zero-based binary positions. The bounds first and last are
 // the first and last search depths, limit caps active pools, and effort
-// caps recursive calls. Every job must be proved or the program fails.
+// caps recursive calls. Every first-stage job must be proved.
 struct Job {
     int d, n, h, k, first, last, limit, effort;
     vector<U> extra = {};
@@ -1033,7 +1606,19 @@ bool attempt(const Job &a) {
     captests = U(effort) * 7;
     calls = tests = wins = 0;
     generation++;
+    assert(generation <= INT16_MAX);
     references.clear();
+    // Failed searches from older jobs can no longer affect any decision.
+    static size_t limit = 4000000;
+    if (memo.size() >= limit) {
+        for (auto it = memo.begin(); it != memo.end();) {
+            if (it->second.deny < 0)
+                it = memo.erase(it);
+            else
+                ++it;
+        }
+        limit = memo.size() + 1500000;
+    }
     bool ok = false;
     try {
         for (int f = first; f <= last; f++) {
@@ -1250,17 +1835,853 @@ const Job extras[] = {
     {18, 54, 50, 1, 3, 16, 11, 38000000},
     {18, 54, 51, 0, 5, 18, 11, 38000000},
 };
+const Job strict17[] = {
+    {16, 46, 34, 10, 3, 10, 14, 1600000, {9}},
+    {16, 46, 34, 10, 3, 10, 14, 1600000, {3221225473}},
+    {16, 46, 35, 10, 3, 10, 14, 1600000},
+    {10, 28, 23, 3, 3, 12, 9, 1600000, {9}},
+    {10, 28, 24, 3, 3, 12, 9, 1600000},
+    {11, 31, 25, 4, 3, 12, 9, 1600000, {9}},
+    {11, 31, 26, 4, 3, 12, 9, 1600000},
+    {12, 34, 27, 5, 3, 12, 9, 1600000, {9}},
+    {12, 34, 27, 5, 3, 12, 9, 1600000, {98305}},
+    {12, 34, 28, 5, 3, 12, 9, 1600000},
+    {13, 37, 29, 6, 3, 12, 10, 1600000, {9}},
+    {13, 37, 29, 6, 3, 12, 10, 1600000, {786433}},
+    {13, 37, 30, 6, 3, 12, 10, 1600000},
+    {14, 40, 31, 7, 3, 12, 11, 1600000, {6291457}},
+    {15, 43, 33, 8, 3, 12, 12, 1600000, {50331649}},
+    {16, 46, 35, 9, 3, 12, 13, 1600000, {402653185}},
+    {10, 30, 23, 4, 3, 12, 9, 1600000, {9}},
+    {11, 33, 25, 5, 3, 12, 9, 1600000, {9}},
+    {11, 33, 25, 5, 3, 12, 9, 1600000, {98305}},
+    {16, 49, 36, 9, 3, 12, 13, 1600000, {402653185}},
+    {14, 40, 31, 7, 3, 15, 11, 4600000, {9}},
+    {14, 40, 32, 7, 3, 15, 11, 4600000},
+    {15, 43, 33, 8, 3, 15, 12, 4600000, {9}},
+    {15, 43, 34, 8, 3, 15, 12, 4600000},
+    {16, 46, 35, 9, 3, 15, 13, 4600000, {9}},
+    {16, 46, 36, 9, 3, 15, 13, 4600000},
+    {16, 49, 36, 9, 3, 15, 13, 4600000, {9}},
+    {11, 34, 26, 4, 3, 11, 7, 1600000, {61440}},
+    {13, 40, 30, 6, 3, 11, 9, 1600000, {3932160}},
+    {14, 43, 32, 7, 3, 11, 10, 1600000, {31457280}},
+    {15, 46, 34, 8, 3, 11, 11, 1600000, {251658240}},
+    {10, 28, 23, 3, 3, 14, 7, 1600000, {7680}},
+    {11, 31, 25, 4, 3, 14, 8, 1600000, {61440}},
+    {12, 34, 27, 5, 3, 14, 9, 1600000, {491520}},
+    {13, 37, 29, 6, 3, 14, 10, 1600000, {3932160}},
+    {14, 40, 31, 7, 3, 14, 11, 1600000, {31457280}},
+    {15, 43, 33, 8, 3, 14, 12, 1600000, {251658240}},
+    {16, 46, 35, 9, 3, 14, 13, 1600000, {2013265920}},
+    {16, 46, 33, 9, 3, 14, 14, 2500000, {2013265920, 32212254720, 515396075520}},
+    {16, 46, 34, 9, 3, 14, 14, 2500000, {2013265920, 32212254720}},
+    {16, 49, 34, 9, 3, 14, 14, 2500000, {2013265920, 32212254720, 515396075520}},
+    {16, 49, 35, 9, 3, 14, 14, 2500000, {2013265920, 32212254720}},
+    {16, 49, 36, 9, 3, 14, 14, 2500000, {2013265920}},
+    {16, 49, 37, 9, 3, 15, 13, 2500000},
+    {16, 46, 34, 8, 3, 14, 14, 2500000, {251658240, 4026531840, 64424509440}},
+    {16, 46, 35, 8, 3, 14, 14, 2500000, {251658240, 4026531840}},
+    {16, 49, 35, 8, 3, 14, 14, 2500000, {251658240, 4026531840, 64424509440}},
+    {16, 49, 36, 8, 3, 14, 14, 2500000, {251658240, 4026531840}},
+    {16, 49, 37, 8, 3, 14, 14, 2500000, {251658240}},
+    {16, 49, 37, 8, 3, 14, 12, 6800000, {9}},
+    {16, 49, 37, 8, 3, 14, 12, 6800000, {50331649}},
+    {16, 49, 38, 8, 3, 14, 11, 7200000},
+    {16, 47, 38, 7, 3, 14, 11, 6800000},
+    {16, 49, 36, 7, 3, 14, 13, 5600000, {6291457, 72, 528}},
+    {16, 49, 36, 7, 3, 14, 13, 5600000, {6291457, 72, 4608}},
+    {16, 49, 37, 7, 3, 15, 13, 5600000, {6291457, 72}},
+    {16, 41, 33, 3, 3, 14, 12, 2600000, {1536, 6144, 24576, 98304, 2560, 40960}},
+    {16, 43, 34, 4, 3, 14, 12, 2600000, {12288, 49152, 196608, 20480, 65537}},
+    {16, 45, 35, 5, 3, 14, 12, 2600000, {98304, 393216, 163840, 9}},
+    {16, 47, 36, 6, 3, 14, 12, 2600000, {786432, 262145, 72}},
+    {16, 49, 37, 7, 3, 15, 12, 5600000, {9, 576}},
+    {16, 49, 35, 7, 3, 15, 14, 5600000, {132, 1280, 8224, 18432}},
+    {16, 49, 36, 7, 3, 15, 14, 5600000, {36, 8448, 18432}},
+    {16, 49, 37, 7, 3, 15, 13, 5600000, {8448, 18432}},
+    {16, 49, 38, 7, 3, 15, 13, 5600000, {18432}},
+    {16, 49, 37, 6, 3, 14, 13, 5600000, {786433, 72, 528}},
+    {16, 49, 33, 8, 3, 14, 14, 3800000, {18874368, 100663296, 138412032, 51380224, 209715200}},
+    {16, 49, 34, 8, 3, 14, 14, 3800000, {2621440, 17825792, 37748736, 58720256}},
+    {16, 49, 35, 8, 3, 14, 14, 3800000, {17825792, 37748736, 58720256}},
+    {16, 49, 36, 8, 3, 14, 13, 3800000, {20971520, 58720256}},
+    {16, 49, 37, 7, 3, 14, 12, 7200000, {2621440, 7340032}},
+    {16, 49, 38, 7, 3, 15, 12, 8600000, {7340032}},
+    {16, 49, 39, 7, 4, 16, 12, 8800000},
+    {16, 45, 36, 4, 3, 14, 11, 2000000, {12288, 49152, 40960, 198656}},
+    {16, 47, 37, 5, 3, 14, 11, 2000000, {98304, 67584, 409600}},
+    {16, 41, 34, 3, 3, 13, 11, 1000000, {1536, 6144, 24576, 33280, 10240}},
+    {16, 47, 37, 6, 3, 13, 11, 1000000, {294912, 9}},
+    {16, 49, 38, 6, 3, 14, 13, 5600000, {786433, 72}},
+    {16, 41, 34, 2, 3, 13, 11, 1000000, {192, 768, 3072, 12288, 320, 5120}},
+    {16, 43, 35, 3, 3, 13, 11, 1000000, {1536, 6144, 24576, 2560, 8193}},
+    {16, 45, 36, 4, 3, 13, 11, 1000000, {12288, 49152, 20480, 9}},
+    {16, 49, 35, 7, 3, 14, 14, 2000000, {2162688, 18432, 131328, 13631488}},
+    {16, 43, 35, 3, 3, 13, 11, 1000000, {1536, 6144, 24576, 2560, 9216}},
+    {16, 45, 36, 4, 3, 13, 11, 1000000, {12288, 49152, 4097, 16386}},
+    {16, 49, 33, 8, 3, 14, 14, 1300000, {73728, 278528, 2621440, 5242880, 8519680}},
+    {16, 49, 34, 7, 3, 14, 14, 1300000, {9216, 34816, 327680, 655360, 1064960}},
+    {16, 49, 35, 6, 3, 14, 14, 1300000, {1152, 4352, 40960, 81920, 133120}},
+    {16, 49, 36, 6, 3, 14, 13, 1300000, {4352, 40960, 81920, 133120}},
+    {16, 49, 37, 6, 3, 14, 12, 3100000, {8448, 81920, 133120}},
+    {16, 49, 38, 6, 3, 14, 12, 4200000, {2304, 147456}},
+    {16, 49, 38, 6, 3, 14, 12, 4200000, {67584, 147456}},
+    {16, 49, 34, 7, 3, 14, 14, 1000000, {2359296, 4718592, 9437184, 20987904, 3276800}},
+    {16, 49, 35, 6, 3, 14, 14, 1000000, {327680, 1572864, 2228224, 4734976, 1441792}},
+    {16, 49, 36, 6, 3, 14, 13, 1060000, {327680, 1572864, 2637824, 1441792}},
+    {16, 49, 37, 6, 3, 14, 12, 1900000, {786432, 1327104, 2752512}},
+    {16, 49, 34, 6, 3, 14, 14, 1000000, {327680, 655360, 3145728, 4202496, 5259264, 2490368}},
+    {16, 49, 35, 6, 3, 14, 14, 1000000, {270336, 1572864, 2162688, 802816, 3276800}},
+    {16, 49, 36, 6, 3, 14, 13, 1060000, {270336, 589824, 1327104, 2752512}},
+    {16, 49, 37, 6, 3, 14, 12, 1900000, {327680, 1589248, 2490368}},
+    {16, 49, 38, 6, 3, 14, 11, 3400000, {802816, 3276800}},
+    {16, 49, 33, 6, 3, 14, 14, 1000000, {263168, 34816, 589824, 3145728, 4325376, 1327104, 2752512}},
+    {16, 49, 34, 6, 3, 14, 14, 1000000, {34816, 327680, 1572864, 2228224, 4734976, 1441792}},
+    {16, 49, 35, 6, 3, 14, 14, 1060000, {34816, 327680, 540672, 1179648, 917504}},
+    {16, 49, 36, 6, 3, 14, 13, 1900000, {34816, 327680, 540672, 917504}},
+    {16, 49, 37, 6, 3, 14, 12, 3400000, {67584, 278528, 917504}},
+    {16, 49, 38, 6, 3, 14, 12, 5600000, {278528, 917504}},
+    {16, 49, 39, 6, 3, 14, 11, 7400000, {9}},
+    {16, 49, 34, 6, 3, 14, 14, 1000000, {8448, 49152, 264192, 589824, 1179648, 917504}},
+    {16, 49, 35, 6, 3, 14, 14, 1000000, {2304, 278528, 589824, 1179648, 917504}},
+    {16, 49, 36, 6, 3, 14, 13, 1060000, {278528, 589824, 1179648, 917504}},
+    {16, 49, 37, 6, 3, 14, 12, 1900000, {278528, 589824, 917504}},
+    {16, 49, 38, 6, 3, 14, 12, 5400000, {327680, 917504}},
+    {16, 49, 39, 6, 3, 14, 12, 5600000, {917504}},
+    {16, 49, 40, 6, 4, 16, 10, 6400000},
+    {16, 41, 35, 1, 3, 13, 10, 1000000, {24, 96, 384, 1536, 40, 640}},
+    {16, 43, 36, 2, 3, 13, 10, 1000000, {192, 768, 3072, 320, 1025}},
+    {16, 43, 36, 2, 3, 13, 10, 1000000, {192, 768, 3072, 320, 1152}},
+    {16, 41, 35, 2, 3, 13, 10, 1000000, {192, 768, 3072, 4160, 1280}},
+    {16, 43, 36, 3, 3, 13, 10, 1000000, {576, 3072, 12288, 5120}},
+    {16, 45, 37, 4, 3, 13, 10, 1000000, {4608, 24576, 8193}},
+    {16, 47, 38, 5, 3, 13, 10, 1000000, {36864, 9}},
+    {16, 43, 36, 3, 3, 13, 10, 1000000, {1536, 6144, 8704, 3072}},
+    {16, 45, 37, 4, 3, 13, 10, 1000000, {12288, 16385, 4098}},
+    {16, 45, 38, 4, 3, 13, 9, 1000000, {12288, 20480}},
+    {16, 47, 39, 5, 3, 13, 9, 1000000, {36864}},
+    {16, 49, 34, 5, 3, 14, 14, 1000000, {66, 132, 1040, 33024, 65568, 133120, 100352}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {20, 1152, 32800, 65792, 133120, 100352}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {20, 32800, 65664, 1280, 100352}},
+    {16, 49, 37, 5, 3, 14, 12, 1300000, {36, 1152, 33024, 100352}},
+    {16, 49, 34, 5, 3, 14, 14, 1000000, {66, 20, 1152, 33024, 65568, 133120, 100352}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {132, 1040, 32800, 65792, 133120, 100352}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {132, 32784, 65792, 1056, 100352}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {32772, 65664, 132096, 262176, 590080, 395264}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {32896, 66560, 131104, 295168, 198656}},
+    {16, 49, 37, 5, 3, 14, 12, 1300000, {33792, 65568, 393472, 100352}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {98304, 131584, 1280, 264192, 65568, 198656}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {544, 33792, 65792, 133120, 100352}},
+    {16, 49, 37, 5, 3, 14, 12, 1300000, {544, 33792, 65792, 100352}},
+    {16, 49, 33, 7, 3, 14, 14, 1000000, {2098176, 4202496, 16640, 8390656, 50462720, 76546048}},
+    {16, 49, 33, 7, 3, 14, 14, 1000000, {2098176, 4202496, 18432, 8388864, 50462720, 76546048}},
+    {16, 49, 33, 5, 3, 14, 14, 1000000, {98304, 4128, 139264, 262400, 540672, 1049600, 1116160, 409600}},
+    {16, 49, 34, 5, 3, 14, 14, 1000000, {98304, 544, 132096, 262400, 532480, 395264, 606208}},
+    {16, 49, 35, 6, 3, 14, 14, 1000000, {786432, 2304, 1114112, 6307840, 1703936}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {98304, 139264, 1056, 262400, 788480, 212992}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {33792, 8224, 65792, 165888, 344064}},
+    {16, 49, 37, 5, 3, 14, 12, 1560000, {288, 40960, 198656, 311296}},
+    {16, 49, 37, 5, 3, 14, 12, 1560000, {288, 32772, 198656, 311296}},
+    {16, 49, 37, 5, 3, 14, 12, 1560000, {36, 33024, 198656, 311296}},
+    {16, 49, 37, 5, 3, 14, 12, 1560000, {8224, 33024, 198656, 311296}},
+    {16, 49, 38, 5, 3, 14, 11, 2500000, {288, 100352, 409600}},
+    {16, 49, 38, 5, 3, 14, 12, 2500000, {33024, 198656, 311296}},
+    {16, 47, 34, 5, 6, 14, 14, 1464720, {98304, 393216, 66560, 264192, 288, 1589248}},
+    {15, 44, 34, 3, 5, 14, 11, 1055084, {1536, 2064, 1028, 12320, 24832}},
+    {16, 45, 35, 3, 5, 14, 12, 1734854, {1536, 6144, 1040, 4100, 8224, 24832}},
+    {15, 46, 35, 4, 6, 14, 11, 1242030, {4224, 36, 24832, 51200}},
+    {16, 47, 36, 4, 6, 14, 12, 1242034, {12288, 8320, 36, 49408, 100352}},
+    {16, 45, 36, 3, 6, 14, 11, 5200000, {1536, 6144, 1028, 4128, 24832}},
+    {16, 49, 38, 5, 3, 14, 12, 6600000, {36, 2304, 114688}},
+    {16, 45, 35, 3, 5, 14, 12, 2400000, {1536, 6144, 1040, 4128, 8196, 24832}},
+    {16, 45, 36, 3, 6, 14, 11, 5200000, {1536, 6144, 1040, 4128, 24832}},
+    {16, 47, 37, 4, 6, 14, 11, 5200000, {12288, 8320, 288, 51200}},
+    {16, 49, 38, 5, 3, 14, 12, 6600000, {1056, 2304, 114688}},
+    {15, 44, 35, 3, 6, 14, 11, 5200000, {1536, 2080, 5120, 12544}},
+    {16, 47, 37, 4, 6, 14, 11, 5200000, {12288, 24576, 288, 51200}},
+    {16, 49, 38, 5, 3, 14, 13, 6600000, {2304, 32800, 114688}},
+    {16, 47, 36, 4, 5, 14, 12, 1000000, {12288, 9216, 36, 16640, 51200}},
+    {16, 47, 36, 4, 5, 14, 12, 1000000, {12288, 9216, 160, 16640, 51200}},
+    {16, 47, 37, 4, 5, 14, 11, 2400000, {12288, 9216, 16640, 51200}},
+    {16, 49, 37, 5, 5, 14, 12, 1277024, {1152, 40960, 98560, 149504}},
+    {16, 49, 38, 5, 3, 14, 12, 6200000, {8448, 34816, 114688}},
+    {16, 49, 34, 5, 3, 14, 14, 1000000, {33792, 69632, 131328, 270336, 540672, 100352, 409600}},
+    {16, 49, 35, 5, 3, 14, 14, 1000000, {36864, 65792, 139264, 278528, 559104, 212992}},
+    {16, 49, 36, 5, 3, 14, 13, 1000000, {36864, 65792, 139264, 296960, 212992}},
+    {16, 49, 37, 5, 3, 14, 12, 1900000, {33024, 73728, 395264, 114688}},
+    {16, 49, 37, 5, 5, 14, 12, 1000000, {40960, 16640, 198656, 311296}},
+    {16, 49, 37, 5, 3, 14, 12, 1900000, {40960, 196864, 788480, 1097728}},
+    {16, 49, 38, 5, 3, 14, 11, 3400000, {98560, 395264, 1589248}},
+    {15, 48, 36, 5, 6, 14, 11, 1000000, {49152, 198656, 802816}},
+    {16, 49, 37, 5, 5, 14, 12, 1016560, {98304, 147456, 329728, 1589248}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {98336, 393472, 542720}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {98560, 395264, 802816}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {49152, 198656, 802816}},
+    {16, 49, 39, 5, 3, 14, 12, 7600000, {98305, 393224}},
+    {16, 47, 37, 4, 5, 14, 11, 1103204, {12288, 8196, 49184, 67840}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {36, 98560, 149504}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {8224, 98560, 149504}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {16416, 98560, 149504}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {288, 100352, 212992}},
+    {16, 49, 37, 5, 3, 14, 12, 1900000, {36864, 73728, 164096, 83968}},
+    {16, 49, 38, 5, 3, 14, 11, 3400000, {40960, 98560, 149504}},
+    {16, 47, 37, 4, 5, 14, 11, 1101030, {12288, 24576, 49184, 67840}},
+    {16, 49, 38, 6, 5, 14, 11, 2400000, {264192, 409600}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {34816, 212992, 311296}},
+    {16, 49, 38, 5, 5, 14, 11, 2400000, {32800, 98560, 149504}},
+    {16, 49, 38, 6, 6, 14, 12, 1580000, {327680, 409600}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {98304, 180224, 344064}},
+    {16, 49, 38, 5, 6, 14, 12, 2948636, {32896, 98560, 149504}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {40960, 198656, 180224}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {98304, 73728, 212992}},
+    {16, 49, 38, 5, 6, 14, 12, 2284556, {40960, 81920, 180224}},
+    {16, 49, 39, 5, 4, 14, 12, 11780000, {40960, 114688}},
+    {16, 47, 38, 4, 6, 14, 12, 5071152, {12288, 8448, 51200}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {9216, 98560, 149504}},
+    {16, 49, 38, 5, 6, 14, 12, 1849736, {1280, 100352, 212992}},
+    {16, 49, 38, 5, 6, 14, 12, 2918368, {34816, 2304, 212992}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {2304, 49152, 212992}},
+    {16, 49, 38, 5, 6, 14, 12, 1580000, {1280, 34816, 114688}},
+    {16, 49, 39, 5, 4, 14, 12, 11780000, {2304, 114688}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {34816, 81920, 180224}},
+    {16, 49, 38, 5, 7, 14, 12, 1580000, {33024, 34816, 114688}},
+    {16, 49, 38, 5, 7, 14, 12, 5399632, {34816, 16640, 114688}},
+    {16, 49, 38, 5, 7, 14, 12, 1959548, {9216, 34816, 114688}},
+    {16, 49, 38, 5, 7, 14, 12, 1921844, {33792, 34816, 114688}},
+    {16, 49, 39, 5, 4, 14, 12, 11780000, {34816, 114688}},
+    {16, 49, 38, 5, 5, 14, 12, 4149144, {8196, 288, 51200}},
+    {16, 47, 38, 4, 5, 14, 12, 3045496, {12288, 8224, 2304}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {32800, 2304, 57344}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {288, 17408, 51200}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {1056, 8448, 51200}},
+    {16, 49, 38, 5, 5, 14, 12, 3457284, {49152, 2304, 16416}},
+    {16, 49, 38, 5, 7, 14, 12, 1580000, {1056, 2304, 57344}},
+    {16, 49, 38, 5, 7, 14, 12, 1580000, {132, 288, 51200}},
+    {16, 49, 40, 5, 4, 15, 11, 7200000, {98305}},
+    {16, 49, 38, 5, 7, 14, 12, 7600000, {8196, 16416, 2304}},
+    {16, 49, 38, 5, 7, 14, 12, 4185716, {288, 8196, 18432}},
+    {16, 49, 38, 5, 7, 14, 12, 3836496, {9216, 18432, 288}},
+    {16, 49, 38, 5, 7, 14, 12, 4685220, {288, 17408, 18432}},
+    {16, 49, 39, 5, 4, 15, 12, 14200000, {9, 576}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {4128, 8448, 51200}},
+    {16, 47, 38, 4, 5, 14, 12, 1618436, {12288, 9216, 2304}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {34816, 8448, 18432}},
+    {16, 47, 38, 4, 7, 14, 12, 1580000, {12288, 4352, 10240}},
+    {16, 49, 38, 5, 7, 14, 12, 1958980, {34816, 16640, 57344}},
+    {16, 49, 38, 5, 7, 14, 12, 7600000, {49152, 10240, 16640}},
+    {16, 49, 39, 5, 4, 15, 12, 14200000, {9, 66}},
+    {16, 49, 39, 5, 7, 14, 11, 7600000, {288, 51200}},
+    {16, 49, 40, 5, 4, 15, 11, 11160000, {9}},
+    {16, 49, 41, 5, 5, 15, 10, 7200000},
+    {16, 41, 36, 0, 3, 13, 10, 1000000, {3, 12, 48, 192, 5, 80}},
+    {16, 43, 37, 1, 3, 13, 10, 1000000, {24, 96, 384, 40, 129}},
+    {16, 43, 37, 1, 3, 13, 10, 1000000, {24, 96, 384, 40, 144}},
+    {16, 43, 37, 2, 3, 13, 10, 1000000, {72, 384, 1536, 640}},
+    {16, 45, 38, 3, 3, 13, 10, 1000000, {576, 3072, 1025}},
+    {16, 45, 38, 3, 3, 13, 10, 1000000, {1536, 2049, 514}},
+    {16, 47, 40, 4, 3, 13, 10, 5000000, {4608}},
+    {16, 49, 36, 4, 3, 14, 13, 1000000, {20, 1152, 4128, 8448, 18432, 14336}},
+    {16, 49, 37, 4, 3, 14, 12, 1000000, {20, 4128, 8320, 1280, 14336}},
+    {16, 49, 36, 4, 3, 14, 13, 1000000, {132, 1040, 4128, 8448, 18432, 14336}},
+    {16, 49, 37, 4, 3, 14, 12, 1000000, {132, 4112, 8448, 1056, 14336}},
+    {16, 49, 36, 4, 3, 14, 13, 1000000, {12288, 16896, 1280, 34816, 8224, 26624}},
+    {16, 49, 34, 4, 3, 14, 14, 1000000, {12288, 516, 17408, 32800, 67584, 131200, 139520, 51200}},
+    {16, 45, 37, 2, 5, 14, 10, 1000000, {192, 768, 130, 516, 3104}},
+    {16, 49, 35, 4, 3, 14, 13, 1000000, {4224, 8704, 16416, 33792, 67584, 12544, 51200}},
+    {16, 49, 36, 4, 3, 14, 13, 1000000, {4608, 8224, 17408, 34816, 69888, 26624}},
+    {16, 49, 37, 4, 3, 14, 12, 1000000, {4608, 8224, 17408, 37120, 26624}},
+    {16, 49, 38, 4, 5, 14, 11, 1000000, {5120, 2080, 24832, 38912}},
+    {16, 49, 37, 4, 7, 14, 12, 2955272, {20, 96, 1152, 4352, 14336}},
+    {16, 49, 38, 4, 4, 14, 12, 6800000, {36, 1152, 4352, 14336}},
+    {16, 49, 37, 4, 7, 14, 12, 1580000, {5120, 24576, 98336, 139520, 22528}},
+    {16, 47, 37, 3, 6, 14, 12, 1580000, {1536, 1028, 2176, 12320, 18688}},
+    {16, 49, 38, 4, 4, 14, 12, 6800000, {36, 5120, 24832, 38912}},
+    {16, 49, 38, 4, 7, 14, 12, 1738272, {4112, 36, 24832, 38912}},
+    {16, 49, 38, 4, 6, 14, 12, 4076812, {36, 12288, 20736, 43008}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {36, 4352, 24832, 38912}},
+    {16, 49, 38, 4, 6, 14, 12, 6800000, {1028, 4128, 24832, 38912}},
+    {16, 49, 37, 4, 5, 14, 12, 1580000, {5120, 8224, 18432, 98560, 14336}},
+    {16, 49, 38, 4, 4, 14, 12, 2362924, {5120, 8224, 49408, 14336}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {132, 12320, 49408, 100352}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {36, 6144, 24832, 100352}},
+    {16, 49, 39, 4, 4, 14, 11, 10540000, {36, 12544, 51200}},
+    {16, 49, 38, 4, 6, 14, 12, 4465284, {4128, 2052, 24832, 38912}},
+    {16, 49, 38, 4, 6, 14, 12, 2692800, {132, 288, 14336, 51200}},
+    {16, 47, 38, 3, 6, 14, 12, 2976212, {1536, 1040, 36, 6400}},
+    {16, 49, 38, 4, 5, 14, 12, 3065824, {4128, 8196, 20736, 43008}},
+    {16, 49, 38, 5, 5, 14, 12, 1580000, {288, 32772, 51200}},
+    {16, 49, 38, 4, 5, 14, 12, 1888616, {288, 4100, 26624, 38912}},
+    {16, 47, 38, 3, 5, 14, 12, 3017152, {1536, 3072, 36, 6400}},
+    {16, 49, 38, 4, 5, 14, 12, 2719444, {1028, 4224, 12320, 18688}},
+    {16, 49, 38, 4, 5, 14, 12, 1580000, {36, 4224, 24832, 22528}},
+    {16, 49, 38, 4, 6, 14, 12, 7600000, {5120, 8224, 20736, 43008}},
+    {16, 49, 39, 4, 6, 14, 11, 7237996, {12320, 49408, 198656}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {130, 1028, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 4203944, {640, 1028, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {1028, 2176, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {1152, 2052, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 7274956, {144, 36, 12544, 26624}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {144, 36, 14336, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 2424192, {4128, 132, 288, 26624}},
+    {16, 49, 39, 4, 4, 14, 12, 14200000, {132, 288, 14336}},
+    {16, 47, 38, 3, 5, 14, 12, 4547756, {1536, 1056, 2052, 6400}},
+    {16, 49, 38, 4, 5, 14, 12, 1580000, {160, 1028, 12544, 26624}},
+    {16, 49, 38, 4, 5, 14, 12, 1580000, {160, 4100, 24832, 22528}},
+    {16, 49, 38, 4, 5, 14, 12, 2524044, {4352, 8196, 288, 26624}},
+    {16, 49, 38, 4, 5, 14, 12, 1580000, {288, 4100, 10240, 22528}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {144, 288, 4100, 14336}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {4100, 272, 288, 14336}},
+    {16, 49, 39, 4, 4, 14, 12, 14200000, {288, 4100, 14336}},
+    {16, 49, 38, 4, 6, 14, 12, 4039688, {1056, 12288, 20736, 43008}},
+    {16, 49, 38, 4, 6, 14, 12, 7600000, {1056, 4352, 24832, 38912}},
+    {16, 49, 38, 5, 6, 14, 12, 7374756, {32800, 8448, 51200}},
+    {16, 49, 39, 4, 4, 14, 12, 14200000, {1056, 4352, 14336}},
+    {16, 49, 39, 4, 5, 14, 11, 1580000, {12320, 49408, 100352}},
+    {16, 49, 39, 4, 5, 14, 11, 2648260, {6144, 24832, 100352}},
+    {16, 49, 38, 4, 6, 14, 12, 7134580, {1040, 4128, 24832, 38912}},
+    {16, 49, 39, 4, 6, 14, 12, 8498358, {4128, 24832, 38912}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {12288, 22528, 43008}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {12288, 9216, 26624}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {1152, 12320, 18688}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {160, 12544, 26624}},
+    {16, 49, 39, 4, 5, 14, 11, 1560800, {4352, 288, 26624}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {288, 6144, 26624}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {4128, 4352, 14336}},
+    {16, 49, 39, 4, 5, 14, 11, 4200000, {4352, 2080, 14336}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {4224, 4352, 14336}},
+    {16, 47, 39, 3, 5, 14, 11, 4200000, {1536, 1028, 288}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {4100, 288, 7168}},
+    {16, 49, 39, 4, 5, 14, 11, 1094000, {36, 2176, 6400}},
+    {16, 49, 39, 4, 5, 14, 11, 2823520, {132, 1056, 6400}},
+    {16, 49, 39, 4, 5, 14, 11, 4200000, {6144, 288, 2052}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {132, 288, 7168}},
+    {16, 49, 39, 4, 5, 14, 11, 4200000, {1152, 2304, 36}},
+    {16, 49, 39, 4, 5, 14, 11, 2521520, {36, 2176, 2304}},
+    {16, 49, 40, 4, 4, 15, 11, 9234648, {9, 576}},
+    {16, 49, 39, 4, 5, 14, 11, 2124048, {516, 1056, 6400}},
+    {16, 47, 39, 3, 5, 14, 11, 2448496, {1536, 1152, 288}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {4352, 1056, 2304}},
+    {16, 47, 39, 3, 5, 14, 11, 1262352, {1536, 544, 1280}},
+    {16, 49, 39, 4, 5, 14, 11, 1000000, {4352, 2080, 7168}},
+    {16, 49, 39, 4, 5, 14, 11, 4200000, {6144, 1280, 2080}},
+    {16, 49, 35, 4, 4, 15, 12, 1000000, {4224, 8448, 17408, 98304, 133120, 37120, 83968}},
+    {16, 49, 36, 4, 4, 15, 13, 1900000, {4224, 9216, 49152, 67584, 20736, 43008}},
+    {16, 49, 37, 4, 5, 15, 13, 3800000, {5120, 24576, 34816, 73984, 22528}},
+    {16, 49, 38, 4, 6, 15, 12, 7600000, {5120, 24576, 41216, 22528}},
+    {16, 49, 39, 4, 6, 15, 12, 14250000, {12288, 20736, 43008}},
+    {16, 49, 36, 5, 4, 15, 12, 1000000, {32896, 1056, 73728, 164096, 83968}},
+    {16, 49, 37, 5, 4, 15, 13, 1900000, {1056, 40960, 196864, 51200}},
+    {16, 49, 38, 5, 5, 15, 13, 3800000, {40960, 196864, 51200}},
+    {16, 49, 39, 4, 6, 15, 12, 7600000, {5120, 24832, 38912}},
+    {16, 49, 40, 4, 4, 15, 11, 16000000, {12289, 49160}},
+    {16, 49, 38, 5, 6, 14, 12, 2268484, {40960, 81920, 51200}},
+    {16, 49, 39, 5, 5, 14, 12, 4378128, {40960, 51200}},
+    {16, 47, 38, 3, 6, 14, 12, 1580000, {1536, 1056, 2176, 6400}},
+    {16, 49, 39, 4, 5, 14, 12, 4475424, {4112, 12320, 18688}},
+    {16, 49, 39, 4, 5, 14, 12, 2200000, {5120, 24832, 22528}},
+    {16, 49, 39, 4, 5, 14, 12, 6300000, {5120, 10240, 22528}},
+    {16, 49, 40, 4, 4, 14, 11, 14400000, {5120, 14336}},
+    {16, 47, 39, 3, 5, 14, 12, 3529872, {1536, 1056, 6400}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {1026, 4100, 12320, 18688}},
+    {16, 49, 39, 4, 5, 14, 12, 2200000, {160, 4352, 14336}},
+    {16, 49, 39, 4, 5, 14, 11, 2295696, {1028, 12320, 18688}},
+    {16, 49, 39, 4, 5, 14, 11, 1580000, {36, 12544, 26624}},
+    {16, 49, 39, 4, 6, 14, 11, 3044992, {4128, 24832, 7168}},
+    {16, 49, 39, 4, 6, 14, 11, 3289272, {2176, 12320, 18688}},
+    {16, 49, 40, 4, 4, 14, 11, 11700000, {288, 14336}},
+    {16, 49, 38, 4, 4, 14, 12, 1580000, {4100, 8224, 20512, 35072}},
+    {16, 49, 38, 4, 4, 14, 12, 1580000, {5120, 8224, 20512, 35072}},
+    {16, 49, 38, 4, 4, 14, 12, 1580000, {4128, 10240, 49408, 38912}},
+    {16, 47, 38, 3, 4, 14, 12, 1870240, {1536, 1152, 2304, 4352}},
+    {16, 49, 39, 4, 5, 14, 12, 6300000, {4352, 10240, 22528}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {18, 4100, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {528, 5120, 12320, 18688}},
+    {16, 49, 38, 4, 6, 14, 12, 1580000, {4352, 8320, 1280, 26624}},
+    {16, 49, 39, 4, 5, 14, 12, 6300000, {1152, 4352, 14336}},
+    {16, 49, 38, 4, 6, 15, 12, 4285152, {4224, 8448, 51200, 75776}},
+    {16, 49, 39, 4, 6, 15, 12, 6151828, {4352, 26624, 38912}},
+    {16, 49, 39, 4, 6, 15, 12, 4401416, {4100, 12320, 18688}},
+    {16, 49, 39, 4, 6, 15, 12, 3910468, {5120, 12320, 18688}},
+    {16, 49, 39, 4, 6, 15, 12, 5379948, {4128, 24832, 22528}},
+    {16, 49, 39, 4, 6, 15, 12, 4856332, {4128, 14336, 18688}},
+    {16, 49, 39, 4, 6, 15, 12, 3488872, {12288, 20512, 10496}},
+    {16, 49, 40, 4, 6, 15, 11, 11000000, {12320, 18688}},
+    {16, 49, 35, 4, 4, 15, 12, 1000000, {1088, 4224, 8224, 49152, 67584, 20736, 43008}},
+    {16, 49, 39, 4, 6, 15, 12, 5087920, {4128, 8448, 14336}},
+    {16, 47, 39, 3, 6, 15, 12, 1700000, {1536, 1028, 2336}},
+    {16, 49, 39, 4, 6, 15, 12, 1729852, {20, 5152, 10496}},
+    {16, 49, 39, 4, 6, 15, 12, 4130716, {4128, 36, 10496}},
+    {16, 49, 39, 4, 6, 15, 12, 1700000, {36, 6144, 10496}},
+    {16, 49, 40, 4, 4, 15, 11, 14040000, {9, 66}},
+    {16, 49, 40, 4, 5, 15, 11, 14040000, {36, 6400}},
+    {16, 49, 40, 4, 4, 15, 11, 16000000, {4352, 14336}},
+    {16, 49, 41, 4, 4, 15, 11, 16000000, {12289}},
+    {16, 49, 41, 4, 4, 15, 11, 13680000, {9}},
+    {16, 49, 42, 4, 5, 15, 11, 9720000},
+    {16, 43, 38, 0, 4, 13, 12, 1000000, {3, 12, 48, 5, 18}},
+    {16, 43, 38, 1, 4, 13, 12, 1000000, {9, 48, 192, 80}},
+    {16, 45, 39, 2, 4, 13, 12, 1000000, {72, 384, 129}},
+    {16, 45, 39, 2, 4, 13, 12, 1000000, {192, 257, 66}},
+    {16, 47, 41, 3, 4, 13, 11, 5000000, {576}},
+    {16, 49, 37, 3, 4, 14, 12, 1000000, {1536, 2112, 160, 4352, 1028, 3328}},
+    {16, 49, 36, 3, 4, 14, 12, 1000000, {528, 1088, 2052, 4224, 8448, 1568, 6400}},
+    {16, 49, 37, 3, 4, 14, 12, 1000000, {576, 1028, 2176, 4352, 8736, 3328}},
+    {16, 49, 38, 3, 4, 14, 12, 1000000, {576, 1028, 2176, 4640, 3328}},
+    {16, 49, 39, 3, 5, 14, 12, 1000000, {640, 260, 3104, 4864}},
+    {16, 49, 37, 3, 5, 16, 13, 1400000, {514, 1152, 6144, 8708, 18464, 5376}},
+    {16, 49, 38, 3, 5, 16, 12, 3000000, {640, 3072, 12292, 17440, 2816}},
+    {16, 49, 39, 3, 5, 16, 12, 3600000, {1536, 6148, 8736, 17664}},
+    {16, 49, 37, 3, 5, 16, 13, 1400000, {20, 640, 3072, 4352, 9248, 2816}},
+    {16, 49, 38, 3, 5, 16, 12, 3000000, {20, 640, 3072, 5152, 2816}},
+    {16, 49, 39, 3, 5, 16, 12, 3600000, {20, 1536, 2592, 5376}},
+    {16, 49, 36, 3, 4, 15, 12, 1000000, {136, 528, 1028, 6144, 8448, 2592, 5376}},
+    {16, 47, 39, 2, 5, 15, 12, 2100000, {192, 384, 1540, 2336}},
+    {16, 49, 39, 3, 5, 15, 12, 2281140, {528, 1540, 6176, 12544}},
+    {16, 49, 39, 3, 5, 15, 12, 3370984, {516, 1028, 6176, 9472}},
+    {16, 49, 39, 3, 5, 15, 12, 2100000, {516, 3072, 5152, 2816}},
+    {16, 49, 39, 3, 5, 15, 12, 2937664, {640, 3072, 5152, 2816}},
+    {16, 49, 39, 3, 5, 15, 12, 2748740, {544, 1028, 6176, 9472}},
+    {16, 49, 39, 3, 5, 15, 12, 2100000, {514, 1028, 2592, 5376}},
+    {16, 47, 39, 2, 5, 15, 12, 2159228, {192, 130, 260, 800}},
+    {16, 49, 35, 4, 4, 15, 12, 1000000, {4100, 96, 9216, 49152, 65664, 24832, 100352}},
+    {16, 49, 36, 4, 4, 15, 13, 1000000, {96, 5120, 24576, 32896, 12544, 51200}},
+    {16, 49, 37, 3, 5, 15, 13, 1960000, {12, 640, 3072, 4112, 1568, 6400}},
+    {16, 49, 38, 3, 6, 15, 12, 3920000, {640, 3072, 4112, 1568, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 7350000, {144, 1536, 2592, 5376}},
+    {16, 49, 40, 3, 5, 16, 12, 11520000, {1536, 2592, 5376}},
+    {15, 48, 37, 3, 6, 15, 12, 3238908, {516, 272, 1568, 6400}},
+    {16, 49, 37, 3, 4, 15, 12, 1000000, {514, 1040, 2176, 4612, 9248, 18688}},
+    {16, 49, 38, 3, 6, 15, 12, 2797460, {576, 12, 144, 3104, 6400}},
+    {16, 49, 38, 3, 6, 15, 12, 3920000, {528, 1152, 2052, 4640, 3328}},
+    {16, 49, 38, 3, 4, 15, 13, 1260000, {528, 1152, 6148, 8736, 17664}},
+    {16, 49, 38, 3, 4, 15, 13, 1000000, {528, 130, 1028, 2592, 5376}},
+    {16, 49, 39, 3, 6, 15, 12, 1430776, {20, 544, 3328, 4864}},
+    {16, 49, 39, 3, 6, 15, 12, 1392692, {80, 640, 1540, 2336}},
+    {16, 49, 39, 3, 6, 15, 12, 1200000, {18, 132, 1568, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 1200000, {516, 1040, 36, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 3804100, {12, 144, 1568, 3328}},
+    {16, 49, 39, 4, 6, 15, 12, 1200000, {4100, 9248, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 2039588, {1536, 1028, 6176, 9472}},
+    {16, 49, 39, 3, 6, 15, 12, 3909100, {640, 1028, 2592, 5376}},
+    {16, 49, 39, 3, 6, 15, 12, 1921372, {1536, 2052, 4640, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 3257464, {516, 160, 3104, 4864}},
+    {16, 49, 39, 3, 6, 15, 12, 7350000, {528, 1028, 2592, 5376}},
+    {16, 49, 39, 3, 5, 15, 13, 2520000, {640, 3076, 12320, 17152}},
+    {16, 49, 39, 3, 5, 15, 13, 1520000, {130, 516, 3104, 4864}},
+    {16, 49, 40, 3, 5, 16, 12, 12672000, {516, 3104, 4864}},
+    {16, 49, 40, 3, 6, 15, 12, 5040000, {1540, 6176, 24832}},
+    {16, 49, 37, 4, 4, 15, 13, 1000000, {4112, 132, 9216, 20512, 10496}},
+    {16, 49, 38, 3, 6, 15, 12, 1719192, {640, 12, 1040, 6176, 5376}},
+    {16, 49, 38, 3, 6, 15, 12, 4781936, {514, 1056, 2064, 36, 6400}},
+    {16, 49, 38, 4, 5, 15, 13, 1640000, {132, 5120, 24608, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 1200000, {640, 272, 1540, 2336}},
+    {16, 49, 39, 3, 6, 15, 12, 1200000, {18, 516, 3104, 2816}},
+    {16, 49, 39, 3, 6, 15, 12, 1985324, {12, 528, 3104, 2816}},
+    {16, 49, 39, 3, 6, 15, 12, 1200000, {12, 528, 1792, 2336}},
+    {16, 49, 39, 3, 6, 15, 12, 7887340, {544, 1040, 36, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 7875564, {1536, 6176, 8960, 17664}},
+    {16, 49, 39, 3, 6, 15, 12, 6534344, {640, 3076, 12320, 8960}},
+    {16, 49, 39, 4, 6, 15, 12, 3280000, {5120, 24608, 6400}},
+    {16, 49, 40, 3, 5, 15, 12, 12852000, {640, 3104, 4864}},
+    {16, 49, 38, 4, 5, 15, 13, 1000000, {144, 1056, 4100, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 3041520, {640, 160, 3076, 14624}},
+    {16, 49, 39, 4, 6, 15, 12, 4298816, {4128, 10240, 6400}},
+    {16, 49, 39, 4, 6, 15, 12, 1728412, {4128, 2052, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 2000000, {20, 640, 3104, 2816}},
+    {16, 49, 39, 4, 6, 15, 12, 2000000, {1028, 4128, 6400}},
+    {16, 49, 40, 3, 6, 15, 12, 1899048, {144, 1540, 2336}},
+    {16, 49, 40, 3, 6, 15, 12, 1378008, {20, 1792, 2336}},
+    {16, 49, 40, 3, 6, 15, 12, 5505612, {544, 36, 3328}},
+    {16, 49, 40, 4, 6, 15, 12, 4971420, {4128, 6400}},
+    {16, 49, 40, 3, 6, 15, 12, 6275628, {544, 3328, 4864}},
+    {16, 47, 42, 3, 5, 15, 11, 1000000},
+    {16, 47, 43, 2, 5, 15, 11, 1000000},
+    {15, 48, 37, 3, 6, 15, 12, 2208468, {544, 20, 1056, 3328}},
+    {16, 49, 38, 3, 6, 15, 12, 2208472, {516, 1056, 20, 2080, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 7308232, {544, 20, 1056, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 1250816, {20, 544, 3200, 2816}},
+    {16, 49, 39, 3, 6, 15, 12, 5560260, {1536, 20, 1056, 3328}},
+    {16, 49, 39, 3, 5, 15, 12, 2500000, {20, 544, 1280, 2816}},
+    {16, 49, 40, 3, 6, 15, 12, 12708360, {528, 36, 1792}},
+    {16, 49, 41, 3, 6, 15, 12, 10962000, {1568, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 2555004, {36, 1536, 3200, 5376}},
+    {16, 49, 39, 3, 6, 15, 12, 2569324, {516, 1280, 2592, 12544}},
+    {16, 49, 39, 3, 6, 15, 12, 3027596, {132, 768, 3104, 6400}},
+    {16, 49, 39, 3, 6, 15, 12, 1702184, {132, 1536, 3104, 5376}},
+    {16, 49, 40, 3, 6, 15, 12, 3284824, {36, 1664, 3328}},
+    {16, 49, 40, 3, 6, 15, 12, 5471136, {36, 768, 3328}},
+    {16, 49, 40, 3, 6, 15, 12, 4861548, {640, 1540, 2336}},
+    {16, 49, 40, 3, 6, 15, 12, 8200000, {132, 1568, 3328}},
+    {16, 49, 40, 3, 6, 15, 12, 3200000, {20, 1568, 3328}},
+    {16, 49, 41, 3, 5, 16, 12, 11520000, {36, 1792}},
+    {15, 48, 38, 3, 6, 15, 12, 3481680, {272, 1568, 7424}},
+    {15, 48, 38, 3, 6, 15, 12, 2743764, {544, 1792, 7456}},
+    {15, 48, 38, 3, 6, 15, 12, 1413664, {544, 1792, 6432}},
+    {16, 49, 39, 3, 6, 15, 12, 3481684, {528, 272, 3104, 14592}},
+    {16, 49, 39, 3, 6, 15, 12, 2743768, {1536, 1056, 3328, 14624}},
+    {16, 49, 39, 3, 6, 15, 12, 1459092, {20, 544, 1280, 896}},
+    {16, 49, 40, 3, 6, 15, 12, 1200000, {516, 1792, 2336}},
+    {16, 49, 40, 3, 6, 15, 12, 1200000, {1536, 2592, 1408}},
+    {16, 49, 40, 3, 6, 15, 12, 1663928, {144, 1568, 3328}},
+    {16, 49, 40, 3, 6, 15, 12, 1859604, {528, 3104, 2816}},
+    {16, 49, 40, 3, 6, 15, 12, 2743688, {544, 3200, 2816}},
+    {16, 49, 40, 3, 6, 15, 12, 7639204, {1536, 1056, 3328}},
+    {16, 49, 40, 3, 6, 15, 12, 1983652, {516, 1056, 1792}},
+    {16, 49, 40, 3, 6, 15, 12, 1658780, {544, 260, 1792}},
+    {16, 49, 40, 3, 6, 15, 12, 1830348, {528, 36, 896}},
+    {16, 49, 40, 3, 6, 15, 12, 2442128, {18, 132, 800}},
+    {16, 49, 40, 3, 6, 15, 12, 3547520, {80, 132, 800}},
+    {16, 49, 40, 3, 6, 15, 12, 1200000, {132, 272, 800}},
+    {16, 49, 40, 3, 6, 15, 12, 1200000, {144, 260, 800}},
+    {16, 49, 40, 3, 6, 15, 12, 1233580, {544, 132, 288}},
+    {16, 49, 40, 3, 5, 15, 12, 3600000, {768, 160, 260}},
+    {16, 49, 41, 3, 5, 16, 12, 10920000, {9, 66}},
+    {16, 49, 40, 3, 6, 15, 12, 2071516, {768, 3104, 6400}},
+    {16, 49, 40, 3, 6, 15, 12, 2380916, {1536, 3104, 5376}},
+    {16, 49, 41, 3, 5, 16, 12, 7500000, {1540, 2336}},
+    {16, 49, 41, 3, 5, 16, 12, 12000000, {1568, 3328}},
+    {16, 49, 41, 3, 6, 15, 11, 1200000, {1664, 3328}},
+    {16, 49, 41, 3, 5, 16, 12, 8400000, {768, 3328}},
+    {16, 49, 39, 3, 6, 15, 12, 1879236, {1536, 160, 1028, 3328}},
+    {16, 48, 39, 2, 6, 15, 12, 2629036, {192, 768, 144, 544}},
+    {16, 49, 39, 3, 6, 15, 12, 2061964, {576, 1152, 1540, 2336}},
+    {16, 49, 39, 3, 6, 15, 12, 1726076, {544, 1040, 2080, 3328}},
+    {16, 49, 40, 3, 5, 15, 12, 1200000, {516, 3104, 2816}},
+    {16, 49, 40, 3, 6, 15, 12, 4206724, {544, 1280, 2816}},
+    {16, 49, 40, 3, 6, 15, 12, 4450276, {132, 544, 1792}},
+    {16, 49, 40, 3, 6, 15, 12, 5400000, {144, 544, 1792}},
+    {16, 49, 40, 3, 6, 15, 12, 6752652, {528, 1056, 1792}},
+    {16, 49, 41, 3, 5, 16, 12, 13668478, {544, 1792}},
+    {16, 49, 42, 3, 5, 17, 12, 12200000, {1537}},
+    {16, 49, 42, 3, 5, 17, 12, 12200000, {9}},
+    {16, 49, 43, 3, 5, 17, 12, 10200000},
+    {16, 49, 42, 2, 7, 16, 11, 10200000, {196, 800}},
+    {16, 49, 42, 2, 7, 16, 11, 10200000, {196, 416}},
+    {16, 49, 41, 2, 6, 15, 11, 1757204, {192, 400, 672}},
+    {16, 49, 41, 3, 6, 15, 11, 1739960, {516, 800}},
+    {16, 49, 41, 2, 6, 15, 11, 1437692, {192, 324, 176}},
+    {16, 49, 41, 2, 6, 15, 11, 2480284, {68, 132, 416}},
+    {16, 49, 41, 2, 6, 15, 11, 3894900, {68, 400, 352}},
+    {16, 49, 41, 2, 6, 15, 11, 8200000, {192, 132, 416}},
+    {16, 49, 42, 2, 6, 15, 11, 3218436, {208, 416}},
+    {16, 49, 42, 2, 5, 16, 12, 11500000, {68, 224}},
+    {16, 49, 42, 2, 5, 15, 12, 2500000, {96, 416}},
+    {16, 49, 43, 2, 6, 17, 12, 13000000, {9}},
+    {16, 49, 41, 2, 6, 15, 11, 1200000, {80, 224, 960}},
+    {16, 49, 41, 2, 6, 15, 11, 6000308, {72, 208, 928}},
+    {16, 49, 41, 2, 6, 15, 11, 6377880, {72, 208, 864}},
+    {16, 49, 41, 2, 6, 15, 11, 3697428, {80, 224, 928}},
+    {16, 49, 41, 2, 6, 15, 11, 3181924, {192, 352, 672}},
+    {16, 49, 41, 2, 6, 15, 11, 1339208, {80, 224, 292}},
+    {16, 49, 41, 2, 6, 15, 11, 2218016, {192, 144, 416}},
+    {16, 49, 42, 2, 6, 16, 12, 11600000, {80, 224}},
+    {16, 49, 43, 2, 6, 16, 12, 12600000, {193}},
+    {16, 49, 44, 2, 6, 18, 12, 9000000},
+    {16, 49, 46, 0, 6, 18, 11, 12500000},
+};
+// Supplementary searches for the boundary at 19. A new batch can
+// forget some proved restrictions, and always forgets failed searches.
+// Within a batch, a job may reach its effort limit. Only actual exclusions
+// enter the proof. The final assertions, not job success, decide the result.
+const pair<char, vector<Job>> extra_batches[] = {
+    {'a', {
+        {19, 57, 42, 12, 3, 16, 14, 1200000},
+        {19, 57, 43, 11, 3, 15, 13, 4500000},
+        {19, 57, 44, 10, 3, 15, 13, 4500000},
+        {19, 57, 45, 9, 3, 15, 12, 4500000},
+        {19, 55, 45, 8, 3, 15, 11, 1800000},
+        {19, 57, 45, 8, 3, 15, 12, 3300000, {73}},
+        {19, 57, 45, 8, 3, 15, 12, 3300000, {16777225}},
+        {19, 57, 45, 8, 3, 15, 12, 3300000, {50331649}},
+        {19, 57, 44, 8, 3, 14, 12, 2400000, {9, 576}},
+        {19, 57, 44, 8, 3, 14, 12, 2400000, {9, 66}},
+        {19, 57, 45, 8, 3, 16, 12, 6700000, {9}},
+        {19, 57, 46, 8, 3, 16, 12, 8200000},
+    }},
+    {'b', {
+        {19, 55, 46, 7, 3, 16, 11, 1500000},
+        {19, 57, 45, 7, 3, 13, 11, 1600000, {73, 37008}},
+        {19, 57, 45, 7, 3, 13, 11, 1600000, {73, 4098}},
+        {19, 57, 45, 7, 3, 13, 11, 1600000, {73, 65537}},
+        {19, 57, 46, 7, 3, 17, 11, 7800000, {73}},
+        {19, 57, 46, 7, 3, 18, 11, 7800000, {2097161}},
+        {19, 57, 46, 7, 3, 18, 11, 8200000, {6291457}},
+        {19, 57, 45, 7, 3, 15, 12, 3500000, {9, 66}},
+        {19, 57, 45, 7, 3, 15, 12, 3500000, {9, 576}},
+        {19, 57, 46, 7, 3, 18, 12, 11500000, {9}},
+        {19, 57, 47, 7, 3, 18, 12, 11500000},
+    }},
+    {'i', {
+        {12, 56, 40, 0, 2, 18, 10, 900000},
+    }},
+    {'c', {
+        {19, 57, 46, 7, 4, 10, 11, 750000, {6291457}},
+        {19, 57, 45, 7, 4, 10, 11, 470000, {9, 576}},
+        {19, 57, 45, 7, 4, 10, 11, 470000, {9, 66}},
+        {19, 57, 46, 7, 4, 10, 11, 750000, {9}},
+        {19, 57, 47, 7, 4, 10, 11, 750000},
+    }},
+    {'d', {
+        {19, 55, 47, 6, 3, 16, 10, 4000000},
+        {19, 57, 45, 6, 3, 17, 12, 9300000, {786433, 72, 528}},
+        {19, 57, 45, 6, 3, 17, 12, 9300000, {786433, 72, 4608}},
+        {19, 57, 46, 6, 3, 18, 12, 9300000, {786433, 72}},
+        {19, 57, 47, 6, 3, 18, 11, 9300000, {786433}},
+    }},
+    {'e', {
+        {19, 57, 46, 6, 3, 18, 12, 18800000, {786433, 72}},
+        {19, 57, 47, 6, 3, 18, 11, 18800000, {786433}},
+        {19, 57, 44, 6, 3, 18, 13, 18800000, {132, 1280, 8224, 18432}},
+        {19, 57, 45, 6, 3, 18, 13, 18800000, {36, 8448, 18432}},
+        {19, 57, 45, 6, 3, 16, 12, 18800000, {9, 576, 36864}},
+        {19, 57, 45, 6, 3, 16, 12, 18800000, {9, 576, 4224}},
+        {19, 57, 45, 6, 3, 16, 12, 18800000, {9, 576, 130}},
+        {19, 57, 45, 6, 3, 16, 12, 18800000, {9, 576, 4098}},
+        {19, 57, 46, 6, 3, 17, 11, 18800000, {9, 576}},
+        {19, 57, 46, 6, 3, 17, 11, 18800000, {9, 66}},
+        {19, 57, 47, 6, 3, 17, 11, 18800000, {9}},
+        {19, 57, 48, 6, 3, 17, 11, 18800000},
+    }},
+    {'f', {
+        {19, 57, 47, 6, 5, 11, 10, 1600000, {786433}},
+        {19, 57, 46, 6, 5, 11, 11, 1600000, {9, 576}},
+        {19, 57, 46, 6, 5, 11, 11, 1600000, {9, 66}},
+        {19, 57, 47, 6, 5, 11, 11, 3200000, {9}},
+        {19, 57, 48, 6, 5, 11, 11, 3200000},
+    }},
+    {'g', {
+        {19, 57, 42, 0, 3, 13, 14, 3500000, {14, 112, 896, 7168, 16896, 57344, 98304, 393216, 528384, 1048577, 1245184, 1835008}},
+        {19, 57, 43, 0, 3, 13, 13, 3500000, {14, 112, 896, 4097, 8704, 163840, 265216, 458752, 1060864, 2146304, 3670016}},
+        {19, 57, 43, 0, 3, 13, 13, 3500000, {7, 56, 448, 3584, 8448, 28672, 81920, 163840, 264192, 622592, 917504}},
+        {19, 57, 43, 0, 3, 13, 13, 3500000, {7, 56, 448, 3584, 8448, 28672, 49152, 196608, 264192, 622592, 917504}},
+        {19, 57, 44, 0, 3, 13, 12, 3500000, {14, 112, 896, 4608, 7168, 8321, 57344, 557056, 1245184, 1835008}},
+        {19, 57, 44, 0, 3, 13, 12, 3500000, {7, 56, 448, 4352, 81920, 132608, 229376, 530432, 1073152, 1835008}},
+        {19, 57, 44, 0, 3, 13, 12, 3500000, {7, 56, 448, 2304, 3584, 28672, 32832, 278528, 622592, 917504}},
+        {19, 57, 44, 0, 3, 13, 12, 3500000, {7, 56, 448, 3584, 8448, 28672, 81920, 264192, 622592, 917504}},
+        {19, 57, 45, 0, 3, 13, 11, 3500000, {7, 9, 56, 448, 3584, 28672, 278528, 622592, 917504}},
+        {19, 57, 45, 0, 3, 13, 11, 3500000, {7, 56, 448, 2304, 3584, 28672, 278528, 622592, 917504}},
+        {19, 57, 45, 0, 3, 13, 11, 3500000, {28, 224, 1792, 9216, 14336, 16387, 114688, 589824, 917504}},
+        {19, 57, 46, 0, 3, 13, 10, 3500000, {7, 56, 448, 3584, 28672, 32769, 622592, 917504}},
+        {19, 57, 46, 0, 3, 13, 10, 3500000, {7, 56, 448, 3584, 28672, 278528, 622592, 917504}},
+        {19, 57, 46, 0, 3, 13, 10, 3500000, {7, 56, 448, 2304, 3584, 28672, 147456, 229376}},
+        {19, 57, 46, 0, 3, 13, 10, 3500000, {28, 224, 1792, 14336, 16387, 114688, 589824, 917504}},
+        {19, 57, 47, 0, 3, 13, 9, 3500000, {7, 56, 448, 3584, 28672, 622592, 917504}},
+        {19, 57, 47, 0, 3, 13, 9, 3500000, {7, 56, 448, 3584, 28672, 147456, 229376}},
+        {19, 57, 47, 0, 3, 13, 9, 3500000, {7, 28, 224, 1792, 14336, 114688, 917504}},
+        {19, 57, 48, 0, 3, 13, 8, 3500000, {7, 56, 448, 3584, 28672, 229376}},
+    }},
+    {'h', {
+        {19, 57, 47, 6, 4, 20, 11, 15000000, {786433}},
+        {19, 57, 46, 6, 4, 20, 11, 15000000, {9, 576}},
+        {19, 57, 46, 6, 4, 20, 11, 15000000, {9, 66}},
+        {19, 57, 47, 6, 4, 20, 11, 15000000, {9}},
+        {19, 57, 48, 6, 4, 20, 11, 15000000},
+        {19, 55, 48, 5, 3, 16, 10, 6500000},
+        {19, 57, 46, 5, 3, 15, 11, 6500000, {98305, 72, 528}},
+        {19, 57, 46, 5, 3, 15, 11, 6500000, {98305, 72, 4608}},
+        {19, 57, 47, 5, 3, 17, 11, 6500000, {98305, 72}},
+        {19, 57, 48, 5, 3, 17, 11, 6500000, {98305}},
+        {19, 57, 45, 5, 3, 14, 12, 6500000, {132, 1280, 8224, 18432}},
+        {19, 57, 46, 5, 3, 16, 12, 6500000, {36, 8448, 18432}},
+        {19, 57, 47, 5, 3, 17, 11, 6500000, {9, 576}},
+        {19, 57, 47, 5, 3, 17, 11, 6500000, {9, 66}},
+        {19, 57, 48, 5, 3, 17, 11, 6500000, {9}},
+        {19, 57, 49, 5, 4, 18, 10, 6500000},
+    }},
+    {'j', {
+        {19, 57, 47, 6, 4, 13, 11, 3300000, {786433}},
+        {19, 57, 46, 6, 4, 13, 11, 1600000, {9, 576}},
+        {19, 57, 46, 6, 4, 13, 11, 1600000, {9, 66}},
+        {19, 57, 47, 6, 4, 13, 11, 3200000, {9}},
+        {19, 57, 48, 6, 4, 13, 11, 3200000},
+    }},
+    {'k', {
+        {19, 57, 42, 0, 5, 16, 14, 4400000, {14, 112, 129, 896, 2304, 7168, 16896, 32832, 57344, 135168, 262152, 458752}},
+        {19, 57, 43, 0, 5, 16, 13, 4400000, {7, 9, 56, 448, 3584, 8196, 18432, 28672, 65568, 131328, 229376}},
+        {19, 57, 43, 0, 5, 16, 13, 4400000, {7, 56, 448, 1152, 3584, 8448, 16416, 28672, 67584, 131076, 229376}},
+        {19, 57, 44, 0, 5, 16, 12, 4400000, {7, 56, 448, 513, 3584, 18432, 28672, 65568, 131328, 229376}},
+        {19, 57, 44, 0, 5, 16, 12, 4400000, {7, 56, 448, 3584, 8196, 18432, 28672, 65568, 131328, 229376}},
+        {19, 57, 45, 0, 5, 16, 11, 6500000, {7, 56, 65, 448, 2304, 3584, 28672, 147456, 229376}},
+        {19, 57, 45, 0, 5, 16, 11, 6500000, {7, 56, 448, 3584, 18432, 28672, 65568, 131328, 229376}},
+        {19, 57, 46, 0, 5, 16, 10, 6500000, {7, 56, 448, 2304, 3584, 28672, 147456, 229376}},
+        {19, 57, 46, 0, 5, 16, 10, 6500000, {7, 9, 56, 448, 3584, 28672, 147456, 229376}},
+        {19, 57, 47, 0, 5, 16, 9, 6500000, {7, 56, 448, 3584, 28672, 147456, 229376}},
+        {19, 57, 47, 0, 5, 16, 9, 6500000, {7, 9, 56, 448, 3584, 28672, 229376}},
+        {19, 57, 48, 0, 5, 16, 8, 6500000, {7, 56, 448, 3584, 28672, 229376}},
+    }},
+    {'l', {
+        {19, 57, 45, 6, 3, 15, 12, 7600000, {9, 576, 36864}},
+        {19, 57, 45, 6, 3, 15, 12, 7600000, {9, 576, 4224}},
+        {19, 57, 45, 6, 3, 15, 12, 7600000, {9, 576, 144}},
+        {19, 57, 45, 6, 3, 15, 12, 7600000, {9, 576, 130}},
+        {19, 57, 45, 6, 3, 15, 12, 7600000, {9, 576, 4098}},
+        {19, 57, 46, 6, 4, 19, 12, 16000000, {9, 576}},
+        {19, 57, 46, 6, 4, 19, 12, 13000000, {9, 66}},
+        {19, 57, 47, 6, 4, 19, 12, 13000000, {9}},
+        {19, 57, 47, 6, 4, 19, 12, 13000000, {786433}},
+        {19, 57, 48, 6, 4, 19, 12, 13000000},
+    }},
+    {'m', {
+        {19, 55, 48, 5, 3, 16, 10, 9800000},
+        {19, 57, 46, 5, 3, 15, 11, 9800000, {98305, 72, 528}},
+        {19, 57, 46, 5, 3, 15, 11, 9800000, {98305, 72, 4608}},
+        {19, 57, 47, 5, 3, 17, 11, 9800000, {98305, 72}},
+        {19, 57, 48, 5, 3, 17, 11, 9800000, {98305}},
+        {19, 57, 45, 5, 3, 14, 12, 9800000, {132, 1280, 8224, 18432}},
+        {19, 57, 46, 5, 3, 16, 12, 9800000, {36, 8448, 18432}},
+        {19, 57, 47, 5, 3, 17, 11, 9800000, {9, 576}},
+        {19, 57, 47, 5, 3, 17, 11, 9800000, {9, 66}},
+        {19, 57, 48, 5, 3, 17, 11, 9800000, {9}},
+        {19, 57, 49, 5, 4, 18, 10, 9800000},
+        {19, 55, 49, 4, 3, 16, 10, 9800000},
+        {19, 57, 47, 4, 3, 14, 11, 9800000, {12289, 72, 528}},
+        {19, 57, 48, 4, 3, 16, 11, 9800000, {12289, 72}},
+        {19, 57, 48, 4, 3, 16, 11, 9800000, {9, 576}},
+        {19, 57, 48, 4, 3, 16, 11, 9800000, {9, 66}},
+        {19, 57, 49, 4, 3, 16, 11, 9800000, {9}},
+        {19, 57, 49, 4, 3, 16, 11, 9800000, {12289}},
+        {19, 57, 50, 4, 4, 18, 10, 9800000},
+    }},
+    {'n', {
+        {19, 57, 48, 4, 3, 16, 11, 13500000, {12289, 72}},
+        {19, 57, 49, 4, 3, 16, 11, 13500000, {9}},
+        {19, 57, 50, 4, 4, 18, 10, 13500000},
+        {19, 55, 50, 3, 3, 15, 9, 9800000},
+        {19, 57, 48, 3, 3, 11, 11, 9800000, {1537, 72, 528}},
+        {19, 57, 49, 3, 3, 12, 11, 9800000, {1537, 72}},
+        {19, 57, 49, 3, 3, 13, 11, 9800000, {9, 66}},
+        {19, 57, 50, 3, 3, 14, 11, 9800000, {9}},
+        {19, 57, 50, 3, 3, 14, 11, 9800000, {1537}},
+        {19, 57, 51, 3, 4, 16, 11, 9800000},
+        {19, 57, 51, 2, 3, 16, 11, 9800000, {9}},
+        {19, 57, 51, 2, 3, 16, 11, 9800000, {193}},
+        {19, 57, 52, 2, 3, 17, 11, 9800000},
+        {19, 57, 52, 1, 3, 16, 11, 9800000, {25}},
+        {19, 57, 53, 1, 3, 17, 11, 9800000},
+        {19, 57, 54, 0, 5, 19, 11, 9800000},
+    }},
+};
+
+void boundary(const vector<array<int, 3>> &base) {
+    use_transfers = true;
+    vector<pair<char, size_t>> batches;
+    totalWins = totalTests = totalCalls = 0;
+    for (const auto &[batch, jobs] : extra_batches) {
+        // Row keys must remain alive through output. Release failed entries
+        // but keep the storage used by every successful row.
+        for (auto it = memo.begin(); it != memo.end();) {
+            Info &info = it->second;
+            if (!info.row)
+                it = memo.erase(it);
+            else {
+                info.deny = -1;
+                ++it;
+            }
+        }
+        ++generation;
+        for (auto &values : B)
+            fill(values, values + N, 0);
+        // In batch a omit the later 15/46 improvement. This choice affects
+        // only the search path. All pure rows are available to the verifier.
+        for (auto [h, n, d] : base)
+            if (!(batch == 'a' && h == 43 && n == 46 && d == 15))
+                B[n][d] = max(B[n][d], h + 1);
+        batches.emplace_back(batch, history.size());
+        for (size_t z = 0; z + 1 < batches.size(); ++z) {
+            auto [from, begin] = batches[z];
+            size_t end = batches[z+1].second;
+            if (batch == 'i')
+                continue;
+            // Fixed memory and search-order choices. For two restarts,
+            // restrict the seed rows to selected high or short histories.
+            bool f = (batch == 'f' || batch == 'g') && from <= 'e';
+            bool j = (batch == 'j' || batch == 'k') && from >= 'd' && from <= 'h';
+            if (f && from == 'e') end = min(end, begin + 3776803);
+            if (j && from == 'h') end = min(end, begin + 3228304);
+            for (size_t i = begin; i < end; ++i) {
+                const Record &entry = history[i];
+                const string &key = *entry.key;
+                int h = entry.h, n = key[0], d = key[1], k = key[2];
+                if (k == 0) {
+                    B[n][d] = max(B[n][d], h + 1);
+                    continue;
+                }
+                if (from == 'i' || (f && h < 35 && k > 4) ||
+                    (j && h < 37 && !(k <= 6 && d >= 13)))
+                    continue;
+                // Reordering tied pools is optional and can change cache
+                // hits, since equal keys suffice but are not necessary.
+                Info *target;
+                if (batch < 'l') {
+                    State s = decode(entry);
+                    Plan p(s);
+                    target = &memo[p.key];
+                } else {
+                    target = &memo[key];
+                }
+                if (target->deny < h) {
+                    target->deny = h;
+                    target->row = uint32_t(i + 1);
+                }
+            }
+        }
+        update();
+        size_t before = history.size();
+        for (const auto &a : jobs) {
+            auto [d, n, h, t, first, last, K, effort, extra] = a;
+            assert(n > d && d > 0 && n <= 57 && d <= 19 && h > 0 && h < n - 1);
+            assert(t >= 0 && 3*t <= n && t+int(extra.size()) <= K && K <= 14);
+            assert(first >= 1 && first <= last && effort > 0);
+            State s(n, d, h);
+            for (int j = 0; j < t; j++)
+                s.add(U(7) << (3*j));
+            for (U u : extra) {
+                assert(u && u < bit(n));
+                s.add(u);
+            }
+            budget = K;
+            maxcalls = effort;
+            captests = U(effort) * 6;
+            calls = tests = wins = 0;
+            references.clear();
+            try {
+                for (int depth = first; depth <= last; depth++)
+                    if (prove(s, depth))
+                        break;
+            } catch (int) {
+                // Only a limit on the search. No inference from failure.
+            }
+            totalWins += wins;
+            totalTests += tests;
+            totalCalls += calls;
+#ifdef TRACE_JOBS
+            cerr << "job " << batch << " " << calls << " " << wins << " " << memo.size() << endl;
+#endif
+        }
+        cerr << "Batch " << batch << " recorded " << history.size()-before << " rows\n";
+    }
+    assert(B[56][12] >= 41);
+    assert(B[57][19] >= 55 && B[58][20] == 57);
+    assert(totalWins == history.size());
+    cerr << "Boundary exclusions " << totalWins << ", query prefixes " << totalTests
+         << ", recursive calls " << totalCalls << "\n";
+    cerr << "Boundary pruned rows " << print_pruned() << "\n";
+}
+
 int main(int argc, char **argv) {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    if (argc > 3 || (argc >= 2 && string(argv[1]) != "--certificate") ||
-        (argc == 3 && string(argv[2]) != "--prune"))
+    if (argc != 3 || string(argv[1]) != "--certificate" || string(argv[2]) != "--prune")
         return 2;
-    saving = argc >= 2;
-    pruning = argc == 3;
+    saving = true;
+    pruning = true;
     ostream &summary = saving ? cerr : cout;
     update();
     makeupper();
+    memo.max_load_factor(1.5f);
+    memo.reserve(22000000);
+    init_isolated();
     init_w();
     for (const Job &a : initial)
         if (!attempt(a))
@@ -1289,15 +2710,23 @@ int main(int argc, char **argv) {
     for (const Job &a : extras)
         if (!attempt(a))
             return 1;
-    for (int d = 1; d <= 16; d++)
+    vector<array<int, 3>> base;
+    for (const Record &e : history)
+        if ((*e.key)[2] == 0)
+            base.push_back({e.h, (*e.key)[0], (*e.key)[1]});
+    assert(base.size() == 151);
+    for (const Job &a : strict17)
+        if (!attempt(a))
+            return 1;
+    for (int d = 1; d <= 17; d++)
         for (int n = d + 1; n < 3 * d; n++)
             assert(B[n][d] == n - 1);
     for (int d = 9; d <= 18; d++) {
         assert(B[3 * d][d] >= 3 * d - 2);
         assert(B[3 * d + 1][d + 1] == 3 * d);
-        if (d <= 15)
+        if (d <= 16)
             assert(B[3 * d + 1][d] >= 3 * d - 1);
-        if (d <= 15)
+        if (d <= 16)
             assert(B[3 * d + 2][d] >= 3 * d - 1);
         if (d <= 13)
             assert(B[3 * d + 4][d] >= 3 * d);
@@ -1307,19 +2736,28 @@ int main(int argc, char **argv) {
         int claimed = min(first + g - 1, 2 * first + (g + 1) / 2 - 2);
         assert(B[first + g][first] >= claimed);
     }
+    assert(B[49][16] >= 47 && B[50][16] >= 47 && B[50][17] == 49);
     assert(B[43][14] >= 41 && B[44][15] == 43);
     assert(B[46][15] >= 44 && B[47][16] == 46);
     assert(B[40][13] >= 38 && B[47][15] >= 44 && B[51][17] >= 49);
     for (auto [d, n] :
          {pair{9, 30}, pair{13, 40}, pair{14, 41}, pair{14, 43}, pair{15, 44},
-          pair{15, 46}, pair{15, 47}, pair{16, 47}, pair{16, 48}, pair{17, 51}, pair{18, 54}, pair{19, 55}})
+          pair{15, 46}, pair{15, 47}, pair{16, 47}, pair{16, 48}, pair{16, 49}, pair{16, 50}, pair{17, 50}, pair{17, 51}, pair{18, 54}, pair{19, 55}})
         summary << "M(" << d << "," << n << ") >= " << B[n][d] << "\n";
     if (pruning) {
         assert(history.size() == totalWins);
         summary << "Pruned rows " << print_pruned() << "\n";
     }
-    summary << "All jobs passed. Stored exclusions " << totalWins << ", query prefixes "
+    summary << "First stage passed. Stored exclusions " << totalWins << ", query prefixes "
             << totalTests << ", recursive calls " << totalCalls << "\n";
+    cout.flush();
+    history.clear();
+    references.clear();
+    dependencies.clear();
+    memo.clear();
+    boundary(base);
+    cout.flush();
+    if (!cout) return 2;
 }
 ```
 
@@ -1329,7 +2767,7 @@ int main(int argc, char **argv) {
 <summary>Separate transcript checker <code>check.cpp</code></summary>
 
 ```cpp
-// Independent verifier for the transcript emitted by lower --certificate.
+// Independent verifier for the transcript emitted by lower --certificate --prune.
 // g++ -O3 -std=c++17 check.cpp -o check
 // ./check proof.txt
 // Every line is checked. No lower bounds are taken as input.
@@ -1349,107 +2787,147 @@ int main(int argc, char **argv) {
 #include <numeric>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
 using namespace std;
 
-constexpr long long LIMIT = 58;
+constexpr long long LIMIT = 59;
 using Row = vector<long long>;
 
 long long C[60][60], lb[60][60];
-map<Row, long long> proven;
+unordered_map<string, long long> proven;
 long long wt(long long x) {
     return __builtin_popcountll((unsigned long long)x);
 }
+// L[a][b][n][d] counts d-sets hitting a disjoint pairs and b disjoint triples.
+// Isolated one-label clauses can instead be removed as known marks.
+static long long L[17][17][60][60];
+void isolated_counts() {
+    for (int a = 0; a <= 16; a++)
+        for (int b = 0; b + a <= 16; b++)
+            for (int n = 2 * a + 3 * b; n <= LIMIT; n++)
+                for (int d = a + b; d <= n; d++) {
+                    if (a > 0)
+                        L[a][b][n][d] = L[a-1][b][n][d] - L[a-1][b][n-2][d];
+                    else if (b > 0)
+                        L[a][b][n][d] = L[a][b-1][n][d] - L[a][b-1][n-3][d];
+                    else
+                        L[a][b][n][d] = C[n][d];
+                    assert(L[a][b][n][d] >= 0);
+                }
+}
 long long size_of(long long n, long long d, Row const &edges, long long banned = 0) {
-    function<long long(long long, long long)> count = [&](long long i, long long forbidden) {
-        if (i == (long long)edges.size())
-            return (long long)C[n - wt(forbidden)][d];
-        return count(i + 1, forbidden) - count(i + 1, forbidden | edges[i]);
+    assert(edges.size() <= 16);
+    n -= wt(banned);
+    if (n < d) return 0;
+    long long meet = 0, twice = 0, other[16];
+    for (long long x : edges) {
+        x &= ~banned;
+        if (!x) return 0;
+        twice |= meet & x;
+        meet |= x;
+    }
+    assert(wt(meet) <= n);
+    int a = 0, b = 0, k = 0;
+    for (long long x : edges) {
+        x &= ~banned;
+        if (!(x & twice)) {
+            int r = wt(x);
+            if (r == 1) { d--; n--; continue; }
+            if (r == 2) { a++; continue; }
+            if (r == 3) { b++; continue; }
+        }
+        other[k++] = x;
+    }
+    if (d < a + b) return 0;
+    auto count = [&](auto &&self, int i, long long forbidden) -> long long {
+        if (i == k) return L[a][b][n-wt(forbidden)][d];
+        if (!(other[i] & ~forbidden)) return 0;
+        return self(self, i + 1, forbidden) -
+               self(self, i + 1, forbidden | other[i]);
     };
-    return count(0, banned);
+    return count(count, 0, 0);
 }
 
-// Partition refining incidence isomorphism. A full sorted incidence signature
-// is retained to guarantee injectivity, even with tied colors.
-Row component_key(long long n, long long d, Row e) {
-    long long m = e.size();
-    if (!m)
-        return {n, d, 0};
-    assert(m < 25);
-    long long allbits = 0;
-    for (long long p : e)
-        allbits |= p;
-    assert(wt(allbits) <= n);
-    map<Row, Row> colors;
-    for (long long p : e) {
-        Row D;
-        long long z = p;
-        while (z) {
-            long long bit = z & -z;
-            z -= bit;
-            long long deg = 0;
-            for (long long q : e)
-                deg += bool(q & bit);
-            D.push_back(deg);
-        }
-        sort(D.begin(), D.end());
-        D.push_back(-1);
-        Row pairs;
-        for (long long q : e)
-            if (q != p && (q & p))
-                pairs.push_back(64 * wt(q) + wt(q & p));
-        sort(pairs.begin(), pairs.end());
-        D.insert(D.end(), pairs.begin(), pairs.end());
-        colors[D].push_back(p);
-    }
-    vector<pair<long long, long long>> groups;
-    e.clear();
-    for (auto &[v, P] : colors) {
-        long long start = e.size();
-        sort(P.begin(), P.end());
-        e.insert(e.end(), P.begin(), P.end());
-        long long uni = 0;
-        for (long long q : P)
-            uni |= q;
-        bool asymmetric = false;
-        for (long long a : P)
-            for (long long b : P)
-                if (a != b)
-                    for (const auto &x : colors)
-                        for (long long y : x.second)
-                            asymmetric |= (y != a && y != b && ((a ^ b) & y));
-        if (P.size() > 1 && v.back() != -1 && asymmetric)
-            groups.push_back({start, (long long)e.size()});
-    }
-    Row best;
-    function<void(long long)> walk = [&](long long i) {
-        if (i == (long long)groups.size()) {
-            Row words = {n, d, m};
-            long long y = allbits;
-            while (y) {
-                long long b = y & -y;
-                y -= b;
-                long long id = 0;
-                for (long long mask : e)
-                    id = 2 * id + !!(mask & b);
-                words.push_back(id);
+// Build a complete incidence signature for each connected component.
+// The cells, in decreasing order of code, are the labels agreeing on all
+// pools already selected. Use the lexicographically largest vector of
+// counts within those cells to choose the next pool. Explore all ties
+// except those justified by a permutation within the current cells.
+// This avoids trying every permutation of the edges of a long cycle.
+Row component_key(long long n, long long d, const Row &e) {
+    using Mask = long long;
+    int m = int(e.size());
+    assert(0 < m && m <= 16);
+    if (m == 1) return {n, d, 1, wt(e[0])};
+    Mask used = 0;
+    for (Mask p : e) used |= p;
+    assert(wt(used) <= n);
+    struct Cells {
+        int count = 0;
+        Mask cell[60];
+        int code[60];
+        void add(Mask x, int id) {
+            if (x) {
+                cell[count] = x;
+                code[count++] = id;
             }
-            sort(words.begin() + 3, words.end());
-            if (best.empty() || words < best)
-                best = words;
-        } else {
-            auto [l, r] = groups[i];
-            do {
-                walk(i + 1);
-            } while (next_permutation(e.begin() + l, e.begin() + r));
         }
     };
-    walk(0);
+    Row best;
+    auto visit = [&](auto &&self, Mask rem, const Cells &a) -> void {
+        if (!rem) {
+            Row words = {n, d, m};
+            for (int j = a.count - 1; j >= 0; --j)
+                words.insert(words.end(), size_t(wt(a.cell[j])), a.code[j]);
+            if (best.empty() || words < best) best.swap(words);
+            return;
+        }
+        Mask tied = 0;
+        int score[60]{};
+        for (Mask left = rem; left; left &= left-1) {
+            Mask p = e[__builtin_ctzll(left)];
+            int cmp = 0;
+            for (int j = 0; j < a.count; ++j) {
+                int v = int(wt(p & a.cell[j]));
+                if (!cmp) cmp = v - score[j];
+                if (cmp < 0) break;
+                if (cmp > 0) score[j] = v;
+            }
+            if (cmp > 0) tied = 0;
+            if (cmp >= 0) tied |= left & -left;
+        }
+        assert(tied);
+        while (tied) {
+            Mask bit = tied & -tied, p = e[__builtin_ctzll(bit)];
+            tied ^= bit;
+            // For a tied pair, the two differences have equal sizes
+            // in every cell. When no other remaining pool meets either
+            // difference, swapping them preserves the entire state.
+            for (Mask left = tied; left; left &= left-1) {
+                Mask other = left & -left;
+                Mask diff = p ^ e[__builtin_ctzll(other)];
+                Mask z = rem ^ bit ^ other;
+                while (z && !(diff & e[__builtin_ctzll(z)])) z &= z-1;
+                if (!z) tied ^= other;
+            }
+            Cells b;
+            for (int j = 0; j < a.count; ++j) {
+                b.add(a.cell[j] & p, 2*a.code[j]+1);
+                b.add(a.cell[j] & ~p, 2*a.code[j]);
+            }
+            self(self, rem ^ bit, b);
+        }
+    };
+    Cells start;
+    start.add(used, 0);
+    visit(visit, (1LL << m)-1, start);
     return best;
 }
-Row key(long long n, long long d, Row e) {
+
+string key(long long n, long long d, Row e) {
     Row canonical = {n, d, (long long)e.size()};
     vector<Row> parts;
     while (!e.empty()) {
@@ -1469,7 +2947,20 @@ Row key(long long n, long long d, Row e) {
         canonical.push_back(-1);
         canonical.insert(canonical.end(), part.begin(), part.end());
     }
-    return canonical;
+    // Encode each word plus one in base 64 with a continuation bit.
+    // This keeps the separator -1 distinct from every incidence.
+    string exact;
+    exact.reserve(2 * canonical.size());
+    for (auto v : canonical) {
+        assert(v >= -1 && v < (1LL << 25));
+        v += 1;
+        while (v >= 64) {
+            exact.push_back(char((v & 63) | 64));
+            v >>= 6;
+        }
+        exact.push_back(char(v));
+    }
+    return exact;
 }
 
 using ll = long long;
@@ -1519,7 +3010,7 @@ void set_weights() {
                         copy(poly, poly + 2 * t + 1, P[t][q]);
                     }
                 }
-                for (int n = 3 * t; n <= 58; n++)
+                for (int n = 3 * t; n <= LIMIT; n++)
                     for (int d = t; d <= n; d++)
                         for (int i = 0; i <= min(d - t, 2 * t); i++) {
                             wave[q][t][n][d] += P[t][q][i] * C[n - 3 * t][d - t - i];
@@ -1666,7 +3157,9 @@ bool hard(long long n, long long d, Row e, long long h, bool deep = false) {
                 privatecount++;
                 return true;
             }
-            if (h >= 1 && pair && hard(n - 1, d - 1, keep, h - 1, true)) {
+            // A single private contraction suffices here. A longer chain
+            // can be justified by earlier rows, one step per row.
+            if (h >= 1 && pair && hard(n - 1, d - 1, keep, h - 1)) {
                 recursivecount++;
                 return true;
             }
@@ -1726,6 +3219,26 @@ bool transfer(ll n, ll d, Row E, ll h) {
         }
     return false;
 }
+// Close the numerical table under the transfers in Section 2.
+// Scan in reverse order.
+void close_bounds() {
+    for (;;) {
+        bool improved = false;
+        for (ll n = LIMIT; n >= 2; --n)
+            for (ll d = n - 1; d > 0; --d) {
+                ll x = max({lb[n][d - 1], lb[n - 1][d], lb[n - 1][d - 1] + 2});
+                for (ll delta : {1, 2})
+                    if (n + delta <= LIMIT)
+                        x = max(x, lb[n + delta][d] - 1);
+                x = min(x, n - 1);
+                if (x > lb[n][d]) {
+                    lb[n][d] = x;
+                    improved = true;
+                }
+            }
+        if (!improved) break;
+    }
+}
 int main(int argc, char **argv) {
     for (long long n = 0; n <= LIMIT; n++) {
         C[n][0] = 1;
@@ -1738,7 +3251,11 @@ int main(int argc, char **argv) {
     }
     if (argc != 2)
         return 2;
+    close_bounds();
+    isolated_counts();
     set_weights();
+    proven.max_load_factor(1.35);
+    proven.reserve(9000000);
     long long rows = 0;
     long long cnt = 0, evals = 0;
     string line;
@@ -1746,21 +3263,20 @@ int main(int argc, char **argv) {
         ifstream f(argv[1]);
         assert(f);
         cnt = evals = rows = 0;
-        long long hh = 0, nn = 0, dd = 0;
 
         while (getline(f, line)) {
             istringstream in(line);
             long long h, n, d, r;
             if (!(in >> h >> n >> d))
                 return 2;
-            hh = h;
-            nn = n;
-            dd = d;
             Row e;
-            while (in >> r)
+            while ((in >> ws) && !in.eof()) {
+                if (!(in >> r))
+                    return 2;
                 e.push_back(r);
+            }
             assert(in.eof() && e.size() <= 15);
-            assert(d <= 18 && n <= 54);
+            assert(d <= 19 && n <= 57);
             assert(0 < d && d < n && n <= LIMIT && 0 < h && h < n - 1);
             for (long long v : e)
                 assert(v > 0 && (v >> n) == 0);
@@ -1785,10 +3301,10 @@ int main(int argc, char **argv) {
             assert(N - 1 <= LLONG_MAX - cnt);
             cnt += N - 1;
 
-            // A level of the product-of-chains lattice stores only queries whose
-            // misses are certified, including impossible hits. For every other
-            // query, its hit refutes the budget or is predetermined positive.
-            // This property passes to every superset, including absent nodes.
+            // Work one cardinality level at a time. An omitted query has
+            // a certified hard or forced hit. That property passes to every
+            // superset. Extra queries can remain live after a deeper check,
+            // at the cost of a little more work on the next level.
             if (!enough(n, d, e, h) && !hard(n, d, e, h, true) && !transfer(n, d, e, h)) {
                 unordered_set<long long> live = {0};
                 vector<long long> mask;
@@ -1851,46 +3367,152 @@ int main(int argc, char **argv) {
             old = max(old, h);
             if (!e.size()) {
                 lb[n][d] = max(lb[n][d], h + 1);
-                for (long long i = n + 1; i <= LIMIT; i++)
-                    for (long long j = 1; j < i; j++) {
-                        long long x = lb[i - 1][j - 1], y = lb[i - 1][j];
-                        lb[i][j] = max({lb[i][j], 1 + x, y, min(2 + x, 1 + y)});
-                    }
+                close_bounds();
             }
             rows++;
+#ifdef SHOW_PROGRESS
+            if (rows % 250000 == 0 || e.empty())
+                cerr << rows << " " << n << " " << d << " " << h << " " << evals << " " << double(clock())/CLOCKS_PER_SEC << endl;
+#endif
         }
         assert(f.eof());
         printf("weight exclusions %lld\n", by_weight);
         printf("prefix transfers %lld\n", transferred);
         printf("counts (rank,shared,private,recursive) = %lld, %lld, %lld, %lld\n", rankcount,
                sharedcount, privatecount, recursivecount);
-        printf("%s OK M(%lld,%lld)>%lld, %lld rows %lld class vectors %lld evaluated %.2fs\n",
-               argv[1], dd, nn, hh, rows, cnt, evals, double(clock()) / CLOCKS_PER_SEC);
+        printf("Checked %lld rows, %lld class vectors, %lld evaluated, %.2fs\n",
+               rows, cnt, evals, double(clock()) / CLOCKS_PER_SEC);
         fflush(stdout);
     }
 
-    for (int d = 1; d <= 16; d++)
+    for (int d = 1; d <= 17; d++)
         for (int n = d + 1; n < 3 * d; n++)
             assert(lb[n][d] == n - 1);
-    for (int d = 9; d <= 18; d++) {
+    for (int d = 2; d <= 20; ++d)
+        assert(lb[3*d-2][d] == 3*d-3);
+    for (int d = 9; d <= 19; d++) {
         assert(lb[3 * d][d] >= 3 * d - 2);
         assert(lb[3 * d + 1][d + 1] == 3 * d);
-        if (d <= 15)
+        if (d <= 16)
             assert(lb[3 * d + 1][d] >= 3 * d - 1);
-        if (d <= 15)
+        if (d <= 16)
             assert(lb[3 * d + 2][d] >= 3 * d - 1);
         if (d <= 13)
             assert(lb[3 * d + 4][d] >= 3 * d);
     }
+    assert(lb[58][20] == 57 && lb[57][19] >= 55);
     assert(lb[33][9] >= 28 && lb[54][18] >= 52 && lb[55][19] == 54);
-    for (auto [g, first] : {pair{18, 9}, pair{19, 9}, pair{20, 9}, pair{21, 9}, pair{22, 9}, pair{23, 11}, pair{24, 9}, pair{25, 12}, pair{26, 11}, pair{27, 13}, pair{28, 12}, pair{29, 14}, pair{30, 13}, pair{31, 15}, pair{32, 15}}) {
+    for (int g = 1; g <= 38; ++g) {
+        const int start[] = {11, 9, 12, 11, 13, 12, 14, 13, 15, 15, 16, 16, 19, 18, 20, 19};
+        int first = (g <= 22) ? 9 : start[g - 23];
         int claimed = min(first + g - 1, 2 * first + (g + 1) / 2 - 2);
         assert(lb[first + g][first] >= claimed);
     }
+    assert(lb[56][12] >= 41);
+    assert(lb[49][16] >= 47 && lb[50][16] >= 47 && lb[50][17] == 49);
     assert(lb[43][14] >= 41 && lb[44][15] == 43);
     assert(lb[46][15] >= 44 && lb[47][16] == 46);
     assert(lb[40][13] >= 38 && lb[47][15] >= 44 && lb[51][17] >= 49);
+    cout << "M(16,49) >= " << lb[49][16] << ", M(17,50) >= " << lb[50][17]
+         << ", M(19,57) >= " << lb[57][19] << ", M(20,58) >= " << lb[58][20] << "\n";
     cout << "All final assertions passed.\n";
+}
+```
+
+</details>
+
+### Optional small-instance check
+
+The following test compares individual shortcuts in the checker against direct minimax. With two through six labels and every nontrivial fixed count, it tabulates all subfamilies of the layer in increasing order of their bit masks. For each family of size at least two it tries every splitting query and minimizes one plus the larger of the two previously computed child values. There are 1,116,339 such families in total.
+
+It then constructs positive pool families with no pool containing another. The default covers all of these on up to five labels and those with at most four pools on six labels. It compares the counts with bit sets, checks the unrestricted and one-hit upper bounds, gives the shortcuts the exact unrestricted lower bounds, and checks that none rules out a feasible height up through $n-1$. This tests the reductions on small instances. Large rows still require the main replay.
+
+```sh
+sed '/^int main(/,$d' check.cpp > helpers.hpp
+g++ -O2 -std=c++17 small.cpp -o small
+./small
+```
+
+The default gives 518,514 choices of count and pool family, 425,767 of them feasible, 32,188,180 miss counts and 854,113 height checks. With `./small --full`, six-label families can have up to 15 pools, the maximum in an input row for the main checker. That run gives 39,139,099 choices, 27,577,604 feasible, and 55,888,564 height checks. The miss counts use up to four pools on six labels in either mode. The extended test can take tens of minutes on one CPU.
+
+<details>
+<summary>Optional small-instance audit <code>small.cpp</code></summary>
+
+```cpp
+// Optional unit test. Place beside the unmodified check.cpp and run with
+// sed '/^int main(/,$d' check.cpp > helpers.hpp
+// g++ -O2 -std=c++17 small.cpp -o small && ./small
+#include "helpers.hpp"
+
+// Direct minimax on bit sets of hypotheses. For n <= 6 no layer exceeds 20.
+int main(int argc, char **argv) {
+    if (argc>2 || (argc==2 && string(argv[1])!="--full")) return 2;
+    const size_t limit=(argc==2 ? 15 : 4);
+    for (int n=0;n<=59;n++) {
+        C[n][0]=1;
+        for (int d=1;d<=n;d++) C[n][d]=C[n-1][d-1]+C[n-1][d];
+    }
+    isolated_counts();
+    set_weights();
+    ll tests=0,states=0,nonempty=0,masks=0,trials=0;
+    for (int n=2;n<=6;n++) for (int d=1;d<n;d++) {
+        const int top=1<<n;
+        vector<int> words;
+        for (int x=1;x<top;x++) if (wt(x)==d) words.push_back(x);
+        int all=(1<<words.size())-1;
+        vector<int> hits(top,0);
+        for (int q=1;q<top;q++) for (int i=0;i<(int)words.size();i++)
+            if (q & words[i]) hits[q] |= 1<<i;
+        vector<int> v(all+1,0);
+        for (int f=1;f<=all;f++) {
+            if (!(f & (f-1))) continue;
+            int best=top;
+            for (int q=1;q<top;q++) {
+                int a=f & hits[q];
+                if (a && a!=f) best=min(best,1+max(v[a],v[f^a]));
+            }
+            assert(best<top);
+            v[f]=best;
+            trials++;
+        }
+        assert(upper(n,d)>=v[all]);
+        lb[n][d]=v[all]; // Give lower-bound shortcuts exact unrestricted inputs.
+        for (int t=1;t<=n;t++)
+            assert(upper(n,d,t)>=v[hits[(1<<t)-1]]);
+        Row ant;
+        auto audit = [&](auto &&self,int start,int f)->void {
+            states++;
+            assert(size_of(n,d,ant)==wt(f));
+            if (n<=5 || ant.size()<=4) for (int q=0;q<top;q++) {
+                assert(size_of(n,d,ant,q)==wt(f & ~hits[q]));
+                masks++;
+            }
+            if (f) {
+                nonempty++;
+                // Any exclusion of this height or a larger one would be unsound.
+                for (int h=v[f];h<n;h++) {
+                    assert(!hard(n,d,ant,h,true));
+                    assert(!transfer(n,d,ant,h));
+                    assert(!enough(n,d,ant,h));
+                    tests++;
+                }
+            }
+            if ((n==6 && ant.size()>=limit) || ant.size()>=15) return;
+            for (int p=start;p<top;p++) {
+                bool ok=true;
+                for (ll r:ant) if ((p&r)==r) {ok=false;break;}
+                if (!ok) continue; // p is larger numerically than every r.
+                ant.push_back(p);
+                self(self,p+1,f & hits[p]);
+                ant.pop_back();
+            }
+        };
+        audit(audit,1,all);
+    }
+    cout << "Minimax states of size >=2 " << trials << ", pool families with count "
+         << states << ", feasible " << nonempty << ", miss checks " << masks
+         << ", rejection checks " << tests << endl;
+    return 0;
 }
 ```
 
@@ -1902,7 +3524,7 @@ For $1\le D<N$, assuming the results specified below, we obtain
 $$
  10N\le29D\quad\Longrightarrow\quad M(D,N)=N-1
 $$
-except possibly at $(D,N)=(20,58)$. In particular $10N<29D$ suffices without exceptions. The proof first uses $p=.1955$ in five size ranges. Section 6 uses $p=.1937$ for the last four cases outside the finite proof.
+for all counts. The proof first uses $p=.1955$ in five size ranges. Section 6 uses $p=.1937$ for the last four cases outside the finite proof.
 
 Write $S$ for [sturdy4days #14953](https://github.com/sturdy4days/left-to-solve-biology/blob/2e605f93e19a5e5216bbfe9c130da1068f4e5626/notes/group-testing-hu-hwang-wang-cutoff/sturdy4days-1.md) and $B$ for [Darby Bailey #13160](https://github.com/darbybailey/left-to-solve-biology/blob/caa65c535856412710f18577b0e56eea0a6e3eda/notes/group-testing-hu-hwang-wang-cutoff/darbybailey-4.md). We assume their results and inputs, including [#13972](https://github.com/darbybailey/left-to-solve-biology/blob/4361cd67ae4ada98f058bfaa3c36aaba7d56e466/notes/group-testing-hu-hwang-wang-cutoff/darbybailey-5.md) and [Wu and Peng v2.0.0](https://doi.org/10.5281/zenodo.25121706). The new argument keeps a positive weight at the saturated rank of each collection of triples. It then compares the weighted count with the mode by cancelling a first moment and bounding the remaining difference with a Fourier integral.
 
@@ -2055,7 +3677,7 @@ $$
 $$
 To see this, $h^3/x^2\ge27ar^2/4>(1-2a)^2\ge z^2$ by minimizing $(a+rx)^3/x^2$ at $x=2a/r$. The strict inequality follows at $.12387$ and the two sides move in opposite directions up to $\sqrt5-2$. Thus, with $H=a+rx$, it suffices to give the zero child surplus at least
 $$
- B(a,x,z)=\frac aH z^2 - g-\frac{a(a-\lambda)}x . \tag{E}
+ B(a,x,z)=\frac aH z^2 - g-\frac{a(a-\lambda)}x . \tag{V2}
 $$
 All nonnegative-shift and forced cases work exactly as in (V).
 
@@ -2065,7 +3687,7 @@ $$
 $$
 If $0<a<\alpha_*$ this is positive. Increasing both outer priors a sufficiently small amount therefore makes $S<0$. This argument uses only the identity, independent of the induction. For example, the replay checks that at $a=.12$, replacing both outer priors by $.123$ gives $0<D<\lambda R$.
 
-**Two incident pairs.** Write $q,w$ for the successive singleton hit probabilities after removing $i$, with original priors $y_1,y_2$. We have $y_1\le q$, $y_2\le w$, $q,w<r$ and $S_-\ge J(y_1)+J(y_2)$. The two forced labels are distinct by removal of duplicate pools. Each gain is at most one minus its hit probability, and the two gains sum to more than one. Since $q,w\ge a$ this gives $q,w<r$. If one of $q,w$ is at least $.30$, put $s=\sqrt{qw}\ge\sqrt{.30a}>(a+.25)/2$. The last strict inequality follows by checking the endpoints of the concave quadratic $1.2a-(a+.25)^2$. The bounds $z\le1-q-w\le1-2s$, $S_-\ge2J$ suffice in (E), as checked below for $(a+.25)/2\le s\le.5$.
+**Two incident pairs.** Write $q,w$ for the successive singleton hit probabilities after removing $i$, with original priors $y_1,y_2$. We have $y_1\le q$, $y_2\le w$, $q,w<r$ and $S_-\ge J(y_1)+J(y_2)$. The two forced labels are distinct by removal of duplicate pools. Each gain is at most one minus its hit probability, and the two gains sum to more than one. Since $q,w\ge a$ this gives $q,w<r$. If one of $q,w$ is at least $.30$, put $s=\sqrt{qw}\ge\sqrt{.30a}>(a+.25)/2$. The last strict inequality follows by checking the endpoints of the concave quadratic $1.2a-(a+.25)^2$. The bounds $z\le1-q-w\le1-2s$, $S_-\ge2J$ suffice in (V2), as checked below for $(a+.25)/2\le s\le.5$.
 
 For smaller $q,w$ use the following improvement. A label in only one current pool has shift at least $a$, by the upper bound $1-a$ for adding its remaining pool. Consequently an added hit of probability $T$ on labels of current degree at most one raises the mean by **at least** $a(1-T)$. Indeed the all-zero branch loses at least $a\sum u_j\ge aT$ in the earlier exposure argument. The gain on a hit is this loss multiplied by $(1-T)/T$. For $T=1$ the result is immediate.
 
@@ -2136,7 +3758,7 @@ Bound $L$ above by $K(\delta-z_0)^2-C_0$ using an upper bound $K$ on $a/H$, a lo
 
 ### A variance guarantee down to $1/12$
 
-We now prove the first row of the theorem. Take $a=1/12$, $\lambda=0$, $r=1-a$, $c=1-a/2$ and $v=ar$. Repeat the induction leading to (E), with $g=J=v$. Only the numerical bounds and one extra application of total variance change. In particular a forced label of prior in $[a,r]$ saves at least $v$.
+We now prove the first row of the theorem. Take $a=1/12$, $\lambda=0$, $r=1-a$, $c=1-a/2$ and $v=ar$. Repeat the induction leading to (V2), with $g=J=v$. Only the numerical bounds and one extra application of total variance change. In particular a forced label of prior in $[a,r]$ saves at least $v$.
 
 For the reduction to $p=a$ we have $0<z\le r-cs$ with $s=\sqrt x$ as in (V). The degree-six Bernstein checks on four equal subintervals prove that both polynomials below are nonnegative on $[0,1]$.
 $$
@@ -2200,7 +3822,7 @@ $$
 $$
 The last step follows by minimizing $a-r(2r-1)w^2+2rcw^3$ at $w=(2r-1)/(3c)$, using $a=.06783965549$ in the check. Both factors in the preceding upper bound on $z$ decrease with $a$ where positive. For $p=p_i$, let $x$ be the probability that both pools are hit given $I_i=0$. With $h=p+(1-p)x$ we have $h/\sqrt{x}\ge a/\sqrt{x}+r\sqrt{x}\ge2\sqrt{ar}>1/2$. So $q_i(1-q_i)z^2\le p(1-p)$ and (V) gives the result.
 
-It remains that $C$ is empty. Now $x=ts$ and $z=g_A+g_B-1$. When $I_i=1$ the other labels are free. When $I_i=0$ the conditions on the two groups are independent. As in (E), the required inequality is
+It remains that $C$ is empty. Now $x=ts$ and $z=g_A+g_B-1$. When $I_i=1$ the other labels are free. When $I_i=0$ the conditions on the two groups are independent. As in (V2), the required inequality is
 $$
  D_A+D_B\ge \frac{a}{H}z^2-\frac{aH}{ts},\qquad H=a+rts ,
 $$
@@ -2825,7 +4447,7 @@ For $D\ge81$ use the $2.90$ entry in [S, lines 145–172](https://github.com/stu
 $$
  \{(D,3D-1):8\le D\le10\}\ \cup \{(D,3D-2):15\le D\le20\}\ \cup \{(D,3D-3):27\le D\le30\}.
 $$
-The first three are known or follow from the finite replay. In particular $M(8,27)\ge24$ and $M(9,30)\ge27$ imply the assertions for $D=9,10$ by the second and then first transfers. For $15\le D\le19$ use the first transfer from $M(D-1,3D-3)\ge3D-5$. The next section supplies the four cases $27\le D\le30$.
+The first three are known or follow from the finite replay. In particular $M(8,27)\ge24$ and $M(9,30)\ge27$ imply the assertions for $D=9,10$ by the second and then first transfers. For $15\le D\le20$ use the first transfer from $M(D-1,3D-3)\ge3D-5$. The next section supplies the four cases $27\le D\le30$.
 
 ## 6. A second parameter through $(30,87)$
 
@@ -3140,6 +4762,61 @@ Consequently, combining this finite extension with the $D\ge51$ result of [n8but
 
 That dependency uses their separate results for $D\ge63$ and [their corollary at $51\le D\le62$](https://github.com/n8butcher-debug/left-to-solve-biology/blob/9060a447dd65f3d389c10765e97ba641361b0e61/notes/group-testing-hu-hwang-wang-cutoff/n8butcher-debug-1.md#L241-L266). For the latter we replayed their arithmetic with the Section 7 code from desk 20999. The 674 general profiles and 19,829 direct cases reproduced the minima above $.04683080665$ and $.05228828266$. The corollary depends on that older version, so the extension here does not create a circular dependency.
 
+### A separate endpoint with 34 marks
+
+The following extra step gives $M(34,99)=98$ under the same hypotheses. The product required at this endpoint is just above the earlier guarantee $.09822$. Two changes suffice. We keep track of the variance lost to the exterior constraints, and we shift the Fourier estimate away from the mean to account for asymmetry in the count distribution.
+
+Apply the upper responses at $p=.1937$ directly to this starting pair. A first singleton miss gives $(34,98)$, covered by $2.90$. At a stop with $S=2$, the rank argument needs $M(w,w+g)=w+g-1$ with $1\le w\le33$ and $w+g\le 3w-3$. The preceding results cover that range. The small-$g$ argument is unchanged. We therefore need the mode bound only for histories starting from $(d,n)=(33,98)$ after the first contraction. Take $q=.098949>T(34,99)$ and the same savings table as for $D=33$. Above stage 27 continue the stage-27 recipes as for $D=50$.
+
+**The exceptional direct count.** In the no-cut direct case with $t$ isolated triples, $z\le5$ triangles and free labels, one has
+$$
+ k=33-d,\qquad 98-n=2v+k,\qquad 0\le k\le v
+$$
+with $v$ two-negative responses and $k$ pair contractions. Thus retain only $0\le 3k\le98-n$ and $98-n-k$ even. Also discard $(t,z,n)=(23,0,98)$. Indeed with no removals, no replacement or other special action, only positive additions could have occurred. The construction retains even redundant clauses with multiplicity. To finish with just these disjoint triples the penultimate family would be 22 of them and 32 free labels. Its least mode is already 33 by exact convolution, forcing a stop. The remaining direct calculation is as before, with factor $1.012^z$.
+
+**Two cases for the exterior.** Set aside the $t$ isolated triples, $b$ pending pairs and $c$ isolated stars. In the remaining exterior on $a$ labels, delete duplicate clauses and supersets for the distribution calculation only. Keep the original savings accounting. Let $D_E$ be the variance deficit there relative to $apr$, excluding the stars.
+
+The sharp three-constraint estimate in Section 5 extends to $D_E\ge3D_2$ for at least five surviving clauses at this $p$. Here $D_2$ is again the deficit for two pairs meeting at one label. Check five and six clauses by the same intersection enumeration, now with 5,544 and 87,092 arrays. For at least seven clauses the one branch leaves at least five. As in Section 5, the zero branch with $f$ singleton forces leaves at least $5-f$ clauses and gains $fpr$ from those forces. For $f=1,2$ the three-constraint estimate and $pr>D_2$ suffice. For $f=0$ use induction. If a shift is negative, the variance remainder in (V) at $\lambda=0$ is nonnegative for that label by the $.1935$ calculation. Otherwise sum (V) with the additional child deficit as in Section 5. Disjoint copies of the two-pair example again give sharpness.
+
+* For $D_E<3D_2$, enumerate all possible count polynomials on the nonfree labels in this exterior. This gives 43 distinct polynomials, including the constant one. For each, weight degree $i$ of a polynomial on $h$ labels by $p^i r^{h-i}$ and normalize. Convolve with the stars and free labels to obtain $F$. Try all $n\le98$ and $0\le b\le4$, compute the actual least mode $d$ using $P*F$ and retain $d\le33$, $n-d\le65$. Take the smallest savings factor among rows whose $s,x$ fit $98-n,33-d$, respectively. At excess $j=d-t-b$, use the largest $\sum B_i F_{j-i}$ over the retained recipes, multiplying by that factor and $.9779^c$.
+* For $D_E\ge3D_2>.4635$, the variance of the full exterior including stars is at most $apr-.4635+.3042c$. For each savings row impose $3t+2b+6c+a\le98-s$. Since there is at least one surviving clause, keep **one** such pair or triple when computing the least-mode restriction. For each width leave all other positions in these $a$ labels free. If neither width permits a least mode at most $33-x$ the size is impossible. Take the largest permitted $a$ for each $c$. For the residual calculation return to the original distribution and use the preceding variance ceiling. The bound $apr-.4635$ must be nonnegative even before adding the star allowance to the variance. Only the mode mass estimate changes, as follows.
+
+**Shifting to cancel part of the phase.** Write $V$ for the actual count variance before adding any rounding bit. Use the notation of Section 5 for a single independent factor and set $u=d(2v-\beta)/v$, taking $u=0$ at zero variance. Here $d$ in this formula denotes $a_2-a_0$. For $0\le x\le7/5$ we have
+$$
+ |u|\le1.1,\qquad
+ |(\arg\psi)'-uvx^2/2|\le Cvx^4/2,\qquad C=.30 .
+$$
+For the isolated triples and pairs, $|u|\le.85$ and $C=.05$ suffice. The bounds on $u$ follow by putting $y=0$ in the earlier phase estimates. To check the remainder let $x^2/4=y(1+\rho y)$. Then $1/3\le\rho\le1/2$ for $x>0$. The first inequality follows from the arcsine bound. For the second put $a=x^2/4\le.49$ and use $y\ge a-a^2/3$ to obtain $y+y^2/2\ge a$. By the derivative formula it suffices to check
+$$
+ |d|\left|(2v-\beta)(4v-16cy-\rho M)-8c\right|
+ \le 4Cv M(1+y/3)^2 .
+$$
+Check the endpoints in $\rho$ and square. The two unit cubes of Section 5, with the same cancellations, give polynomials of degrees $(8,5,8)$. The two isolated laws need only univariate checks.
+
+Let $u_*$ be the variance-weighted mean of these $u$ values, set to zero when $V=0$. With $\mu$ the count mean, add an independent Bernoulli bit of mean $\lceil\mu+u_*/2\rceil-(\mu+u_*/2)$. Thus the new mean plus $u_*/2$ is an integer. For this bit alone of variance $w$ the absolute centered phase derivative is
+$$
+ \frac{2yw\sqrt{1-4w}}{1-4wy}\le .14x^2/2
+$$
+by $y\le.42$, $4y\le x^2$ and a cubic check. Its modulus is at least $\sqrt{1-y}$. Adding the bit cannot increase the maximum atom. Evaluate the probability of the indicated integer. If the original isolated factors supply at least fraction $f$ of $V$, integration and subtraction of the shift give a phase bounded in absolute value by
+$$
+ (1.1-.25f)|Vx^3/6-x/2|+(.30-.25f)Vx^5/10+.14x^3/6 .
+$$
+Use the preceding lower modulus with $W$ bounding $V$, multiplying by $\sqrt{1-y}$. For negative contributions use the original upper modulus with the rounding bit bounded by one.
+
+Use cells $B=\lceil32V\rceil$ and the previous mesh. For $V\le2$ the density bound gives $1/\sqrt{12V+1}\ge.2$ and we use $.19$. To bound the absolute value in the last display on $[x_0,x]$ take the larger of $Bx^3/192-x_0/2$ and $x/2-(B-1)x_0^3/192$. All other terms use right endpoints. As before, take the running minimum for each allowed fraction $f$. In exterior cell $i$ look up the bound at $B=i+\lceil32(.202869t+.095737b)\rceil$ with the same eighths rule for $f$. This keeps the variance of the extra bit out of $B$. Use the original residual integral with $K_*$.
+
+**Replay.** The 1,887 exceptional direct counts have minimum above $.09978487646$ at $(t,z,a,j)=(25,0,17,8)$, where $a$ counts free labels here. The 1,037,287 small-deficit counts have minimum above $.10063065416$ with seven isolated triples, one star and 61 free labels. In the large-deficit case the 746 profiles split into $0,84,662$ ordinary, slope and residual checks. The smallest certified product exceeds $.09898026069$ at $(t,b,s)=(21,4,0)$. All three minima exceed $.098949$.
+
+### Passing from the endpoints to all counts
+
+The last new finite case gives $M(19,57)\ge55$. By the first transfer, $M(20,58)\ge\min(57,55+2)=57$. This supplies the final $D=20$ case of Section 5.
+
+For $D<23$ the only integer pairs with $29D<10N$ and $100N\le291D$ are $(11,32),(21,61),(22,64)$. The first is covered by the finite replay. The smallest of the remaining ratios is $61/21$. Hence, under the stated hypotheses,
+$$
+ 21N<61D\quad\Longrightarrow\quad M(D,N)=N-1.
+$$
+The inequality is strict. The same integer check at $2.92$ leaves at most eight pairs outside the results here, namely $N=3D-2$ for $21\le D\le25$ and $N=3D-3$ for $35\le D\le37$. In particular, for $D\ge23$ we obtain the sufficient condition $23N<67D$, and for $D\ge24$ we obtain $35N<102D$. This is a list of gaps in the argument. It gives no counterexample.
+
 ## 7. Exact replay for the uniform bound
 
 Save the next block as `ratio.py` and run `python3 -I ratio.py` with Python 3.10 or later. It uses only the standard library. The script checks the numerical and polynomial comparisons for the cutoff in Sections 5–6. The variance theorem has its own replay above. The structural arguments and cited lemmas require mathematical review.
@@ -3177,7 +4854,7 @@ def bern(a):
     scaled=[x*(k//comb(n,i)) for i,x in enumerate(a)]
     return [sum(comb(t,i)*scaled[i] for i in range(t+1)) for t in range(n+1)]
 
-def phase_lemma():
+def phase_lemma(shift=False):
     # A polynomial in b, h, s, represented by its sparse rational coefficients.
     class Poly(dict):
         @staticmethod
@@ -3245,6 +4922,34 @@ def phase_lemma():
             num=(1-h)*(2*g*V-b-8*c*s)**2
         mod=1-4*g*V*s+16*c*s*s
         verify(121*(1+F(1,3)*s)**2*V**2*mod**2-100*num)
+        if not shift:continue
+        def shifted(k,beta,overlap,variance,den,M,D2):
+            # v = den * variance. D2 is (a2-a0)^2 divided by den^2.
+            v=den*variance
+            for rho in (F(1,3),F(1,2)):
+                h0=4*v-16*overlap*s-rho*M
+                z=(2*v-beta)*h0-8*overlap
+                upper=(4*k)**2*variance**2*M**2*(1+F(1,3)*s)**4
+                verify(upper-D2*z**2)
+        C=F('.30')
+        if case==0:
+            # Divide beta, c and v in z by g, leaving d^2 unchanged.
+            for rho in (F(1,3),F(1,2)):
+                z=(2*V-1)*(4*g*V-16*c*s-rho*mod)-8*b*h
+                verify((4*C)**2*V**2*mod**2*(1+F(1,3)*s)**4-((1-b)**2-4*c)*z**2)
+        else:
+            shifted(C,b,c,V,g,mod,1-h)
+    if not shift:return
+    assert p==F('.1937')
+    for t,b0 in ((1,0),(0,1)):
+        dist=law(t,b0,F('1.05'))[0]+[0]
+        beta,c=dist[1],dist[0]*dist[2]
+        v=beta*(1-beta)+4*c
+        M=1-4*v*s+16*c*s*s
+        shifted(F('.05'),beta,c,v,1,M,(dist[0]-dist[2])**2)
+    # Bernoulli interpolation phase error
+    v=F(1,4)*u
+    verify(F('.14')**2*(1-4*v*F(21,50))**2-v**2*(1-4*v))
 
 p=F(391,2000)
 r=1-p
@@ -3727,6 +5432,38 @@ if __name__=='__main__':
     print('All uniform-bound comparisons passed.')
 
 # Further cases for 100N <= 291D. Keep earlier functions import-compatible.
+def systems(k):
+    from itertools import combinations
+    e=list(combinations(range(k),2))
+    def fill(j):
+        if j==len(e):
+            yield None
+            return
+        a,b=e[j]
+        for i in range(min(left[a]+1,left[b]+1,w[a],w[b])):
+            left[a]-=i;left[b]-=i;links[j]=i
+            yield from fill(j+1)
+            left[a]+=i;left[b]+=i
+    def getpoly(w,links):
+        n=sum(w)-sum(links)
+        coeff=[0]*(n+1)
+        for mask in range(1<<k):
+            a=sum(y for i,y in enumerate(w) if mask>>i&1)-sum(y for (i,j),y in zip(e,links) if (mask>>i)&(mask>>j)&1)
+            coeff[n-a]+=(-1)**mask.bit_count()
+        return tuple(sum(comb(t,s)*v for t,v in enumerate(coeff)) for s in range(n+1))
+    A=set();m=0
+    for j in range(k+1):
+        w=[2]*j+[3]*(k-j);left=w[:];links=[0]*len(e)
+        for _ in fill(0):
+            m+=1
+            A.add(getpoly(w,links))
+    return m,sorted(A)
+def block_var(coeff,p):
+    n=len(coeff)-1
+    v=[w*p.numerator**i*(p.denominator-p.numerator)**(n-i) for i,w in enumerate(coeff)]
+    y=sum(i*z for i,z in enumerate(v));y2=sum(i*i*z for i,z in enumerate(v));z=sum(v)
+    return F(z*y2-y*y,z*z)
+
 def endpoint_replay():
     BMAX=935
     sigma=F('.259')
@@ -3999,7 +5736,7 @@ def endpoint_replay():
         return q,U,k
 
 
-    def test(m,d,target,tilted,mass,err):
+    def test(m,d,target,tilted,mass,err,shift=False):
         starvals=[F('.9779')**i for i in range(m//6+1)]
         rows=[]
         counts=[0,0,0]
@@ -4009,15 +5746,18 @@ def endpoint_replay():
             for t in range((m-2*b)//3+1):
                 assert t<=77
                 vt,vb=F('.202869'),F('.095737')
-                delta=ceil(A*(vt*t+vb*b+F('.25')))
+                delta=ceil(A*(vt*t+vb*b+(0 if shift else F('.25'))))
                 for sv,x,f0 in tilted[b]:
                     n=m-sv-3*t-2*b
                     if n<0:continue
-                    caps=[]
-                    for c in range(n//6+1):
-                        count=maxex(n,d,t,b,x,c)
-                        if count>=0:
-                            caps.append((c,ceil(A*(p*r*count+F('.3042')*c))))
+                    if shift:
+                        caps=list(caps34(t,b,x,n))
+                    else:
+                        caps=[]
+                        for c in range(n//6+1):
+                            count=maxex(n,d,t,b,x,c)
+                            if count>=0:
+                                caps.append((c,ceil(A*(p*r*count+F('.3042')*c))))
                     if not caps:continue
                     def stars(i):
                         return starvals[max(c for c,h in caps if h>=i)]
@@ -4025,7 +5765,7 @@ def endpoint_replay():
                     cap=max(h for c,h in caps)
                     f=F(f0)
                     def frac(j):
-                        return min(7,8*A*(202868*t+95736*b)//(1000000*j))
+                        return min(7,8*A*(202868*t+95736*b)//(1000000*max(1,j)))
                     def pi0(j):return mass[frac(j)][j]
                     Q=base(t,b)
                     method=0
@@ -4159,6 +5899,172 @@ def endpoint_replay():
 
         assert min(vals)[0]>target
 
+    def layer_check(q):
+        # At (33,98) the path of disjoint triples stops by the 22nd triple.
+        m,d=98,34
+        a,h=p.numerator,r.numerator
+        P=primitive(law(22,0,F('1.05'))[0])[0]
+        for _ in range(32):P=times(P,[h,a])
+        assert P.index(max(P))+22==33
+        least=1
+        count=0
+        for t in range(m//3+1):
+            P=primitive(law(t,0,F('1.05'))[0])[0]
+            rows=[primitive(weighted(t,0,k)[1]) for k in variants(t,0)]
+            for c in range(6):
+                ext=[1]
+                for _ in range(c):ext=times(ext,[3*h,a])
+                y=times(P,ext)
+                for n in range(m-3*t-3*c+1):
+                    j=y.index(max(y))
+                    N=3*t+3*c+n
+                    k=33-(j+t+2*c)
+                    if 0<=3*k<=m-N and (m-N-k)%2==0 and (t,c,N)!=(23,0,98):
+                        cand=max(F(dot(u,ext,j),v*sum(ext))for u,v in rows)
+                        count+=1
+                        value=cand*F('1.012')**c
+                        if value<least: least,who=value,(t,c,n,j)
+                    ext=times(ext,[h,a])
+                    y=times(y,[h,a])
+        print('Direct at 34',count,int(least*10**12),who)
+        assert least>q
+
+    def low_deficit(q):
+        # All reduced systems with deficit below 3 D2, modulo free labels.
+        v=p*r
+        gap=3*v-block_var([0,1,3,1],p)
+        assert v>gap>F('.154525')
+        patterns={(1,)}
+        for k in range(1,7):
+            num,allrows=systems(k)
+            assert num==[2,7,48,452,5544,87092][k-1]
+            for row in allrows:
+                delta=(len(row)-1)*v-block_var(row,p)
+                assert delta>=((k+1)//2)*gap
+                if delta<3*gap:patterns.add(row)
+        print('Small deficit polynomials',len(patterns))
+        a,h=p.numerator,r.numerator
+        count=0
+        least=F(1)
+        w=[7*h**3,12*h*h*a,6*h*a*a,a**3]
+        @cache
+        def data2(t,b):
+            P=primitive(law(t,b,F('1.05'))[0])[0]
+            rows=[primitive(weighted(t,b,L)[1])for L in variants(t,b)]
+            return P,rows
+        @cache
+        def gain(b,s,x):
+            return min((F(y)for u,k,y in last[b]if u<=s and k<=x),default=0)
+        for poly in sorted(patterns):
+            n0=len(poly)-1
+            base=[z*a**i*h**(n0-i)for i,z in enumerate(poly)]
+            for c in range((98-n0)//6+1):
+                if c:base=times(base,w)
+                price=F('.9779')**c
+                for b in range(5):
+                    for t in range((98-6*c-n0-2*b)//3+1):
+                        M=n0+6*c+3*t+2*b
+                        if t+b+3*c>33:break
+                        P,rows=data2(t,b)
+                        ext=base
+                        y=times(P,base)
+                        for free in range(98-M+1):
+                            j=y.index(max(y))
+                            d=j+t+b+3*c
+                            # The least mode cannot go down on adding free bits.
+                            if d>33:break
+                            n=M+free
+                            factor=gain(b,98-n,33-d)
+                            if factor and n-d<=65:
+                                count+=1
+                                z=sum(ext)
+                                val=max(F(dot(u,ext,j),w0*z)for u,w0 in rows)*factor*price
+                                if val<least:
+                                    least=val
+                                    who=(poly,t,b,c,free,j)
+                            y=times(y,[h,a])
+                            ext=times(ext,[h,a])
+        print('Low deficit',count,int(least*10**12),who)
+        assert least>q
+    def centered(w):
+        # A=32, w/8 is a lower bound for the isolated variance fraction.
+        limit=520
+        table=[0]*(limit+1)
+        low=2*A
+        f=F(w,8)
+        c=F('1.1')-f/4
+        h=F('.30')-f/4
+        for i in range(1,ceil(F(22,7)*H)+1):
+            x=F(i,H)
+            x0=F(i-1,H)
+            hi=min(F(1),x*x/4-x**4/48+x**6/1440)
+            lo=sum((-1)**(j+1)*x0**(2*j)/factorial(2*j) for j in range(1,7))/2
+            u=min(lo,F(4,5))
+            step=exp_hi(2*u*(1-u/10-3*u*u/10)/A)
+            start=x<=F(7,5)
+            if start:
+                root=int(S*(1-4*hi/3))
+                arm=int(S*(1-2*hi/5))
+                for _ in range(9):
+                    root=isqrt(root*S)
+                    arm=isqrt(arm*S)
+                unit=(root**(24-3*w)*arm**(10*w))//S**(23+7*w)
+                mod=isqrt(int(S*S*(1-hi)))
+                # Two upper affine bounds in B for the absolute value.
+                q1=ceil(S*c*x**3/(6*A))
+                b1=ceil(-S*c*x0/2)
+                q2=ceil(-S*c*x0**3/(6*A))
+                b2=ceil(S*c*(x/2+x0**3/(6*A)))
+                q3=ceil(S*h*x**5/(10*A))
+                b3=ceil(S*F('.14')*x**3/6)
+            e=S
+            cut=156*S//100
+            for B in range(1,limit+1):
+                if start:mod=mod*unit//S
+                if B>low:
+                    if start:
+                        z=max(B*q1+b1,B*q2+b2)+B*q3+b3
+                        assert z>=0
+                    if start and z<=cut:
+                        z2=(z*z+S-1)//S
+                        num=720*S**3-360*z2*S*S+30*z2**2*S-z2**3
+                        assert num>0
+                        table[B]+=num*mod//(720*S**3)
+                    else:
+                        penalty=min(S,z-cut) if start else S
+                        table[B]-=(penalty*e+S-1)//S
+                e=(e*step+S-1)//S
+        for i in range(limit+1):
+            if i<=low:table[i]=F('.19')
+            else:
+                assert table[i]>0
+                table[i]=min(table[i-1],F(113*table[i],355*S*H))
+        return table
+
+    @cache
+    def keep_one(t,b,c,u):
+        # Leave one nonempty exterior pool, of width u, and discard the rest.
+        a,h=p.numerator,r.numerator
+        P=primitive(law(t,b,F('1.05'))[0])[0]
+        for _ in range(c):P=times(P,[7*h**3,12*h*h*a,6*h*a*a,a**3])
+        P=times(P,[0]+[comb(u,i)*a**i*h**(u-i)for i in range(1,u+1)])
+        modes=[]
+        for _ in range(99-u-6*c-3*t-2*b):
+            modes.append(P.index(max(P))+t+b+3*c)
+            P=times(P,[h,a])
+        return modes
+
+    def caps34(t,b,x,n):
+        for c in range(n//6+1):
+            count=-1
+            for u in (2,3):
+                if n<6*c+u:continue
+                for a,mode in enumerate(keep_one(t,b,c,u),u):
+                    if a>n-6*c:break
+                    if mode<=33-x:count=max(count,a)
+            V=p*r*count-F('.4635')
+            if V>=0:
+                yield c,ceil(A*(V+F('.3042')*c))
     checks()
     products()
     extra=[(d,n) for d in range(23,34) for n in range(29*d//10+1,291*d//100+1)]
@@ -4186,6 +6092,19 @@ def endpoint_replay():
     direct(145,50,q)
     test(145,50,q,last,mass,err)
     print('All six further endpoint comparisons passed.')
+
+    phase_lemma(True)
+    q=F('.098949')
+    assert T(34,99)<q
+    layer_check(q)
+    low_deficit(q)
+    mass=[centered(w)for w in range(8)]
+    test(98,34,q,last,mass,err,shift=True)
+    print('Additional endpoint (34,99) passed.')
+    gaps=[(d,n) for d in range(1,38) for n in range(29*d//10+1,292*d//100+1)
+          if d>20 and (n>3*d-3 or d>34)]
+    assert gaps==[(d,3*d-2)for d in range(21,26)]+[(d,3*d-3)for d in range(35,38)]
+    assert all(35*n>=102*d for d,n in gaps if d>=24)
 
 if __name__=='__main__':
     endpoint_replay()
