@@ -19,6 +19,14 @@ range. `through_nine` shows that at most one test can be saved when
 d ≤ 9 and n ≤ 3d. In particular `nine_in_twenty_seven` gives the lower
 bound 25. This file does not assume or verify any external 25-test tree.
 
+For an upper bound, `triple_strategy` uses pools of at most three and
+needs at most min(n−1, 2d + ⌊(n−2)/3⌋) tests. In particular, `beyond`
+saves a test whenever n > 3d and d > 0. The exact optimum under a cap
+of two is min(n−1, ⌊(n+3d)/2⌋−1) for 0 < d < n. See `pair_optimum` and
+`cap_separation`. For instance, at d = 10 and n = 46 a cap of two requires
+37 tests, while a cap of three allows 34. This comparison does not need
+a matching lower bound of 34 for unrestricted tests.
+
 ## Proof guide
 
 1. An individual scan supplies the upper bound and makes the set of
@@ -47,6 +55,14 @@ bound 25. This file does not assume or verify any external 25-test tree.
    latter may shrink triples to pairs. `Short.miss` accounts for them.
    Every move strictly reduces depth or, if depth stays the same, the live
    population. Thus `no_flaw` rules out every forbidden state.
+6. For the upper bound, begin with a triple and then test a pair at
+   each step, reusing the last item and adding a fresh one. With 2d hits
+   only the alternating assignment remains (`Spine.saturation`). A pair
+   miss rules out two items. The preceding hit identifies one mark,
+   possibly after resolving the initial pair. Deleting those three items
+   lets us keep all but the last two hits. In `Path.Reach`, each retained
+   hit pays for one step in the smaller problem. A separate recurrence
+   for pairs uses the fact that pair contraction preserves the pool cap.
 
 ## Context and credit
 
@@ -65,6 +81,18 @@ other methods. No numerical priority claim is intended. For (9,27) see
 NickPlaysCrypto's biology PR 933, Yolanda101's minimax-group-testing,
 Darby Bailey's "Nine marks among 27 labels require exactly 25 adaptive OR
 queries", and C. D. Spergel (doi:10.5281/zenodo.25603911).
+
+The capped strategies follow TanmayPatil-1, biology desk note 21600,
+Section 2 (fork commit 2acfbc71772a1885540a998bf02cb1663e50e57a).
+For the triple followed by a pair sharing one item, see also Bailey,
+darbybailey-2, Sections 5–6. For the cutoff with a cap of two see
+Fischer, Klasner and Wegener (doi:10.1016/S0166-218X(98)00119-X).
+
+There is substantial overlap with the finite and capped results of
+pphy96826-coder, A-Boundary-Problem-for-Group-Testing (691f04eb),
+including a separate Lean proof of the exact value at (9,27) and
+stronger results under pool-size limits. See lean/README.md there.
+The all-count lower bound here uses the reviewed Finset model directly.
 -/
 
 namespace TripleBound
@@ -86,18 +114,104 @@ def Tests {n : ℕ} (U : Finset (Fin n)) (d : ℕ) (H : List (Finset (Fin n))) (
 end TripleBound
 
 namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+
+/-- A bound on the cardinality of every query, including on unused branches. -/
+def Capped {n : ℕ} (b : ℕ) : Tree n → Prop
+  | .leaf _ => True
+  | .node Q Y N => Q.card ≤ b ∧ Capped b Y ∧ Capped b N
+
+end TripleBound
+
+namespace TripleBound
 
 open Bio.group_testing_hu_hwang_wang_cutoff
 open Finset
 
+/-- A strategy for every input satisfying P with maximum pool size b
+and depth at most h. -/
+def Plan {n : ℕ} (b h : ℕ) (P : Finset (Fin n) → Prop) : Prop :=
+  ∃ T : Tree n, Capped b T ∧ T.depth ≤ h ∧ ∀ D, P D → T.run D = D
+
+namespace Plan
+
+theorem weaken {n b h b' h' : ℕ} {P P' : Finset (Fin n) → Prop}
+    (p : Plan b h P) (cap : b ≤ b') (budget : h ≤ h') (sub : ∀ D, P' D → P D) :
+    Plan b' h' P' := by
+  obtain ⟨T,ct,ht,ok⟩ := p
+  refine ⟨T, ?_, ht.trans budget, fun D a => ok D (sub D a)⟩
+  clear ok ht
+  induction T with
+  | leaf => exact True.intro
+  | node Q L R ih ir =>
+    rw [Capped] at ct ⊢
+    exact ⟨ct.1.trans cap,ih ct.2.1,ir ct.2.2⟩
+
+theorem known {n b h : ℕ} {P : Finset (Fin n) → Prop} (A : Finset (Fin n))
+    (uniq : ∀ D, P D → D = A) : Plan b h P :=
+  ⟨.leaf A, True.intro, Nat.zero_le h, fun D a => (uniq D a).symm⟩
+
+theorem branch {n b h : ℕ} {P : Finset (Fin n) → Prop} {Q : Finset (Fin n)}
+    (paid : 1 ≤ h) (size : Q.card ≤ b)
+    (yes : Plan b (h-1) (fun D => P D ∧ (Q ∩ D).Nonempty))
+    (no : Plan b (h-1) (fun D => P D ∧ Disjoint Q D)) : Plan b h P := by
+  obtain ⟨Y,cy,dy,oy⟩ := yes
+  obtain ⟨N,cn,dn,on'⟩ := no
+  refine ⟨.node Q Y N, ?_, ?_, ?_⟩
+  · exact ⟨size,cy,cn⟩
+  · rw [Tree.depth]
+    omega
+  intro D hd
+  rw [Tree.run]
+  split
+  · exact on' D ⟨hd, disjoint_iff_inter_eq_empty.mpr ‹_›⟩
+  · exact oy D ⟨hd, nonempty_iff_ne_empty.mpr ‹_›⟩
+
+private def restore {n : ℕ} (x : Fin n) : Tree n → Tree n
+  | .leaf A => .leaf (insert x A)
+  | .node Q Y N => .node (Q.erase x) (restore x Y) (restore x N)
+
+private theorem restore_run {n : ℕ} (x : Fin n) (T : Tree n) (D : Finset (Fin n)) :
+    (restore x T).run D = insert x (T.run (D.erase x)) := by
+  induction T with
+  | leaf => rfl
+  | node Q Y N iy iN =>
+    have eq : Q.erase x ∩ D = Q ∩ D.erase x := by
+      ext z
+      simp only [mem_inter, mem_erase]
+      tauto
+    rw [restore, Tree.run, Tree.run, eq]
+    split <;> assumption
+
+/-- A known mark can be omitted from the next problem, then restored
+in every output. No subsequent test needs to contain it. -/
+theorem marked {n b h : ℕ} {P R : Finset (Fin n) → Prop} (x : Fin n)
+    (p : Plan b h R) (restrict : ∀ D, P D → x ∈ D ∧ R (D.erase x)) :
+    Plan b h P := by
+  obtain ⟨T,ct,ht,ok⟩ := p
+  have bounds : Capped b (restore x T) ∧ (restore x T).depth ≤ T.depth := by
+    clear ok ht
+    induction T with
+    | leaf => exact ⟨True.intro,le_rfl⟩
+    | node Q Y N iy iN =>
+      rw [Capped] at ct
+      obtain ⟨cy,dy⟩ := iy ct.2.1
+      obtain ⟨cn,dn⟩ := iN ct.2.2
+      rw [restore,Capped,Tree.depth,Tree.depth]
+      exact ⟨⟨(card_erase_le).trans ct.1,cy,cn⟩, by omega⟩
+  refine ⟨restore x T,bounds.1,bounds.2.trans ht,?_⟩
+  intro D hd
+  have hx := restrict D hd
+  rw [restore_run,ok _ hx.2,insert_erase hx.1]
+
 /-- Scan S, with A already known positive and u reserved for the final
 deduction. All sets remain in the original ground type throughout. -/
 private theorem scan_rest {n d : ℕ} (u : Fin n) (S A : Finset (Fin n)) :
-    ∃ T : Tree n, T.depth ≤ S.card ∧
+    ∃ T : Tree n, Capped 1 T ∧ T.depth ≤ S.card ∧
       ∀ D : Finset (Fin n), D.card = d → A ⊆ D → D ⊆ S ∪ insert u A → T.run D = D := by
   induction S using Finset.induction_on generalizing A with
   | empty =>
-    refine ⟨Tree.leaf (if A.card = d then A else insert u A), by simp [Tree.depth], ?_⟩
+    refine ⟨Tree.leaf (if A.card = d then A else insert u A), True.intro, by simp [Tree.depth], ?_⟩
     intro D hD lo hi
     rw [empty_union] at hi
     rw [Tree.run]
@@ -114,9 +228,9 @@ private theorem scan_rest {n d : ℕ} (u : Fin n) (S A : Finset (Fin n)) :
         · exact False.elim (hn hzA)
       exact Subset.antisymm (insert_subset hu lo) hi
   | @insert a S ha ih =>
-    obtain ⟨yes, ydepth, yrun⟩ := ih (insert a A)
-    obtain ⟨no, ndepth, nrun⟩ := ih A
-    refine ⟨Bio.group_testing_hu_hwang_wang_cutoff.Tree.node {a} yes no, ?_, ?_⟩
+    obtain ⟨yes, cy, ydepth, yrun⟩ := ih (insert a A)
+    obtain ⟨no, cn, ndepth, nrun⟩ := ih A
+    refine ⟨Bio.group_testing_hu_hwang_wang_cutoff.Tree.node {a} yes no, ⟨by simp,cy,cn⟩, ?_, ?_⟩
     · rw [Tree.depth, card_insert_of_notMem ha, Nat.add_comm S.card 1]
       exact Nat.add_le_add_left (max_le ydepth ndepth) 1
     · intro D hD lo hi
@@ -134,25 +248,331 @@ private theorem scan_rest {n d : ℕ} (u : Fin n) (S A : Finset (Fin n)) :
         · exact False.elim (haD (hza ▸ hz))
         · exact h
 
+theorem scan {n d h b : ℕ} {U : Finset (Fin n)} {P : Finset (Fin n) → Prop}
+    (live : 0 < U.card) (size : 1 ≤ b) (budget : U.card-1 ≤ h)
+    (sub : ∀ D, P D → D ⊆ U ∧ D.card = d) : Plan b h P := by
+  obtain ⟨u,hu⟩ := card_pos.mp live
+  obtain ⟨T,ct,depth,run⟩ := scan_rest (d := d) u (U.erase u) ∅
+  have plan : Plan 1 (U.card-1) P := by
+    refine ⟨T,ct,by rwa [card_erase_of_mem hu] at depth,?_⟩
+    intro D hd
+    apply run D (sub D hd).2 (empty_subset D)
+    rw [union_insert, union_empty, insert_erase hu]
+    exact (sub D hd).1
+  exact plan.weaken size budget (fun _ => id)
+
+end Plan
+
 /-- The known total determines the last item's status after scanning the others. -/
 theorem scan_upper {n d : ℕ} (pos : 0 < n) :
     ∃ T : Tree n, Correct d T ∧ T.depth ≤ n - 1 := by
-  let u : Fin n := ⟨0, pos⟩
-  let U := (List.finRange n).toFinset
-  have all : ∀ i : Fin n, i ∈ U := fun i => List.mem_toFinset.mpr (List.mem_finRange i)
-  have size : U.card = n := by
-    unfold U
-    rw [List.toFinset_card_of_nodup (List.nodup_finRange n), List.length_finRange]
-  obtain ⟨T, depth, run⟩ := scan_rest (d := d) u (U.erase u) ∅
-  refine ⟨T, ?_, ?_⟩
-  · intro D hD
-    apply run D hD (empty_subset D)
-    rw [union_insert, union_empty, insert_erase (all u)]
-    exact fun i _ => all i
-  · rw [card_erase_of_mem (all u), size] at depth
-    exact depth
+  have plan : Plan 1 (n-1) (fun D : Finset (Fin n) => D.card = d) :=
+    Plan.scan (n := n) (U := univ) (d := d) (by rw [card_univ, Fintype.card_fin]; exact pos) le_rfl (by simp)
+      (fun D hd => ⟨subset_univ D,hd⟩)
+  obtain ⟨T,_,ht,ok⟩ := plan
+  exact ⟨T,ok,ht⟩
 
 end TripleBound
+
+namespace TripleBound
+open Finset
+
+/-- The all-positive prefix of the strategy from desk note 21600, §2.
+Start with two unused labels E. Each extension tests E together with
+a fresh label y and makes {y} the next tip. Thus the first query is a
+triple and all subsequent queries along this path are overlapping pairs.
+V records every label used, including the two initial labels. -/
+inductive Spine {n : ℕ} :
+    ℕ → Finset (Fin n) → Finset (Fin n) → List (Finset (Fin n)) → Prop
+  | base {E} (two : E.card = 2) : Spine 0 E E []
+  | step {k V E H y} (old : Spine k V E H) (fresh : y ∉ V) :
+      Spine (k+1) (insert y V) {y} (insert y E :: H)
+
+namespace Spine
+
+theorem info {n k : ℕ} {V E : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (p : Spine k V E H) :
+    V.card = k+2 ∧ E ⊆ V ∧ E.card ≤ 2 ∧ ∀ S ∈ H, S ⊆ V := by
+  induction p with
+  | base two => exact ⟨two,Subset.refl _,two.le,by simp⟩
+  | @step j W F K y old fresh ih =>
+    obtain ⟨cnt,sub,_,cov⟩ := ih
+    refine ⟨?_,singleton_subset_iff.mpr (mem_insert_self _ _), by simp, ?_⟩
+    · rw [card_insert_of_notMem fresh,cnt]
+    intro S hs
+    rcases List.mem_cons.mp hs with rfl | ht
+    · exact insert_subset_insert _ sub
+    exact (cov S ht).trans (subset_insert _ _)
+
+theorem hit_tip {n : ℕ} {E D : Finset (Fin n)} {y : Fin n}
+    (hit : (insert y E ∩ D).Nonempty) (miss : y ∉ D) : (E ∩ D).Nonempty := by
+  obtain ⟨z,hz⟩ := hit
+  obtain ⟨i,j⟩ := mem_inter.mp hz
+  exact ⟨z,mem_inter.mpr ⟨(mem_insert.mp i).resolve_left (fun e => miss (e ▸ j)),j⟩⟩
+
+theorem hit_both {n : ℕ} {D : Finset (Fin n)} {a b : Fin n}
+    (hit : ({a,b} ∩ D).Nonempty) : a ∈ D ∨ b ∈ D := by
+  obtain ⟨z,hz⟩ := hit
+  obtain ⟨i,j⟩ := mem_inter.mp hz
+  rcases mem_insert.mp i with rfl | i
+  · exact Or.inl j
+  · exact Or.inr (mem_singleton.mp i ▸ j)
+
+theorem erase_outside {n k : ℕ} {V E D : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (p : Spine k V E H) {a : Fin n} (fresh : a ∉ V) (hits : Hits H D) :
+    Hits H (D.erase a) := by
+  intro S hs
+  obtain ⟨z,hz⟩ := hits S hs
+  obtain ⟨i,j⟩ := mem_inter.mp hz
+  have ne : z ≠ a := fun e => fresh (e ▸ p.info.2.2.2 S hs i)
+  exact ⟨z,mem_inter.mpr ⟨i,mem_erase.mpr ⟨ne,j⟩⟩⟩
+
+/-- Every two hits use at least one mark. Equality forces the alternating
+assignment and leaves the tip unmarked. The empty prefix handles the
+initial triple and first pair by exactly the same two-step argument. -/
+theorem saturation {n k : ℕ} {V E : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (p : Spine k V E H) :
+    ∃ A, A ⊆ V ∧ ∀ D, Hits H D →
+      k ≤ 2*D.card ∧ (k = 2*D.card → D = A ∧ Disjoint E D) := by
+  induction k using Nat.strong_induction_on generalizing V E H with
+  | h k ih =>
+    cases p with
+    | base two =>
+      refine ⟨∅,empty_subset _,fun D _ => ⟨by omega,?_⟩⟩
+      intro eq
+      have emp : D = ∅ := card_eq_zero.mp (by omega)
+      simp [emp]
+    | @step j W F K y old fy =>
+      cases old with
+      | base two =>
+        refine ⟨∅,empty_subset _,?_⟩
+        intro D hits
+        obtain ⟨z,hz⟩ := hits _ List.mem_cons_self
+        have := card_pos.mpr (show D.Nonempty from ⟨z,(mem_inter.mp hz).2⟩)
+        constructor
+        · omega
+        · intro bad
+          omega
+      | @step j V E H x pre fx =>
+        obtain ⟨A,sub,prev⟩ := ih j (by omega) pre
+        have yV : y ∉ V := notMem_mono (subset_insert _ _) fy
+        have yx : y ≠ x := fun e => fy (e.symm ▸ mem_insert_self x V)
+        refine ⟨insert x A,(insert_subset_insert _ sub).trans (subset_insert _ _),?_⟩
+        intro D hits
+        have hit := hit_both (hits _ List.mem_cons_self)
+        have before := hits _ (List.mem_cons_of_mem _ List.mem_cons_self)
+        have prior : Hits H D :=
+          fun S hs => hits S (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hs))
+        obtain ⟨u,hu,fresh⟩ : ∃ u, u ∈ D ∧ u ∉ V := by
+          rcases hit with i | i
+          · exact ⟨y,i,yV⟩
+          · exact ⟨x,i,fx⟩
+        obtain ⟨need,unique⟩ := prev _ (pre.erase_outside fresh prior)
+        have card := card_erase_add_one hu
+        refine ⟨by omega,?_⟩
+        intro tight
+        obtain ⟨eq,dis⟩ := unique (by omega)
+        have xm : x ∈ D := by
+          by_contra h
+          obtain ⟨z,hz⟩ := hit_tip before h
+          obtain ⟨ze,zd⟩ := mem_inter.mp hz
+          have ne : z ≠ u := fun e => fresh (e ▸ pre.info.2.1 ze)
+          exact disjoint_left.mp dis ze (mem_erase.mpr ⟨ne,zd⟩)
+        have xu : x = u := by
+          by_contra ne
+          have hx : x ∈ D.erase u := mem_erase.mpr ⟨ne,xm⟩
+          exact fx (sub (eq ▸ hx))
+        subst u
+        rw [← eq,insert_erase xm]
+        refine ⟨rfl,disjoint_singleton_left.mpr ?_⟩
+        intro ym
+        have hy : y ∈ D.erase x := mem_erase.mpr ⟨yx,ym⟩
+        exact yV (sub (eq ▸ hy))
+
+end Spine
+end TripleBound
+
+namespace TripleBound
+open Finset
+
+/-- Locating a mark in a known positive pair takes one singleton test.
+If both are marked, the other one stays in the residual problem. -/
+theorem resolve_pair {n b h : ℕ} {P : Finset (Fin n) → Prop} {Q : Finset (Fin n)}
+    (cap : 1 ≤ b) (two : Q.card = 2) (paid : 1 ≤ h)
+    (hit : ∀ D, P D → (Q ∩ D).Nonempty)
+    (step : ∀ z ∈ Q, Plan b (h-1) (fun D => P D ∧ z ∈ D)) : Plan b h P := by
+  obtain ⟨x,y,_,rfl⟩ := card_eq_two.mp two
+  refine Plan.branch (Q := {x}) paid (by simpa using cap) ?_ ?_
+  · refine (step x (by simp)).weaken le_rfl le_rfl ?_
+    rintro D ⟨p,yes⟩
+    obtain ⟨z,mem⟩ := yes
+    exact ⟨p,mem_singleton.mp (mem_inter.mp mem).1 ▸ (mem_inter.mp mem).2⟩
+  · refine (step y (by simp)).weaken le_rfl le_rfl ?_
+    rintro D ⟨p,no⟩
+    exact ⟨p,(Spine.hit_both (hit D p)).resolve_left (disjoint_singleton_left.mp no)⟩
+
+namespace Path
+
+/-- The budget already paid for the k positive answers is credited on
+resuming the strategy. The path is prescribed only at n ≥ 3d+2. -/
+def Reach (n h : ℕ) : Prop :=
+  ∀ (U : Finset (Fin n)) (d k : ℕ) (H : List (Finset (Fin n))),
+    d < U.card → k ≤ 2*d → 2*d + (U.card-2)/3 ≤ h+k →
+    ((k = 0 ∧ H = []) ∨
+     (3*d+2 ≤ U.card ∧ ∃ V E, V ⊆ U ∧ Spine k V E H)) →
+    Plan 3 h (Fits U d H)
+
+/-- At the first population above 3d, open with a pair. -/
+theorem open_pair {n h d : ℕ} {U : Finset (Fin n)}
+    (ih : ∀ m < h, Reach n m) (pos : 0 < d) (pop : U.card = 3*d+1)
+    (budget : 2*d + (U.card-2)/3 ≤ h) :
+    Plan 3 h (Fits U d []) := by
+  obtain ⟨Q,sub,two⟩ := exists_subset_card_eq (by omega : 2 ≤ U.card)
+  refine Plan.branch (Q := Q) (by omega) (by omega) ?_ ?_
+  · refine resolve_pair (by decide) two (by omega) (fun _ e => e.2) ?_
+    intro z hz
+    have drop := card_erase_add_one (sub hz)
+    have plan := ih (h-1-1) (by omega) (U.erase z) (d-1) 0 []
+      (by omega) (by omega) (by omega) (.inl ⟨rfl,rfl⟩)
+    refine Plan.marked z plan ?_
+    rintro D ⟨⟨⟨du,cd,_⟩,_⟩,zd⟩
+    exact ⟨zd,erase_subset_erase z du,by rw [card_erase_of_mem zd,cd],by simp [Hits]⟩
+  · have c := card_sdiff_of_subset sub
+    refine Plan.scan (d := d) (U := U \ Q) (by omega) (by decide) (by omega) ?_
+    rintro D ⟨⟨du,cd,_⟩,dis⟩
+    exact ⟨subset_sdiff.mpr ⟨du,dis.symm⟩,cd⟩
+
+/-- A miss after the initial triple leaves two known negatives and
+a positive pair. Spend one test on it, then restart with three fewer
+labels and one fewer mark. -/
+theorem first_miss {n h d : ℕ} {U E : Finset (Fin n)} {x y : Fin n}
+    (ih : ∀ m < h, Reach n m) (pop : 3*d+2 ≤ U.card) (pos : 0 < d)
+    (budget : 2*d + (U.card-2)/3 ≤ h+1)
+    (two : E.card = 2) (fx : x ∉ E) (fy : y ∉ insert x E)
+    (sub : insert x E ⊆ U) (yu : y ∈ U) :
+    Plan 3 (h-1) (fun D => Fits U d [insert x E] D ∧ Disjoint {y,x} D) := by
+  have q : ({y,x} : Finset (Fin n)) ⊆ U := by
+    exact insert_subset yu (singleton_subset_iff.mpr (sub (mem_insert_self _ _)))
+  have eq : ({y,x} : Finset (Fin n)).card = 2 :=
+    card_eq_two.mpr ⟨y,x,fun e => fy (e.symm ▸ mem_insert_self _ E),rfl⟩
+  refine resolve_pair (by decide) two (by omega) ?_ ?_
+  · rintro D ⟨hits,miss⟩
+    exact Spine.hit_tip (hits.2.2 _ List.mem_cons_self)
+      (disjoint_left.mp miss (by simp))
+  intro z hz
+  have zu : z ∈ U \ ({y,x} : Finset (Fin n)) := by
+    have zy : z ≠ y := fun e => fy (mem_insert_of_mem (e ▸ hz))
+    have zx : z ≠ x := fun e => fx (e ▸ hz)
+    exact mem_sdiff.mpr ⟨sub (mem_insert_of_mem hz),by simp [zy,zx]⟩
+  have sz := card_erase_add_one zu
+  have drop := card_sdiff_of_subset q
+  have restart := ih (h-1-1) (by omega) ((U \ {y,x}).erase z) (d-1) 0 []
+    (by omega) (by omega) (by omega) (.inl ⟨rfl,rfl⟩)
+  refine Plan.marked z restart ?_
+  rintro D ⟨⟨⟨du,cd,_⟩,miss⟩,zd⟩
+  have ds := subset_sdiff.mpr ⟨du,miss.symm⟩
+  exact ⟨zd,erase_subset_erase z ds,by rw [card_erase_of_mem zd,cd],by simp [Hits]⟩
+
+end Path
+end TripleBound
+
+namespace TripleBound.Path
+open Finset
+
+/-- After two or more hits, a miss at the next pair {y,x} determines
+the preceding label a to be marked. Drop a,x,y. Every answer preceding
+the last two hits is still available on the shorter path. -/
+theorem later_miss {n h d j : ℕ} {U V E : Finset (Fin n)} {a x y : Fin n}
+    {H : List (Finset (Fin n))} (ih : ∀ m < h, Reach n m)
+    (pop : 3*d+2 ≤ U.card) (more : j+1+1 < 2*d)
+    (budget : 2*d + (U.card-2)/3 ≤ h+(j+1+1))
+    (pre : Spine j V E H) (fa : a ∉ V) (fx : x ∉ insert a V)
+    (fy : y ∉ insert x (insert a V)) (sub : insert x (insert a V) ⊆ U) (yu : y ∈ U) :
+    Plan 3 (h-1) (fun D => Fits U d ({x,a} :: insert a E :: H) D ∧ Disjoint {y,x} D) := by
+  have ax : x ≠ a := fun e => fx (e.symm ▸ mem_insert_self a V)
+  have yx : y ≠ x := fun e => fy (e.symm ▸ mem_insert_self x _)
+  have ya : y ≠ a := fun e => fy (mem_insert_of_mem (e.symm ▸ mem_insert_self a V))
+  have inx : x ∈ U := sub (mem_insert_self _ _)
+  have ina : a ∈ U := sub (mem_insert_of_mem (mem_insert_self _ _))
+  have block : ({y,x} : Finset (Fin n)) ⊆ U := insert_subset yu (singleton_subset_iff.mpr inx)
+  have count : ({y,x} : Finset (Fin n)).card = 2 := card_eq_two.mpr ⟨y,x,yx,rfl⟩
+  let W := U \ ({y,x} : Finset (Fin n))
+  have aw : a ∈ W := mem_sdiff.mpr ⟨ina, by simp [Ne.symm ax,Ne.symm ya]⟩
+  have cw : W.card = U.card-2 := by unfold W; rw [card_sdiff_of_subset block,count]
+  have size := card_erase_add_one aw
+  have kept : V ⊆ W.erase a := by
+    intro z hz
+    have za : z ≠ a := fun e => fa (e ▸ hz)
+    have zx : z ≠ x := fun e => fx (mem_insert_of_mem (e ▸ hz))
+    have zy : z ≠ y := fun e => fy (mem_insert_of_mem (mem_insert_of_mem (e ▸ hz)))
+    have zu : z ∈ U := sub (mem_insert_of_mem (mem_insert_of_mem hz))
+    exact mem_erase.mpr ⟨za,mem_sdiff.mpr ⟨zu,by simp [zy,zx]⟩⟩
+  have resume := ih (h-1) (by omega) (W.erase a) (d-1) j H
+    (by omega) (by omega) (by omega) (.inr ⟨by omega,V,E,kept,pre⟩)
+  refine Plan.marked a resume ?_
+  rintro D ⟨⟨du,cd,hit⟩,miss⟩
+  have ad : a ∈ D := (Spine.hit_both (hit _ List.mem_cons_self)).resolve_left
+    (disjoint_left.mp miss (by simp))
+  have dw : D ⊆ W := subset_sdiff.mpr ⟨du,miss.symm⟩
+  refine ⟨ad,erase_subset_erase _ dw,by rw [card_erase_of_mem ad,cd],pre.erase_outside fa ?_⟩
+  exact fun S hs => hit S (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hs))
+
+/-- Continue a positive path, or return the unique alternating assignment
+when the 2d tests of the path are exhausted. -/
+theorem follow {n h d k : ℕ} {U V E : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (ih : ∀ m < h, Reach n m) (pop : 3*d+2 ≤ U.card) (steps : k ≤ 2*d)
+    (budget : 2*d + (U.card-2)/3 ≤ h+k)
+    (sub : V ⊆ U) (path : Spine k V E H) :
+    Plan 3 h (Fits U d H) := by
+  by_cases full : k = 2*d
+  · obtain ⟨A,_,unique⟩ := path.saturation
+    exact Plan.known A (fun D hd => ((unique D hd.2.2).2 (by rw [hd.2.1,full])).1)
+  have more : k < 2*d := by omega
+  obtain ⟨cv,tip,two,_⟩ := path.info
+  obtain ⟨y,yu,fy⟩ := exists_mem_notMem_of_card_lt_card (by omega : V.card < U.card)
+  have q : insert y E ⊆ U := insert_subset yu (tip.trans sub)
+  have cq := card_insert_of_notMem (notMem_mono tip fy)
+  refine Plan.branch (Q := insert y E) (by omega) (by omega) ?_ ?_
+  · have yes := ih (h-1) (by omega) U d (k+1) (insert y E :: H)
+      (by omega) (by omega) (by omega)
+      (.inr ⟨pop,_,_,insert_subset yu sub,.step path fy⟩)
+    refine yes.weaken le_rfl le_rfl ?_
+    rintro D ⟨⟨du,cd,hit⟩,new⟩
+    refine ⟨du,cd,?_⟩
+    intro A ha
+    rcases List.mem_cons.mp ha with rfl | old
+    · exact new
+    exact hit _ old
+  cases path with
+  | base start =>
+    have sz := card_sdiff_of_subset q
+    have no := ih (h-1) (by omega) (U \ insert y V) d 0 []
+      (by omega) (by omega) (by omega) (.inl ⟨rfl,rfl⟩)
+    refine no.weaken le_rfl le_rfl ?_
+    rintro D ⟨⟨du,cd,hd⟩,miss⟩
+    exact ⟨subset_sdiff.mpr ⟨du,miss.symm⟩,cd,hd⟩
+  | step old fx =>
+    cases old with
+    | base start => exact first_miss ih pop (by omega) budget start fx fy sub yu
+    | step pre fa => exact later_miss ih pop more budget pre fa fx fy sub yu
+
+theorem reachable (n h : ℕ) : Reach n h := by
+  induction h using Nat.strong_induction_on with
+  | h h ih =>
+    intro U d k H live steps budget seed
+    rcases seed with ⟨rfl,rfl⟩ | ⟨pop,V,E,sub,p⟩
+    · by_cases dense : U.card ≤ 3*d
+      · exact Plan.scan (U := U) (d := d) (by omega) (by decide) (by omega)
+          (fun _ h => ⟨h.1,h.2.1⟩)
+      by_cases eq : U.card = 3*d+1
+      · by_cases pos : 0 < d
+        · exact open_pair ih pos eq budget
+        exact Plan.known ∅ (fun D hd => card_eq_zero.mp (by have := hd.2.1; omega))
+      obtain ⟨E,sub,two⟩ := exists_subset_card_eq (by omega : 2 ≤ U.card)
+      exact follow ih (by omega) steps budget sub (.base two)
+    exact follow ih pop steps budget sub p
+
+end TripleBound.Path
 
 namespace TripleBound
 open Bio.group_testing_hu_hwang_wang_cutoff
@@ -183,17 +603,25 @@ private theorem pair_forced_mem {n : ℕ} (D : Finset (Fin n)) (x z : Fin n) :
   · exact mem_insert_of_mem ‹z ∈ D›
   · exact mem_insert_self _ _
 
-private theorem pair_lift_no {n : ℕ} {D Q : Finset (Fin n)} {x z : Fin n} (hz : z ∉ Q) :
-    Q ∩ pairLift x z D = ∅ ↔ (if x ∈ Q then insert z Q else Q) ∩ D = ∅ := by
+private theorem pair_lift_no {n : ℕ} {D Q : Finset (Fin n)} {x z : Fin n} (hx : x ∉ D) (hz : z ∉ Q) :
+    Q ∩ pairLift x z D = ∅ ↔ (if x ∈ Q then insert z (Q.erase x) else Q) ∩ D = ∅ := by
   rw [← disjoint_iff_inter_eq_empty, ← disjoint_iff_inter_eq_empty]
+  have same : Disjoint (Q.erase x) D ↔ Disjoint Q D := by
+    rw [disjoint_right, disjoint_right]
+    constructor
+    · intro h a ha aq
+      have ax : a ≠ x := by intro e; exact hx (e ▸ ha)
+      exact h ha (mem_erase.mpr ⟨ax,aq⟩)
+    · intro h a ha aq
+      exact h ha (mem_of_mem_erase aq)
   by_cases zd : z ∈ D <;> by_cases xq : x ∈ Q <;>
-    simp [pairLift, zd, xq, hz, disjoint_insert_left, disjoint_insert_right]
+    simp [pairLift, zd, xq, hz, disjoint_insert_left, disjoint_insert_right, same]
 
 private def pairTree {n : ℕ} (x z : Fin n) : Tree n → Tree n
   | .leaf A => .leaf (pairRead x z A)
   | .node Q p m =>
     if z ∈ Q then pairTree x z p
-    else .node (if x ∈ Q then insert z Q else Q) (pairTree x z p) (pairTree x z m)
+    else .node (if x ∈ Q then insert z (Q.erase x) else Q) (pairTree x z p) (pairTree x z m)
 
 private theorem pair_tree_depth {n : ℕ} (T : Tree n) (x z : Fin n) :
     (pairTree x z T).depth ≤ T.depth := by
@@ -206,7 +634,27 @@ private theorem pair_tree_depth {n : ℕ} (T : Tree n) (x z : Fin n) :
     · rw [Tree.depth]
       omega
 
-private theorem pair_tree_run {n : ℕ} (T : Tree n) {D : Finset (Fin n)} {x z : Fin n} :
+-- Removing x before substituting z preserves every query-size bound,
+-- including bounds on branches that are never followed by a valid input.
+private theorem pair_tree_cap {n b : ℕ} {T : Tree n} (x z : Fin n) (cap : Capped b T) :
+    Capped b (pairTree x z T) := by
+  induction T with
+  | leaf => exact True.intro
+  | node Q p m hp hm =>
+    rw [Capped] at cap
+    rw [pairTree]
+    split
+    · exact hp cap.2.1
+    · rw [Capped]
+      refine ⟨?_, hp cap.2.1, hm cap.2.2⟩
+      split
+      · have lower := card_pos.mpr (show Q.Nonempty from ⟨x,‹x ∈ Q›⟩)
+        have size := card_erase_of_mem ‹x ∈ Q›
+        have ins := card_insert_le z (Q.erase x)
+        omega
+      · exact cap.1
+
+private theorem pair_tree_run {n : ℕ} (T : Tree n) {D : Finset (Fin n)} {x z : Fin n} (xD : x ∉ D) :
     (pairTree x z T).run D = pairRead x z (T.run (pairLift x z D)) := by
   induction T with
   | leaf => rfl
@@ -215,7 +663,7 @@ private theorem pair_tree_run {n : ℕ} (T : Tree n) {D : Finset (Fin n)} {x z :
     · have h : Q ∩ pairLift x z D ≠ ∅ :=
         Nonempty.ne_empty ⟨z, mem_inter.mpr ⟨hz, pair_forced_mem D x z⟩⟩
       rw [pairTree, if_pos hz, Tree.run, if_neg h, hp]
-    · simp only [pairTree, if_neg hz, Tree.run, pair_lift_no hz]
+    · simp only [pairTree, if_neg hz, Tree.run, pair_lift_no xD hz]
       split <;> split <;> assumption
 
 private theorem pair_cons {n : ℕ} {U D Q : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))} :
@@ -260,7 +708,7 @@ private theorem pair_first {n : ℕ} {U Q : Finset (Fin n)} {d : ℕ} {H : List 
     Nonempty.ne_empty ⟨z, mem_inter.mpr ⟨zQ, pair_forced_mem D x z⟩⟩
   have r := ok _ h
   rw [Tree.run, if_neg pos] at r
-  rw [pair_tree_run, r, pair_read_lift xD]
+  rw [pair_tree_run _ xD, r, pair_read_lift xD]
 
 private theorem pair_depth_pos {n : ℕ} {A B : Finset (Fin n)} {x : Fin n} {T : Tree n}
     (xA : x ∈ A) (xB : x ∉ B) (ra : T.run A = A) (rb : T.run B = B) :
@@ -326,10 +774,11 @@ private theorem pair_room {n : ℕ} {U Q D E : Finset (Fin n)} {d : ℕ} {H : Li
 private theorem pair_shrink {n : ℕ} {d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
     {T : Tree n} {x y : Fin n} (hd : 0 < d) (xy : x ≠ y) (xU : x ∈ U) (yU : y ∈ U)
     (ok : Tests U d ({x,y} :: H) T) :
-    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth ≤ T.depth - 1 := by
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth ≤ T.depth - 1 ∧
+      ∀ b, Capped b T → Capped b T' := by
   induction T generalizing U H with
   | leaf A =>
-    refine ⟨.leaf (A.erase x), ?_, Nat.zero_le _⟩
+    refine ⟨.leaf (A.erase x), ?_, Nat.zero_le _, fun _ _ => True.intro⟩
     intro D hD
     have xD := (subset_erase.mp hD.1).2
     have r := ok _ (pair_extend hd hD xU xD (Or.inl rfl))
@@ -339,10 +788,12 @@ private theorem pair_shrink {n : ℕ} {d : ℕ} {U : Finset (Fin n)} {H : List (
     simp only [Tree.depth, Nat.add_sub_cancel_left]
     by_cases xQ : x ∈ Q
     · exact ⟨pairTree x x p, pair_first hd xU yU (Or.inl rfl) xQ ok,
-        (pair_tree_depth p x x).trans (le_max_left _ _)⟩
+        (pair_tree_depth p x x).trans (le_max_left _ _),
+        fun _ cap => pair_tree_cap x x ((Capped.eq_2 ..).mp cap).2.1⟩
     by_cases yQ : y ∈ Q
     · exact ⟨pairTree x y p, pair_first hd xU yU (Or.inr rfl) yQ ok,
-        (pair_tree_depth p x y).trans (le_max_left _ _)⟩
+        (pair_tree_depth p x y).trans (le_max_left _ _),
+        fun _ cap => pair_tree_cap x y ((Capped.eq_2 ..).mp cap).2.1⟩
     have pok : Tests U d ({x,y} :: Q :: H) p := by
       intro D hD
       obtain ⟨b,hit⟩ := pair_cons.mp hD
@@ -352,15 +803,15 @@ private theorem pair_shrink {n : ℕ} {d : ℕ} {U : Finset (Fin n)} {H : List (
       intro D hD
       obtain ⟨a,miss⟩ := pair_sdiff.mp hD
       exact pair_no ok a miss
-    obtain ⟨P,cP,bP⟩ := ihp xU yU pok
-    obtain ⟨M,cM,bM⟩ := ihm (mem_sdiff.mpr ⟨xU,xQ⟩) (mem_sdiff.mpr ⟨yU,yQ⟩) mok
+    obtain ⟨P,cP,bP,kP⟩ := ihp xU yU pok
+    obtain ⟨M,cM,bM,kM⟩ := ihm (mem_sdiff.mpr ⟨xU,xQ⟩) (mem_sdiff.mpr ⟨yU,yQ⟩) mok
     rw [← erase_sdiff_comm] at cM
     have pos : ∀ D, Fits (U.erase x) (d-1) H D → Q ∩ D ≠ ∅ → P.run D = D :=
       fun D h w => cP D (pair_cons.mpr ⟨h,w⟩)
     have neg : ∀ D, Fits (U.erase x) (d-1) H D → Q ∩ D = ∅ → M.run D = D :=
       fun D h w => cM D (pair_sdiff.mpr ⟨h,w⟩)
     by_cases room : 0 < max p.depth m.depth
-    · refine ⟨.node Q P M, ?_, ?_⟩
+    · refine ⟨.node Q P M, ?_, ?_, ?_⟩
       · intro D hD
         rw [Tree.run]
         split
@@ -368,16 +819,19 @@ private theorem pair_shrink {n : ℕ} {d : ℕ} {U : Finset (Fin n)} {H : List (
         · exact pos _ hD ‹_›
       · rw [Tree.depth]
         omega
+      · intro b cap
+        rw [Capped] at cap ⊢
+        exact ⟨cap.1, kP b cap.2.1, kM b cap.2.2⟩
     -- The last test can be omitted. On the contracted family its answer
     -- is constant, since two possible answers would force more depth.
     by_cases hit : ∃ D, Fits (U.erase x) (d-1) H D ∧ Q ∩ D ≠ ∅
     · obtain ⟨D,hD,qD⟩ := hit
-      refine ⟨P, ?_, by omega⟩
+      refine ⟨P, ?_, by omega, fun b cap => kP b ((Capped.eq_2 ..).mp cap).2.1⟩
       intro E hE
       apply pos E hE
       intro qE
       exact room (pair_room hd xU yU xy xQ yQ ok hD qD hE qE)
-    · refine ⟨M, ?_, by omega⟩
+    · refine ⟨M, ?_, by omega, fun b cap => kM b ((Capped.eq_2 ..).mp cap).2.2⟩
       intro D hD
       apply neg D hD
       by_contra qD
@@ -401,15 +855,16 @@ private theorem pair_cover {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin
 
 /-- Contract a positive pair that is disjoint from all remaining requirements.
 One test is saved, even for an adaptive tree with other positive pairs. -/
-theorem pair_drop {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+theorem pair_drop_preserving {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
     {T : Tree n} {x y : Fin n} (xU : x ∈ U) (yU : y ∈ U) (xy : x ≠ y)
     (dx : ∀ S ∈ H, x ∉ S) (dy : ∀ S ∈ H, y ∉ S) (hd : H.length + 1 ≤ d)
     (hg : d < U.card) (well : ∀ S ∈ H, S ⊆ U ∧ S.Nonempty)
     (ok : Tests U d ({x,y} :: H) T) :
-    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth + 1 ≤ T.depth := by
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth + 1 ≤ T.depth ∧
+      ∀ b, Capped b T → Capped b T' := by
   have h : 0 < d := by omega
-  obtain ⟨T',ok',b⟩ := pair_shrink h xy xU yU ok
-  refine ⟨T',ok',?_⟩
+  obtain ⟨T',ok',b,k⟩ := pair_shrink h xy xU yU ok
+  refine ⟨T',ok',?_,k⟩
   -- Build a feasible input missing both endpoints. Inserting either one
   -- gives two different admissible inputs, so the initial tree is not a leaf.
   have good : ∀ S ∈ H, S ⊆ (U.erase x).erase y ∧ S.Nonempty := by
@@ -431,6 +886,17 @@ theorem pair_drop {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
   have ry := ok _ (pair_extend h hD yU yD (Or.inr (Or.inl rfl)))
   have hp := pair_depth_pos (mem_insert_self x D) (by simp [xy,xD]) rx ry
   omega
+
+/-- Contract a positive pair that is disjoint from all remaining requirements.
+One test is saved, even for an adaptive tree with other positive pairs. -/
+theorem pair_drop {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} {x y : Fin n} (xU : x ∈ U) (yU : y ∈ U) (xy : x ≠ y)
+    (dx : ∀ S ∈ H, x ∉ S) (dy : ∀ S ∈ H, y ∉ S) (hd : H.length + 1 ≤ d)
+    (hg : d < U.card) (well : ∀ S ∈ H, S ⊆ U ∧ S.Nonempty)
+    (ok : Tests U d ({x,y} :: H) T) :
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth + 1 ≤ T.depth := by
+  obtain ⟨T', good, depth, _⟩ := pair_drop_preserving xU yU xy dx dy hd hg well ok
+  exact ⟨T',good,depth⟩
 
 end TripleBound
 
@@ -1307,6 +1773,152 @@ namespace TripleBound
 open Bio.group_testing_hu_hwang_wang_cutoff
 open Finset
 
+-- Lower bound for tests of size at most two. The induction keeps
+-- the active set explicit because an earlier miss can remove labels.
+theorem pair_lower_fits {n d : ℕ} {U : Finset (Fin n)} (pos : 0 < d) (live : d < U.card)
+    {T : Tree n} (ok : Tests U d [] T) (cap : Capped 2 T) :
+    min (U.card-1) ((U.card+3*d)/2-1) ≤ T.depth := by
+  have lg : Legal U [] := by intro S e; cases e
+  by_cases single : U.card = d + 1
+  · have bound := one_zero lg single ok
+    omega
+  cases ht : T with
+  | leaf B =>
+    rw [ht] at ok
+    exact False.elim (leaf_block lg (by simp) pos live ok)
+  | node Q p m =>
+    rw [Tree.depth]
+    rw [ht] at ok cap
+    rw [Capped] at cap
+    by_cases easy : 3*d < U.card ∨ (U ∩ Q).card ≤ 1
+    · -- A miss deletes at most two labels, or at most one in the dense range.
+      have no : Tests (U \ Q) d [] m := by
+        intro D hD
+        obtain ⟨sub, dis⟩ := subset_sdiff.mp hD.1
+        have r := ok D ⟨sub,hD.2⟩
+        rw [Tree.run, if_pos (disjoint_iff_inter_eq_empty.mp dis.symm)] at r
+        exact r
+      have size := card_sdiff_add_card_inter U Q
+      have small : (U ∩ Q).card ≤ 2 := (card_le_card inter_subset_right).trans cap.1
+      have remain : d < (U \ Q).card := by omega
+      have lower := pair_lower_fits pos remain no cap.2.2
+      omega
+    · -- On a hit, contracting the positive pair costs one more test.
+      obtain ⟨x,hx,y,hy,xy⟩ := one_lt_card.mp (show 1 < (U ∩ Q).card by omega)
+      obtain ⟨xU,xQ⟩ := mem_inter.mp hx
+      obtain ⟨yU,yQ⟩ := mem_inter.mp hy
+      have sub : ({x,y} : Finset (Fin n)) ⊆ Q :=
+        insert_subset xQ (singleton_subset_iff.mpr yQ)
+      have yes : Tests U d [{x,y}] p := by
+        intro D hD
+        have hit := hD.2.2 {x,y} List.mem_cons_self
+        have ne : Q ∩ D ≠ ∅ :=
+          (hit.mono (inter_subset_inter sub (Subset.refl _))).ne_empty
+        have r := ok D ⟨hD.1,hD.2.1,by simp [Hits]⟩
+        rw [Tree.run, if_neg ne] at r
+        exact r
+      obtain ⟨S, good, depth, keep⟩ := pair_drop_preserving (H := [])
+        xU yU xy (by simp) (by simp) pos live (by simp) yes
+      by_cases last : d = 1
+      · omega
+      have size := card_erase_of_mem xU
+      have remain : d-1 < (U.erase x).card := by omega
+      have lower := pair_lower_fits (by omega) remain good (keep 2 cap.2.1)
+      omega
+termination_by T.depth
+decreasing_by
+  all_goals rw [ht, Tree.depth]; omega
+
+/-- Worst-case lower bound when each adaptive query contains at most two labels. -/
+theorem pair_lower {n d : ℕ} (pos : 0 < d) (live : d < n) {T : Tree n}
+    (ok : Correct d T) (cap : Capped 2 T) :
+    min (n-1) ((n+3*d)/2-1) ≤ T.depth := by
+  have valid : Tests univ d [] T := fun D h => ok D h.2.1
+  have size : (univ : Finset (Fin n)).card = n := by rw [card_univ, Fintype.card_fin]
+  have bound := pair_lower_fits pos (by rw [size]; exact live) valid cap
+  simpa only [size] using bound
+
+end TripleBound
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- The overlapping path or an individual scan, whichever has the
+smaller worst-case guarantee. -/
+theorem triple_strategy {d n : ℕ} (live : d < n) :
+    ∃ T : Tree n, Correct d T ∧ Capped 3 T ∧
+      T.depth ≤ min (n-1) (2*d+(n-2)/3) := by
+  have size : (univ : Finset (Fin n)).card = n := by simp
+  let h := min (n-1) (2*d+(n-2)/3)
+  have strategy : Plan 3 h (Fits (univ : Finset (Fin n)) d []) := by
+    by_cases easy : n-1 ≤ 2*d+(n-2)/3
+    · refine Plan.scan (U := univ) (d := d) (by omega) (by decide) (by rw [size]; exact (min_eq_left easy).symm.le) ?_
+      exact fun D a => ⟨a.1,a.2.1⟩
+    exact Path.reachable n h univ d 0 [] (by omega) (by omega)
+      (by rw [size,Nat.add_zero]; exact (min_eq_right (le_of_not_ge easy)).symm.le) (.inl ⟨rfl,rfl⟩)
+  obtain ⟨T,ct,ht,ok⟩ := strategy
+  exact ⟨T,fun D a => ok D ⟨subset_univ D,a,by simp [Hits]⟩,ct,ht⟩
+
+private theorem pair_strategy {n h : ℕ} :
+    ∀ (U : Finset (Fin n)) (d : ℕ), d < U.card →
+      min (U.card-1) ((U.card+3*d)/2-1) ≤ h → Plan 2 h (Fits U d []) := by
+  induction h using Nat.strong_induction_on with
+  | h h ih =>
+    intro U d live budget
+    by_cases zero : d = 0
+    · exact Plan.known ∅ (fun D hd => card_eq_zero.mp (hd.2.1.trans zero))
+    by_cases dense : U.card ≤ 3*d
+    · exact Plan.scan (U := U) (d := d) (by omega) (by decide) (by omega)
+        (fun D hd => ⟨hd.1,hd.2.1⟩)
+    obtain ⟨Q,sub,two⟩ := exists_subset_card_eq (by omega : 2 ≤ U.card)
+    refine Plan.branch (Q := Q) (by omega) two.le ?_ ?_
+    · refine resolve_pair (by decide) two (by omega) (fun _ e => e.2) ?_
+      intro z hz
+      have size := card_erase_add_one (sub hz)
+      have left := ih (h-1-1) (by omega) (U.erase z) (d-1) (by omega) (by omega)
+      refine Plan.marked z left ?_
+      rintro D ⟨⟨⟨du,cd,_⟩,_⟩,zd⟩
+      exact ⟨zd,erase_subset_erase z du,by rw [card_erase_of_mem zd,cd],by simp [Hits]⟩
+    have size := card_sdiff_of_subset sub
+    have no := ih (h-1) (by omega) (U \ Q) d (by omega) (by omega)
+    refine no.weaken le_rfl le_rfl ?_
+    rintro D ⟨⟨du,cd,hd⟩,miss⟩
+    exact ⟨subset_sdiff.mpr ⟨du,miss.symm⟩,cd,hd⟩
+
+/-- The exact optimum under a cap of two. Both feasibility and the
+universal obstruction refer to the same tree model as M. -/
+theorem pair_optimum {d n : ℕ} (pos : 0 < d) (live : d < n) :
+    let c := min (n-1) ((n+3*d)/2-1)
+    (∃ T : Tree n, Correct d T ∧ Capped 2 T ∧ T.depth = c) ∧
+    (∀ T : Tree n, Correct d T → Capped 2 T → c ≤ T.depth) := by
+  intro c
+  have size : (univ : Finset (Fin n)).card = n := by simp
+  obtain ⟨T,cap,depth,run⟩ := pair_strategy (h := c) (univ : Finset (Fin n)) d
+    (by omega) (by rw [size])
+  have ok : Correct d T := fun D a => run D ⟨subset_univ D,a,by simp [Hits]⟩
+  exact ⟨⟨T,ok,cap,le_antisymm depth (pair_lower pos live ok cap)⟩,
+    fun _ valid limited => pair_lower pos live valid limited⟩
+
+/-- On this family the cap-three guarantee beats every cap-two strategy
+by at least j+1 tests. Take d = 10 and j = 2 for 34 versus 37. -/
+theorem cap_separation {d n j : ℕ} (pos : 0 < d) (size : n = 3*d+4+6*j) :
+    (∃ T : Tree n, Correct d T ∧ Capped 3 T ∧ T.depth ≤ 3*d+2*j) ∧
+    (∀ S : Tree n, Correct d S → Capped 2 S → 3*d+2*j+(j+1) ≤ S.depth) := by
+  have live : d < n := by omega
+  obtain ⟨T,ok,cap,height⟩ := triple_strategy live
+  refine ⟨⟨T,ok,cap,by omega⟩,?_⟩
+  intro S valid two
+  have := pair_lower pos live valid two
+  omega
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
 def Mixed {n : ℕ} (U : Finset (Fin n)) (H : List (Finset (Fin n))) : Prop :=
   ∀ S ∈ H, S ⊆ U ∧ (S.card = 2 ∨ S.card = 3)
 
@@ -2115,6 +2727,18 @@ end TripleBound
 
 namespace TripleBound
 open Bio.group_testing_hu_hwang_wang_cutoff
+
+/-- A worst-case upper bound obtained with queries of size at most three. -/
+theorem triple_upper {d n : ℕ} (live : d < n) :
+    M d n ≤ min (n-1) (2*d+(n-2)/3) := by
+  obtain ⟨T,ok,_,le⟩ := triple_strategy live
+  exact Nat.sInf_le (show min (n-1) (2*d+(n-2)/3) ∈
+    {k | ∃ t : Tree n, Correct d t ∧ t.depth ≤ k} from ⟨T,ok,le⟩)
+
+/-- Beyond three times the known count, a scan can always be improved. -/
+theorem beyond {d n : ℕ} (pos : 0 < d) (large : 3*d < n) : M d n < n-1 := by
+  have := triple_upper (show d < n by omega)
+  omega
 
 /-- The whole range, including equality and small counts. -/
 theorem exact_scan {d n : ℕ} (live : d < n) (ratio : 21*n < 58*d ∨ 5*n + 25 ≤ 14*d) :
