@@ -1,0 +1,2136 @@
+import Statements.«group-testing-hu-hwang-wang-cutoff»
+
+/-!
+# When an individual scan is optimal for adaptive OR tests
+
+There are exactly d marked items among n. In the worst case, a correct
+adaptive strategy needs n−1 tests whenever
+
+* 21n < 58d, or
+* 5n + 25 ≤ 14d.
+
+See `TripleBound.exact_scan`. In particular, the witness for the reviewed
+Left to Solve statement is c = 69/25. The second bound reaches n = 2.8d−5
+when that is integral. The theorem concerns exact noiseless identification
+with a known count. There is no claim about expected costs or assay errors.
+
+`savings_bound` bounds the possible improvement over n−1 outside this
+range. `through_nine` shows that at most one test can be saved when
+d ≤ 9 and n ≤ 3d. In particular `nine_in_twenty_seven` gives the lower
+bound 25. This file does not assume or verify any external 25-test tree.
+
+## Proof guide
+
+1. An individual scan supplies the upper bound and makes the set of
+   achievable costs nonempty. For the lower bound, keep a live set U
+   with d marks, g unmarked items, and a list of e pools required to contain
+   marks. They can overlap. Each has size two or three, with k pairs.
+   `Short` describes forbidden combinations of these counts and depth h.
+2. A positive pair disjoint from the other pools can be removed at the cost
+   of one test and one mark. The first test touching it can be answered
+   positively by a suitable lift of the smaller input. `pair_drop` also
+   handles paths that avoid the pair. For an overlapping pair, fixing a
+   shared mark releases at least two pools.
+3. With only triples, stop when 2g+5e ≥ 7d or e = d. When the triples
+   cannot fit disjointly, fix a shared mark. Otherwise an exchange argument
+   bounds the number of inputs below by the disjoint count. Write r = d−e
+   and m = g−e. Choosing one or two marks per triple already gives
+   3^e times choose(m+r,r) inputs. `volume` includes three-mark choices too.
+4. At this boundary 7r ≤ 2m ≤ 7r+6. For `Near`, Vandermonde transports a
+   finite integer check by blocks of 64 marks and 224 other items. For
+   `Far`, the successive ratios of choose(9u,2u)^8 / 2^(55u) are monotone
+   and cross one at u = 254. Seven residue estimates finish that argument.
+   `Small` uses the full volume at ten boundary cases.
+5. Away from the boundary, answer a test on three or more live items
+   positively, retaining any triple in it. For smaller tests, use shared
+   incidences, a positive pair, a fixed mark, or a negative answer. The
+   latter may shrink triples to pairs. `Short.miss` accounts for them.
+   Every move strictly reduces depth or, if depth stays the same, the live
+   population. Thus `no_flaw` rules out every forbidden state.
+
+## Context and credit
+
+The strategy model is the one reviewed in biology PR 1390, from PR 55.
+The argument uses the positive-pair principle of Leu (Lemma 2.7,
+doi:10.1017/S1446181108000175). See also Wu and Peng
+(doi:10.5281/zenodo.25121706) and Darby Bailey's positive-pool and
+private-endpoint arguments (biology desk notes 13160 and 13972).
+This proof develops integer bounds for triples and pairs directly on the
+reviewed trees. No bound from those sources is an input to the proof.
+
+For prior cutoff work see AkiRA-COM-FP's biology PR 163, NickPlaysCrypto's
+PR 92 and gith-research/certificates/cutoff/Inclusive262.lean. Several
+research notes, including the notes cited above, give larger ratios by
+other methods. No numerical priority claim is intended. For (9,27) see
+NickPlaysCrypto's biology PR 933, Yolanda101's minimax-group-testing,
+Darby Bailey's "Nine marks among 27 labels require exactly 25 adaptive OR
+queries", and C. D. Spergel (doi:10.5281/zenodo.25603911).
+-/
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+
+def Hits {n : ℕ} (H : List (Finset (Fin n))) (D : Finset (Fin n)) : Prop :=
+  ∀ S ∈ H, (S ∩ D).Nonempty
+
+def Fits {n : ℕ} (U : Finset (Fin n)) (d : ℕ) (H : List (Finset (Fin n))) (D : Finset (Fin n)) : Prop :=
+  D ⊆ U ∧ D.card = d ∧ Hits H D
+
+def Legal {n : ℕ} (U : Finset (Fin n)) (H : List (Finset (Fin n))) : Prop :=
+  ∀ S ∈ H, S ⊆ U ∧ S.card = 3
+
+def Tests {n : ℕ} (U : Finset (Fin n)) (d : ℕ) (H : List (Finset (Fin n))) (T : Tree n) : Prop :=
+  ∀ D, Fits U d H D → T.run D = D
+
+end TripleBound
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- Scan S, with A already known positive and u reserved for the final
+deduction. All sets remain in the original ground type throughout. -/
+private theorem scan_rest {n d : ℕ} (u : Fin n) (S A : Finset (Fin n)) :
+    ∃ T : Tree n, T.depth ≤ S.card ∧
+      ∀ D : Finset (Fin n), D.card = d → A ⊆ D → D ⊆ S ∪ insert u A → T.run D = D := by
+  induction S using Finset.induction_on generalizing A with
+  | empty =>
+    refine ⟨Tree.leaf (if A.card = d then A else insert u A), by simp [Tree.depth], ?_⟩
+    intro D hD lo hi
+    rw [empty_union] at hi
+    rw [Tree.run]
+    by_cases he : A.card = d
+    · rw [if_pos he]
+      exact eq_of_subset_of_card_le lo (by omega)
+    · rw [if_neg he]
+      have hle := card_le_card lo
+      have hlt : A.card < D.card := by omega
+      obtain ⟨z, hz, hn⟩ := exists_mem_notMem_of_card_lt_card hlt
+      have hu : u ∈ D := by
+        rcases mem_insert.mp (hi hz) with hzu | hzA
+        · exact hzu ▸ hz
+        · exact False.elim (hn hzA)
+      exact Subset.antisymm (insert_subset hu lo) hi
+  | @insert a S ha ih =>
+    obtain ⟨yes, ydepth, yrun⟩ := ih (insert a A)
+    obtain ⟨no, ndepth, nrun⟩ := ih A
+    refine ⟨Bio.group_testing_hu_hwang_wang_cutoff.Tree.node {a} yes no, ?_, ?_⟩
+    · rw [Tree.depth, card_insert_of_notMem ha, Nat.add_comm S.card 1]
+      exact Nat.add_le_add_left (max_le ydepth ndepth) 1
+    · intro D hD lo hi
+      rw [insert_union] at hi
+      rw [Tree.run]
+      by_cases haD : a ∈ D
+      · rw [if_neg (by rw [singleton_inter_of_mem haD]; simp)]
+        apply yrun D hD (insert_subset haD lo)
+        rw [insert_comm u a, union_insert]
+        exact hi
+      · rw [if_pos (singleton_inter_of_notMem haD)]
+        apply nrun D hD lo
+        intro z hz
+        rcases mem_insert.mp (hi hz) with hza | h
+        · exact False.elim (haD (hza ▸ hz))
+        · exact h
+
+/-- The known total determines the last item's status after scanning the others. -/
+theorem scan_upper {n d : ℕ} (pos : 0 < n) :
+    ∃ T : Tree n, Correct d T ∧ T.depth ≤ n - 1 := by
+  let u : Fin n := ⟨0, pos⟩
+  let U := (List.finRange n).toFinset
+  have all : ∀ i : Fin n, i ∈ U := fun i => List.mem_toFinset.mpr (List.mem_finRange i)
+  have size : U.card = n := by
+    unfold U
+    rw [List.toFinset_card_of_nodup (List.nodup_finRange n), List.length_finRange]
+  obtain ⟨T, depth, run⟩ := scan_rest (d := d) u (U.erase u) ∅
+  refine ⟨T, ?_, ?_⟩
+  · intro D hD
+    apply run D hD (empty_subset D)
+    rw [union_insert, union_empty, insert_erase (all u)]
+    exact fun i _ => all i
+  · rw [card_erase_of_mem (all u), size] at depth
+    exact depth
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+-- Following Darby Bailey's private endpoint argument (Desk 13972), force a
+-- positive answer at the first test touching the pair. Mark the touched
+-- endpoint z, and use the other endpoint x to encode the old bit of z.
+private def pairLift {n : ℕ} (x z : Fin n) (D : Finset (Fin n)) : Finset (Fin n) :=
+  if z ∈ D then insert x D else insert z D
+
+private def pairRead {n : ℕ} (x z : Fin n) (A : Finset (Fin n)) : Finset (Fin n) :=
+  if x ∈ A then A.erase x else A.erase z
+
+private theorem pair_read_lift {n : ℕ} {D : Finset (Fin n)} {x z : Fin n} (hx : x ∉ D) :
+    pairRead x z (pairLift x z D) = D := by
+  by_cases hz : z ∈ D
+  · simp [pairLift, pairRead, hz, erase_insert hx]
+  by_cases h : x = z
+  · subst z
+    simp [pairLift, pairRead, hx]
+  simp [pairLift, pairRead, hz, h, hx]
+
+private theorem pair_forced_mem {n : ℕ} (D : Finset (Fin n)) (x z : Fin n) :
+    z ∈ pairLift x z D := by
+  unfold pairLift
+  split
+  · exact mem_insert_of_mem ‹z ∈ D›
+  · exact mem_insert_self _ _
+
+private theorem pair_lift_no {n : ℕ} {D Q : Finset (Fin n)} {x z : Fin n} (hz : z ∉ Q) :
+    Q ∩ pairLift x z D = ∅ ↔ (if x ∈ Q then insert z Q else Q) ∩ D = ∅ := by
+  rw [← disjoint_iff_inter_eq_empty, ← disjoint_iff_inter_eq_empty]
+  by_cases zd : z ∈ D <;> by_cases xq : x ∈ Q <;>
+    simp [pairLift, zd, xq, hz, disjoint_insert_left, disjoint_insert_right]
+
+private def pairTree {n : ℕ} (x z : Fin n) : Tree n → Tree n
+  | .leaf A => .leaf (pairRead x z A)
+  | .node Q p m =>
+    if z ∈ Q then pairTree x z p
+    else .node (if x ∈ Q then insert z Q else Q) (pairTree x z p) (pairTree x z m)
+
+private theorem pair_tree_depth {n : ℕ} (T : Tree n) (x z : Fin n) :
+    (pairTree x z T).depth ≤ T.depth := by
+  induction T with
+  | leaf => exact le_rfl
+  | node Q p m hp hm =>
+    rw [pairTree, Tree.depth]
+    split
+    · omega
+    · rw [Tree.depth]
+      omega
+
+private theorem pair_tree_run {n : ℕ} (T : Tree n) {D : Finset (Fin n)} {x z : Fin n} :
+    (pairTree x z T).run D = pairRead x z (T.run (pairLift x z D)) := by
+  induction T with
+  | leaf => rfl
+  | node Q p m hp hm =>
+    by_cases hz : z ∈ Q
+    · have h : Q ∩ pairLift x z D ≠ ∅ :=
+        Nonempty.ne_empty ⟨z, mem_inter.mpr ⟨hz, pair_forced_mem D x z⟩⟩
+      rw [pairTree, if_pos hz, Tree.run, if_neg h, hp]
+    · simp only [pairTree, if_neg hz, Tree.run, pair_lift_no hz]
+      split <;> split <;> assumption
+
+private theorem pair_cons {n : ℕ} {U D Q : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))} :
+    Fits U d (Q :: H) D ↔ Fits U d H D ∧ Q ∩ D ≠ ∅ := by
+  simp only [Fits, Hits, List.forall_mem_cons, nonempty_iff_ne_empty]
+  exact ⟨fun ⟨u,c,a,b⟩ => ⟨⟨u,c,b⟩,a⟩, fun ⟨⟨u,c,b⟩,a⟩ => ⟨u,c,a,b⟩⟩
+
+private theorem pair_sdiff {n : ℕ} {U D Q : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))} :
+    Fits (U \ Q) d H D ↔ Fits U d H D ∧ Q ∩ D = ∅ := by
+  simp only [Fits, subset_sdiff, ← disjoint_iff_inter_eq_empty]
+  exact ⟨fun ⟨⟨u,a⟩,c,b⟩ => ⟨⟨u,c,b⟩,a.symm⟩, fun ⟨⟨u,c,b⟩,a⟩ => ⟨⟨u,a.symm⟩,c,b⟩⟩
+
+private theorem pair_extend {n : ℕ} {U D : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {x y z : Fin n} (hd : 0 < d) (hD : Fits (U.erase x) (d-1) H D)
+    (zU : z ∈ U) (fresh : z ∉ D) (hit : z = x ∨ z = y ∨ y ∈ D) :
+    Fits U d ({x,y} :: H) (insert z D) := by
+  refine pair_cons.mpr ⟨⟨insert_subset zU (subset_erase.mp hD.1).1, ?_, ?_⟩, ?_⟩
+  · rw [card_insert_of_notMem fresh, hD.2.1, Nat.sub_add_cancel hd]
+  · intro S hS
+    obtain ⟨a,ha⟩ := hD.2.2 S hS
+    exact ⟨a, mem_inter.mpr ⟨(mem_inter.mp ha).1, mem_insert_of_mem (mem_inter.mp ha).2⟩⟩
+  · apply Nonempty.ne_empty
+    rcases hit with rfl | rfl | hy
+    · exact ⟨z, mem_inter.mpr ⟨by simp, mem_insert_self _ _⟩⟩
+    · exact ⟨z, mem_inter.mpr ⟨by simp, mem_insert_self _ _⟩⟩
+    · exact ⟨y, mem_inter.mpr ⟨by simp, mem_insert_of_mem hy⟩⟩
+
+private theorem pair_first {n : ℕ} {U Q : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {x y z : Fin n} {p m : Tree n} (hd : 0 < d) (xU : x ∈ U) (yU : y ∈ U)
+    (hz : z = x ∨ z = y) (zQ : z ∈ Q)
+    (ok : Tests U d ({x,y} :: H) (.node Q p m)) :
+    Tests (U.erase x) (d-1) H (pairTree x z p) := by
+  intro D hD
+  have xD := (subset_erase.mp hD.1).2
+  have h : Fits U d ({x,y} :: H) (pairLift x z D) := by
+    unfold pairLift
+    split
+    · exact pair_extend hd hD xU xD (Or.inl rfl)
+    · have zU : z ∈ U := hz.elim (fun a => a.symm ▸ xU) (fun a => a.symm ▸ yU)
+      exact pair_extend hd hD zU ‹z ∉ D› (hz.imp_right Or.inl)
+  have pos : Q ∩ pairLift x z D ≠ ∅ :=
+    Nonempty.ne_empty ⟨z, mem_inter.mpr ⟨zQ, pair_forced_mem D x z⟩⟩
+  have r := ok _ h
+  rw [Tree.run, if_neg pos] at r
+  rw [pair_tree_run, r, pair_read_lift xD]
+
+private theorem pair_depth_pos {n : ℕ} {A B : Finset (Fin n)} {x : Fin n} {T : Tree n}
+    (xA : x ∈ A) (xB : x ∉ B) (ra : T.run A = A) (rb : T.run B = B) :
+    0 < T.depth := by
+  cases T with
+  | leaf L =>
+    change L = A at ra
+    change L = B at rb
+    exact False.elim (xB ((ra.symm.trans rb) ▸ xA))
+  | node Q p m =>
+    rw [Tree.depth]
+    omega
+
+private theorem pair_yes {n : ℕ} {U Q A : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {p m : Tree n} (ok : Tests U d H (.node Q p m)) (ha : Fits U d H A)
+    (hit : Q ∩ A ≠ ∅) : p.run A = A := by
+  have r := ok A ha
+  rw [Tree.run, if_neg hit] at r
+  exact r
+
+private theorem pair_no {n : ℕ} {U Q A : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {p m : Tree n} (ok : Tests U d H (.node Q p m)) (ha : Fits U d H A)
+    (miss : Q ∩ A = ∅) : m.run A = A := by
+  have r := ok A ha
+  rw [Tree.run, if_pos miss] at r
+  exact r
+
+-- If the query avoids the pair and splits the smaller family, one of its
+-- two branches must still distinguish two inputs of the original family.
+private theorem pair_room {n : ℕ} {U Q D E : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {x y : Fin n} {p m : Tree n} (hd : 0 < d) (xU : x ∈ U) (yU : y ∈ U)
+    (xy : x ≠ y) (xQ : x ∉ Q) (yQ : y ∉ Q) (ok : Tests U d ({x,y} :: H) (.node Q p m))
+    (hD : Fits (U.erase x) (d-1) H D) (hit : Q ∩ D ≠ ∅)
+    (hE : Fits (U.erase x) (d-1) H E) (miss : Q ∩ E = ∅) :
+    0 < max p.depth m.depth := by
+  have xD := (subset_erase.mp hD.1).2
+  have xE := (subset_erase.mp hE.1).2
+  by_cases yE : y ∈ E
+  · -- Move the new mark to a tested element of D. This gives another hit.
+    obtain ⟨z,hz⟩ := nonempty_of_ne_empty hit
+    obtain ⟨zQ,zD⟩ := mem_inter.mp hz
+    have zU : z ∈ U := (subset_erase.mp hD.1).1 zD
+    have zE := disjoint_left.mp (disjoint_iff_inter_eq_empty.mpr miss) zQ
+    have xz : x ≠ z := by intro e; apply xQ; rwa [e]
+    have rx := pair_yes ok (pair_extend hd hD xU xD (Or.inl rfl))
+      (Nonempty.ne_empty ⟨z,mem_inter.mpr ⟨zQ, mem_insert_of_mem zD⟩⟩)
+    have rz := pair_yes ok (pair_extend hd hE zU zE (Or.inr (Or.inr yE)))
+      (Nonempty.ne_empty ⟨z,mem_inter.mpr ⟨zQ, mem_insert_self _ _⟩⟩)
+    have hp := pair_depth_pos (mem_insert_self x D) (by simp [xz, xE]) rx rz
+    omega
+  · -- Mark x or y. Both extensions are misses.
+    have dis := disjoint_iff_inter_eq_empty.mpr miss
+    have rx := pair_no ok (pair_extend hd hE xU xE (Or.inl rfl))
+      (disjoint_iff_inter_eq_empty.mp (disjoint_insert_right.mpr ⟨xQ,dis⟩))
+    have ry := pair_no ok (pair_extend hd hE yU yE (Or.inr (Or.inl rfl)))
+      (disjoint_iff_inter_eq_empty.mp (disjoint_insert_right.mpr ⟨yQ,dis⟩))
+    have hm := pair_depth_pos (mem_insert_self x E) (by simp [xy, xE]) rx ry
+    omega
+
+-- A branch of the original tree may solve an empty family. The truncated
+-- subtraction lets the induction cover this possibility without hypotheses
+-- on the number or shape of the remaining pools.
+private theorem pair_shrink {n : ℕ} {d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} {x y : Fin n} (hd : 0 < d) (xy : x ≠ y) (xU : x ∈ U) (yU : y ∈ U)
+    (ok : Tests U d ({x,y} :: H) T) :
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth ≤ T.depth - 1 := by
+  induction T generalizing U H with
+  | leaf A =>
+    refine ⟨.leaf (A.erase x), ?_, Nat.zero_le _⟩
+    intro D hD
+    have xD := (subset_erase.mp hD.1).2
+    have r := ok _ (pair_extend hd hD xU xD (Or.inl rfl))
+    change A = insert x D at r
+    exact (congrArg (fun L : Finset (Fin n) => L.erase x) r).trans (erase_insert xD)
+  | node Q p m ihp ihm =>
+    simp only [Tree.depth, Nat.add_sub_cancel_left]
+    by_cases xQ : x ∈ Q
+    · exact ⟨pairTree x x p, pair_first hd xU yU (Or.inl rfl) xQ ok,
+        (pair_tree_depth p x x).trans (le_max_left _ _)⟩
+    by_cases yQ : y ∈ Q
+    · exact ⟨pairTree x y p, pair_first hd xU yU (Or.inr rfl) yQ ok,
+        (pair_tree_depth p x y).trans (le_max_left _ _)⟩
+    have pok : Tests U d ({x,y} :: Q :: H) p := by
+      intro D hD
+      obtain ⟨b,hit⟩ := pair_cons.mp hD
+      obtain ⟨a,pos⟩ := pair_cons.mp b
+      exact pair_yes ok (pair_cons.mpr ⟨a,hit⟩) pos
+    have mok : Tests (U \ Q) d ({x,y} :: H) m := by
+      intro D hD
+      obtain ⟨a,miss⟩ := pair_sdiff.mp hD
+      exact pair_no ok a miss
+    obtain ⟨P,cP,bP⟩ := ihp xU yU pok
+    obtain ⟨M,cM,bM⟩ := ihm (mem_sdiff.mpr ⟨xU,xQ⟩) (mem_sdiff.mpr ⟨yU,yQ⟩) mok
+    rw [← erase_sdiff_comm] at cM
+    have pos : ∀ D, Fits (U.erase x) (d-1) H D → Q ∩ D ≠ ∅ → P.run D = D :=
+      fun D h w => cP D (pair_cons.mpr ⟨h,w⟩)
+    have neg : ∀ D, Fits (U.erase x) (d-1) H D → Q ∩ D = ∅ → M.run D = D :=
+      fun D h w => cM D (pair_sdiff.mpr ⟨h,w⟩)
+    by_cases room : 0 < max p.depth m.depth
+    · refine ⟨.node Q P M, ?_, ?_⟩
+      · intro D hD
+        rw [Tree.run]
+        split
+        · exact neg _ hD ‹_›
+        · exact pos _ hD ‹_›
+      · rw [Tree.depth]
+        omega
+    -- The last test can be omitted. On the contracted family its answer
+    -- is constant, since two possible answers would force more depth.
+    by_cases hit : ∃ D, Fits (U.erase x) (d-1) H D ∧ Q ∩ D ≠ ∅
+    · obtain ⟨D,hD,qD⟩ := hit
+      refine ⟨P, ?_, by omega⟩
+      intro E hE
+      apply pos E hE
+      intro qE
+      exact room (pair_room hd xU yU xy xQ yQ ok hD qD hE qE)
+    · refine ⟨M, ?_, by omega⟩
+      intro D hD
+      apply neg D hD
+      by_contra qD
+      exact hit ⟨D,hD,qD⟩
+
+private theorem pair_cover {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (well : ∀ S ∈ H, S ⊆ U ∧ S.Nonempty) :
+    ∃ A : Finset (Fin n), A ⊆ U ∧ A.card ≤ H.length ∧ Hits H A := by
+  induction H with
+  | nil => exact ⟨∅, empty_subset _, le_rfl, by simp [Hits]⟩
+  | cons S H ih =>
+    obtain ⟨su,a,ha⟩ := well S List.mem_cons_self
+    obtain ⟨A,au,ca,hits⟩ := ih (fun Q q => well Q (List.mem_cons_of_mem _ q))
+    refine ⟨insert a A, insert_subset (su ha) au, ?_, ?_⟩
+    · exact (card_insert_le a A).trans (Nat.add_le_add_right ca 1)
+    intro Q q
+    rcases List.mem_cons.mp q with rfl | q
+    · exact ⟨a,mem_inter.mpr ⟨ha,mem_insert_self _ _⟩⟩
+    obtain ⟨b,hb⟩ := hits Q q
+    exact ⟨b,mem_inter.mpr ⟨(mem_inter.mp hb).1,mem_insert_of_mem (mem_inter.mp hb).2⟩⟩
+
+/-- Contract a positive pair that is disjoint from all remaining requirements.
+One test is saved, even for an adaptive tree with other positive pairs. -/
+theorem pair_drop {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} {x y : Fin n} (xU : x ∈ U) (yU : y ∈ U) (xy : x ≠ y)
+    (dx : ∀ S ∈ H, x ∉ S) (dy : ∀ S ∈ H, y ∉ S) (hd : H.length + 1 ≤ d)
+    (hg : d < U.card) (well : ∀ S ∈ H, S ⊆ U ∧ S.Nonempty)
+    (ok : Tests U d ({x,y} :: H) T) :
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) H T' ∧ T'.depth + 1 ≤ T.depth := by
+  have h : 0 < d := by omega
+  obtain ⟨T',ok',b⟩ := pair_shrink h xy xU yU ok
+  refine ⟨T',ok',?_⟩
+  -- Build a feasible input missing both endpoints. Inserting either one
+  -- gives two different admissible inputs, so the initial tree is not a leaf.
+  have good : ∀ S ∈ H, S ⊆ (U.erase x).erase y ∧ S.Nonempty := by
+    intro S e
+    obtain ⟨sub,ne⟩ := well S e
+    exact ⟨subset_erase.mpr ⟨subset_erase.mpr ⟨sub,dx S e⟩,dy S e⟩,ne⟩
+  obtain ⟨A,sub,sz,hits⟩ := pair_cover good
+  have cap : d-1 ≤ ((U.erase x).erase y).card := by
+    rw [card_erase_of_mem (mem_erase.mpr ⟨xy.symm,yU⟩), card_erase_of_mem xU]
+    omega
+  obtain ⟨D,ad,du,cd⟩ := exists_subsuperset_card_eq sub (by omega : A.card ≤ d-1) cap
+  obtain ⟨su,yD⟩ := subset_erase.mp du
+  have xD := (subset_erase.mp su).2
+  have hD : Fits (U.erase x) (d-1) H D := by
+    refine ⟨su,cd,?_⟩
+    intro S e
+    exact (hits S e).mono (inter_subset_inter (Subset.refl _) ad)
+  have rx := ok _ (pair_extend h hD xU xD (Or.inl rfl))
+  have ry := ok _ (pair_extend h hD yU yD (Or.inr (Or.inl rfl)))
+  have hp := pair_depth_pos (mem_insert_self x D) (by simp [xy,xD]) rx ry
+  omega
+
+end TripleBound
+
+namespace TripleBound
+
+open scoped Classical
+open Finset
+
+private noncomputable def hitFamily {n : ℕ} (U : Finset (Fin n)) (d : ℕ)
+    (H : List (Finset (Fin n))) : Finset (Finset (Fin n)) :=
+  (U.powersetCard d).filter (fun D => Hits H D)
+
+private theorem mem_hitFamily {n : ℕ} {U D : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))} :
+    D ∈ hitFamily U d H ↔ Fits U d H D := by
+  simp only [hitFamily, mem_filter, mem_powersetCard, Fits, and_assoc]
+
+private theorem hits_cons_iff {n : ℕ} {S D : Finset (Fin n)} {H : List (Finset (Fin n))} :
+    Hits (S :: H) D ↔ (S ∩ D).Nonempty ∧ Hits H D := by
+  simp [Hits]
+
+/-- When the first triple trades x for a label absent from all later triples,
+the number of hitting sets cannot increase. On the difference of the two
+families, replace y by x. This preserves every later hit and is reversible. -/
+private theorem trade_label {n : ℕ} {U S : Finset (Fin n)} {d : ℕ} {H : List (Finset (Fin n))}
+    {x y : Fin n} (hx : x ∈ S) (hs : S ⊆ U) (hy : y ∉ S)
+    (fresh : ∀ T ∈ H, y ∉ T) :
+    (hitFamily U d (insert y (S.erase x) :: H)).card ≤
+      (hitFamily U d (S :: H)).card := by
+  let T := insert y (S.erase x)
+  let A := hitFamily U d (T :: H)
+  let B := hitFamily U d (S :: H)
+  have info : ∀ D ∈ A \ B, Fits U d H D ∧ y ∈ D ∧ Disjoint S D := by
+    intro D hD
+    obtain ⟨hA, hB⟩ := mem_sdiff.mp hD
+    obtain ⟨hsub, hcard, hh⟩ := mem_hitFamily.mp hA
+    obtain ⟨hit, hrest⟩ := hits_cons_iff.mp hh
+    have hdis : Disjoint S D := by
+      refine disjoint_left.mpr ?_
+      intro z hz hzD
+      exact hB (mem_hitFamily.mpr ⟨hsub, hcard,
+        hits_cons_iff.mpr ⟨⟨z, mem_inter.mpr ⟨hz, hzD⟩⟩, hrest⟩⟩)
+    refine ⟨⟨hsub, hcard, hrest⟩, ?_, hdis⟩
+    obtain ⟨z, hz⟩ := hit
+    obtain ⟨hzT, hzD⟩ := mem_inter.mp hz
+    rcases mem_insert.mp hzT with hzy | he
+    · exact hzy ▸ hzD
+    · exact False.elim (disjoint_left.mp hdis (mem_erase.mp he).2 hzD)
+  have undo : ∀ D ∈ A \ B, insert y ((insert x (D.erase y)).erase x) = D := by
+    intro D hD
+    obtain ⟨_, hyD, hdis⟩ := info D hD
+    have hn := notMem_mono (erase_subset y D) (disjoint_left.mp hdis hx)
+    rw [erase_insert hn, insert_erase hyD]
+  have diff : (A \ B).card ≤ (B \ A).card := by
+    refine card_le_card_of_injOn (fun D => insert x (D.erase y)) ?_ ?_
+    · intro D hD
+      obtain ⟨⟨hsub, hcard, hrest⟩, hyD, hdis⟩ := info D hD
+      refine mem_sdiff.mpr ⟨mem_hitFamily.mpr ⟨?_, ?_, hits_cons_iff.mpr ⟨?_, ?_⟩⟩, ?_⟩
+      · exact insert_subset (hs hx) ((erase_subset y D).trans hsub)
+      · have hn := notMem_mono (erase_subset y D) (disjoint_left.mp hdis hx)
+        rw [card_insert_of_notMem hn, card_erase_add_one hyD, hcard]
+      · exact ⟨x, mem_inter.mpr ⟨hx, mem_insert_self _ _⟩⟩
+      · intro R hR
+        obtain ⟨z, hz⟩ := hrest R hR
+        obtain ⟨hzR, hzD⟩ := mem_inter.mp hz
+        have hne : z ≠ y := fun e => fresh R hR (e ▸ hzR)
+        exact ⟨z, mem_inter.mpr ⟨hzR, mem_insert_of_mem (mem_erase.mpr ⟨hne, hzD⟩)⟩⟩
+      · intro hA
+        obtain ⟨z, hz⟩ := (hits_cons_iff.mp (mem_hitFamily.mp hA).2.2).1
+        obtain ⟨hzT, hzE⟩ := mem_inter.mp hz
+        rcases mem_insert.mp hzT with hzy | he
+        · subst z
+          rcases mem_insert.mp hzE with hyx | he'
+          · exact hy (hyx.symm ▸ hx)
+          · exact notMem_erase _ _ he'
+        · obtain ⟨hzx, hzS⟩ := mem_erase.mp he
+          rcases mem_insert.mp hzE with heq | he'
+          · exact hzx heq
+          · exact disjoint_left.mp hdis hzS (mem_erase.mp he').2
+    · intro D hD E hE eq
+      exact (undo D hD).symm.trans
+        ((congrArg (fun F : Finset (Fin n) => insert y (F.erase x)) eq).trans (undo E hE))
+  have hA := card_sdiff_add_card_inter A B
+  have hB := card_sdiff_add_card_inter B A
+  rw [inter_comm B A] at hB
+  change A.card ≤ B.card
+  omega
+
+private theorem cover_triples {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (legal : Legal U H) : ∃ W : Finset (Fin n), W.card ≤ 3 * H.length ∧ ∀ T ∈ H, T ⊆ W := by
+  induction H with
+  | nil => exact ⟨∅, by simp⟩
+  | cons S H ih =>
+    obtain ⟨W, bound, cover⟩ := ih (fun T hT => legal T (List.mem_cons_of_mem S hT))
+    refine ⟨S ∪ W, ?_, ?_⟩
+    · have hs := (legal S (List.mem_cons_self)).2
+      have hu := card_union_le S W
+      rw [List.length_cons]
+      omega
+    · intro T hT
+      rcases List.mem_cons.mp hT with rfl | ht
+      · exact subset_union_left
+      · exact (cover T ht).trans subset_union_right
+
+/-- Repeat the exchange until a triple is isolated from the tail. -/
+private theorem isolate_triple {n : ℕ} {U S W : Finset (Fin n)} {d : ℕ}
+    {H : List (Finset (Fin n))} (hs : S ⊆ U) (hc : S.card = 3)
+    (cover : ∀ T ∈ H, T ⊆ W) (room : 3 + W.card ≤ U.card)
+    (k : ℕ) (bound : (S ∩ W).card ≤ k) :
+    ∃ P : Finset (Fin n), P ⊆ U ∧ P.card = 3 ∧ Disjoint P W ∧
+      (hitFamily U d (P :: H)).card ≤ (hitFamily U d (S :: H)).card := by
+  induction k using Nat.strong_induction_on generalizing S with
+  | h k ih =>
+    by_cases hzero : (S ∩ W).card = 0
+    · exact ⟨S, hs, hc, disjoint_iff_inter_eq_empty.mpr (card_eq_zero.mp hzero), le_rfl⟩
+    obtain ⟨x, hx⟩ := card_pos.mp (Nat.pos_of_ne_zero hzero)
+    have hu := card_union_add_card_inter S W
+    have hlt : (S ∪ W).card < U.card := by omega
+    obtain ⟨y, hyU, hy⟩ := exists_mem_notMem_of_card_lt_card hlt
+    have hyS : y ∉ S := fun h => hy (mem_union_left _ h)
+    have hyW : y ∉ W := fun h => hy (mem_union_right _ h)
+    have hxS := (mem_inter.mp hx).1
+    let T := insert y (S.erase x)
+    have hTU : T ⊆ U := insert_subset hyU ((erase_subset x S).trans hs)
+    have hTc : T.card = 3 := by
+      have hy' := notMem_mono (erase_subset x S) hyS
+      dsimp [T]
+      rw [card_insert_of_notMem hy', card_erase_add_one hxS, hc]
+    have hTW : T ∩ W = (S ∩ W).erase x := by
+      ext z
+      by_cases hzy : z = y
+      · subst z
+        simp [hyW]
+      · simp [T, hzy, and_assoc]
+    have dec : (T ∩ W).card < k := by
+      rw [hTW]
+      have he := card_erase_add_one hx
+      omega
+    obtain ⟨P, hP, hp, dis, small⟩ := ih _ dec hTU hTc le_rfl
+    refine ⟨P, hP, hp, dis, small.trans ?_⟩
+    exact trade_label hxS hs hyS (fun R hR => notMem_mono (cover R hR) hyW)
+
+/-- Sum a uniform lower bound on distinct fibers of a map. -/
+private theorem sum_hit_fibers {α β : Type} [DecidableEq α] {A : Finset α} {B : Finset β}
+    (p : β → α) {k : ℕ}
+    (lower : ∀ a ∈ A, k ≤ (B.filter (fun b => p b = a)).card) :
+    A.card * k ≤ B.card := by
+  induction A using Finset.induction_on generalizing B with
+  | empty => simp
+  | @insert a A ha ih =>
+    rw [card_insert_of_notMem ha, Nat.add_mul, one_mul, Nat.add_comm,
+      ← card_filter_add_card_filter_not (s := B) (fun b => p b = a)]
+    refine Nat.add_le_add (lower a (mem_insert_self _ _)) (ih ?_)
+    intro t ht
+    refine (lower t (mem_insert_of_mem ht)).trans (card_le_card ?_)
+    intro b hb
+    obtain ⟨hbB, hbt⟩ := mem_filter.mp hb
+    refine mem_filter.mpr ⟨mem_filter.mpr ⟨hbB, ?_⟩, hbt⟩
+    exact fun hba => ha ((hbt.symm.trans hba) ▸ ht)
+
+/-- A nonempty k-subset of the isolated triple can be adjoined independently
+to each hitting set for the remaining triples. The two parts are recovered
+by intersection and set difference. -/
+private theorem lift_slice {n : ℕ} {U P : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (hp : P ⊆ U) {k : ℕ} (hk : 0 < k) (r : ℕ) :
+    P.card.choose k * (hitFamily (U \ P) r H).card ≤
+      ((hitFamily U (k + r) (P :: H)).filter (fun D => (P ∩ D).card = k)).card := by
+  rw [← card_powersetCard]
+  apply sum_hit_fibers (fun D => P ∩ D)
+  intro X hx
+  obtain ⟨hXP, hXc⟩ := mem_powersetCard.mp hx
+  have parts : ∀ D ∈ hitFamily (U \ P) r H,
+      P ∩ (X ∪ D) = X ∧ (X ∪ D) \ P = D := by
+    intro D hD
+    have hd := (subset_sdiff.mp (mem_hitFamily.mp hD).1).2
+    constructor
+    · rw [inter_union_distrib_left, inter_eq_right.mpr hXP,
+        disjoint_iff_inter_eq_empty.mp hd.symm, union_empty]
+    · rw [union_sdiff_distrib, sdiff_eq_empty_iff_subset.mpr hXP, empty_union,
+        sdiff_eq_self_of_disjoint hd]
+  refine card_le_card_of_injOn (fun D => X ∪ D) ?_ ?_
+  · intro D hD
+    obtain ⟨hsub, hcard, hrest⟩ := mem_hitFamily.mp hD
+    obtain ⟨hDU, hd⟩ := subset_sdiff.mp hsub
+    have hsplit := (parts D hD).1
+    refine mem_filter.mpr ⟨mem_filter.mpr ⟨mem_hitFamily.mpr ⟨union_subset (hXP.trans hp) hDU,
+      ?_, hits_cons_iff.mpr ⟨?_, ?_⟩⟩, ?_⟩, hsplit⟩
+    · rw [card_union_of_disjoint (disjoint_of_subset_left hXP hd.symm), hXc, hcard]
+    · rw [hsplit]
+      exact card_pos.mp (hXc.symm ▸ hk)
+    · intro T hT
+      obtain ⟨z, hz⟩ := hrest T hT
+      obtain ⟨hzT, hzD⟩ := mem_inter.mp hz
+      exact ⟨z, mem_inter.mpr ⟨hzT, mem_union_right _ hzD⟩⟩
+    · rw [hsplit, hXc]
+  · intro D hD E hE eq
+    exact (parts D hD).2.symm.trans
+      ((congrArg (fun F : Finset (Fin n) => F \ P) eq).trans (parts E hE).2)
+
+private theorem two_slices {n : ℕ} {P : Finset (Fin n)} {F : Finset (Finset (Fin n))} :
+    (F.filter (fun D => (P ∩ D).card = 1)).card +
+      (F.filter (fun D => (P ∩ D).card = 2)).card ≤ F.card := by
+  have dis : Disjoint (F.filter (fun D => (P ∩ D).card = 1))
+      (F.filter (fun D => (P ∩ D).card = 2)) := by
+    refine disjoint_left.mpr ?_
+    intro D h1 h2
+    have h := (mem_filter.mp h1).2.symm.trans (mem_filter.mp h2).2
+    exact (by decide : (1 : ℕ) ≠ 2) h
+  rw [← card_union_of_disjoint dis]
+  exact card_le_card (union_subset (filter_subset _ _) (filter_subset _ _))
+
+private theorem three_slices {n : ℕ} {P : Finset (Fin n)} {F : Finset (Finset (Fin n))} :
+    (F.filter (fun D => (P ∩ D).card = 1)).card +
+      (F.filter (fun D => (P ∩ D).card = 2)).card +
+      (F.filter (fun D => (P ∩ D).card = 3)).card ≤ F.card := by
+  let A := F.filter (fun D => (P ∩ D).card = 3)
+  have lower : ∀ k : ℕ, k < 3 → (F.filter (fun D => (P ∩ D).card = k)).card ≤
+      ((F \ A).filter (fun D => (P ∩ D).card = k)).card := by
+    intro k hk
+    apply card_le_card
+    intro D hd
+    obtain ⟨mem,h⟩ := mem_filter.mp hd
+    refine mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem, ?_⟩,h⟩
+    intro ha
+    have eq := (mem_filter.mp ha).2
+    omega
+  refine le_trans (Nat.add_le_add_right
+    ((Nat.add_le_add (lower 1 (by decide)) (lower 2 (by decide))).trans two_slices) _) ?_
+  exact (card_sdiff_add_card_eq_card (filter_subset _ _)).le
+
+/-- Disjoint triples with r marks in excess of one per triple and m labels
+left after subtracting two per triple. The three terms distinguish whether
+a designated triple contains one, two, or three marks. -/
+def volume : ℕ → ℕ → ℕ → ℕ
+  | 0, m, r => Nat.choose m r
+  | t+1, m, r => 3 * volume t (m-1) r +
+      (if 1 ≤ r then 3 * volume t (m-1) (r-1) else 0) +
+      (if 2 ≤ r then volume t (m-1) (r-2) else 0)
+
+theorem volume_ge {m t : ℕ} (room : t ≤ m) (r : ℕ) :
+    3^t * Nat.choose m r ≤ volume t m r := by
+  induction t generalizing m r with
+  | zero => simp [volume]
+  | succ t ih =>
+    cases m with
+    | zero => omega
+    | succ m =>
+      have ok : t ≤ m := by omega
+      rw [volume, Nat.succ_sub_one, Nat.pow_succ, Nat.mul_comm _ 3, Nat.mul_assoc]
+      apply le_trans _ (Nat.le_add_right _ _)
+      cases r with
+      | zero =>
+        simp only [Nat.choose_zero_right, show ¬ (1 ≤ (0:ℕ)) by decide, ↓reduceIte, Nat.add_zero]
+        simpa only [Nat.choose_zero_right] using Nat.mul_le_mul_left 3 (ih ok 0)
+      | succ r =>
+        rw [Nat.choose_succ_succ', if_pos (show 1 ≤ r.succ by omega), Nat.succ_sub_one,
+          Nat.add_comm (m.choose r) (m.choose r.succ), Nat.mul_add, Nat.mul_add]
+        exact Nat.add_le_add (Nat.mul_le_mul_left _ (ih ok _)) (Nat.mul_le_mul_left _ (ih ok _))
+
+private theorem peel_triple {n : ℕ} {U P : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (hp : P ⊆ U) (hc : P.card = 3) (room : 3 * (H.length + 1) ≤ U.card)
+    (tail : ∀ e : ℕ, volume H.length ((U \ P).card - 2 * H.length) e ≤
+      (hitFamily (U \ P) (H.length + e) H).card) (e : ℕ) :
+    volume (H.length + 1) (U.card - 2 * (H.length + 1)) e ≤
+      (hitFamily U (H.length + 1 + e) (P :: H)).card := by
+  let m := (U \ P).card - 2 * H.length
+  have hm : U.card - 2 * (H.length + 1) - 1 = m := by
+    have hu := card_sdiff_of_subset hp
+    dsimp [m]
+    omega
+  let F := hitFamily U (H.length + 1 + e) (P :: H)
+  have step (k r : ℕ) (hk : 0 < k) (eq : k + r = 1 + e) :
+      (3 : ℕ).choose k * volume H.length m r ≤
+        (F.filter (fun D => (P ∩ D).card = k)).card := by
+    have h := lift_slice (H := H) hp hk (H.length + r)
+    rw [hc, show k + (H.length + r) = H.length + 1 + e by omega] at h
+    exact (Nat.mul_le_mul_left _ (tail r)).trans h
+  rw [volume,hm]
+  refine le_trans ?_ (three_slices (P := P))
+  apply Nat.add_le_add
+  · apply Nat.add_le_add
+    · exact step 1 e (by decide) rfl
+    · split
+      · exact step 2 (e-1) (by decide) (by omega)
+      · exact Nat.zero_le _
+  · split
+    · simpa only [show Nat.choose 3 3 = 1 by decide, Nat.one_mul] using
+        step 3 (e-2) (by decide) (by omega)
+    · exact Nat.zero_le _
+
+theorem count_excess {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (legal : Legal U H) (room : 3 * H.length ≤ U.card) (e : ℕ) :
+    volume H.length (U.card - 2 * H.length) e ≤
+      (hitFamily U (H.length + e) H).card := by
+  induction H generalizing U e with
+  | nil => simp [volume, hitFamily, Hits, card_powersetCard]
+  | cons S H ih =>
+    rw [List.length_cons] at room ⊢
+    obtain ⟨hs, hc⟩ := legal S List.mem_cons_self
+    have rest : Legal U H := fun T hT => legal T (List.mem_cons_of_mem S hT)
+    obtain ⟨W, bound, cover⟩ := cover_triples rest
+    obtain ⟨P, hp, h3, dis, small⟩ :=
+      isolate_triple (d := H.length + 1 + e) hs hc cover (by omega)
+        (S ∩ W).card le_rfl
+    have tail : Legal (U \ P) H := by
+      intro T hT
+      exact ⟨subset_sdiff.mpr ⟨(rest T hT).1,
+        disjoint_of_subset_left (cover T hT) dis.symm⟩, (rest T hT).2⟩
+    have space : 3 * H.length ≤ (U \ P).card := by
+      rw [card_sdiff_of_subset hp, h3]
+      omega
+    exact (peel_triple hp h3 room (ih tail space) e).trans small
+
+/-- A list of triples has at least as many hitting sets as the contribution
+from taking one or two points per triple in the disjoint case. -/
+theorem count_bound {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (legal : Legal U H) (room : 3 * H.length ≤ U.card) (marks : H.length ≤ d)
+    (_zeros : d + H.length ≤ U.card) :
+    3 ^ H.length * Nat.choose (U.card - 2 * H.length) (d - H.length) ≤
+      ((U.powersetCard d).filter (fun D => Hits H D)).card := by
+  -- The excess-size recursion also applies when the binomial coefficient vanishes.
+  have h := count_excess legal room (d - H.length)
+  rw [Nat.add_sub_of_le marks] at h
+  exact (volume_ge (by omega : H.length ≤ U.card - 2 * H.length) _).trans h
+
+end TripleBound
+
+namespace TripleBound
+
+/-- The five endpoint cases needing the extra margin lie in this small
+    region. It is enough to count them with the weaker right hand side
+    because the stronger premise in Short applies precisely there. -/
+def credit (r m t : ℕ) : ℕ :=
+  if m ≤ 36 ∧ t ≤ 1 ∧ r+20 ≤ m ∧ r+t ≤ 10 ∧ (r+20 < m ∨ r+t ≤ 8) then 62 else 59
+
+/- At the boundary r = ⌊2m / 7⌋. A 224-step block and the two-triple
+   step both transport a bound once the smaller case has credit 59.
+   We include the extra base cases to ensure this. -/
+private def stopCheck (m t : ℕ) : Bool :=
+  let r := 2 * m / 7
+  let w := 69 * r + 11 * m + 48 * t
+  decide (w ≤ credit r m t ∨ 2 ^ ((w - credit r m t - 1) / 32) < 3 ^ t * Nat.fast_choose (m + r) r)
+
+private theorem stopChecks :
+    (List.range 4).all (fun t => (List.range 261).all (fun m => stopCheck m t)) = true := by
+  decide +kernel
+
+private theorem stopSmall {r m t h : ℕ} (hm : m < 261) (ht : t < 4)
+    (a : 7*r ≤ 2*m) (b : 2*m ≤ 7*r + 6)
+    (c : 3^t * Nat.choose (m+r) r ≤ 2^h) :
+    69*r + 11*m + 48*t ≤ 32*h + credit r m t := by
+  have chk := List.all_eq_true.mp stopChecks t (List.mem_range.mpr ht)
+  have check := List.all_eq_true.mp chk m (List.mem_range.mpr hm)
+  unfold stopCheck at check
+  dsimp only at check
+  rw [← Nat.choose_eq_fast_choose, show 2 * m / 7 = r by omega] at check
+  rcases of_decide_eq_true check with ok | bad
+  · omega
+  · by_contra hn
+    exact (Nat.not_lt_of_ge (c.trans (Nat.pow_le_pow_right (by decide)
+      (show h ≤ (69 * r + 11 * m + 48 * t - credit r m t - 1) / 32 by omega)))) bad
+
+private theorem stripPow {k x h : ℕ} (pos : 0 < x) (le : 2^k * x ≤ 2^h) :
+    k ≤ h ∧ x ≤ 2^(h-k) := by
+  have kh : k ≤ h := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp <|
+    calc
+      2 ^ k = 2 ^ k * 1 := (Nat.mul_one _).symm
+      _ ≤ 2 ^ k * x := Nat.mul_le_mul_left _ pos
+      _ ≤ 2 ^ h := le
+  refine ⟨kh, ?_⟩
+  apply Nat.le_of_mul_le_mul_left (c := 2^k) _ (Nat.pow_pos (by decide))
+  rw [← Nat.pow_add, Nat.add_sub_of_le kh]
+  exact le
+
+private theorem stopBlock : 2^215 ≤ Nat.choose 288 64 := by
+  rw [Nat.choose_eq_fast_choose]
+  decide +kernel
+
+private theorem stopGrowth (m r : ℕ) :
+    2^215 * Nat.choose (m+r) r ≤ Nat.choose (m+r+288) (r+64) := by
+  calc
+    2^215 * Nat.choose (m+r) r ≤ Nat.choose 288 64 * Nat.choose (m+r) r :=
+      Nat.mul_le_mul_right _ stopBlock
+    _ = Nat.choose (m+r) r * Nat.choose 288 64 := Nat.mul_comm _ _
+    _ ≤ Nat.choose (m+r+288) (r+64) := by
+      rw [Nat.add_choose_eq (m+r) 288]
+      exact Finset.single_le_sum (f := fun ij : ℕ × ℕ =>
+        Nat.choose (m+r) ij.1 * Nat.choose 288 ij.2)
+        (fun _ _ => Nat.zero_le _) (a := (r,64)) (Finset.mem_antidiagonal.mpr rfl)
+
+/-- At the stopping boundary, the number of hypotheses forces the
+    required potential bound. Two further triples multiply the count by
+    at least 2³. Vandermonde gives a factor of at least 2²¹⁵ for each
+    additional block of 224 negatives and 64 positives. -/
+theorem binom_stop {r m t h : ℕ} (a : 7*r ≤ 2*m) (b : 2*m ≤ 7*r + 6)
+    (c : 3^t * Nat.choose (m+r) r ≤ 2^h) :
+    69*r + 11*m + 48*t ≤ 32*h + credit r m t := by
+  induction h using Nat.strong_induction_on generalizing r m t with
+  | h h ih =>
+    by_cases ht : t < 4
+    · by_cases hm : m < 261
+      · exact stopSmall hm ht a b c
+      · let u := m - 224
+        let v := r - 64
+        have hp : 0 < 3^t * Nat.choose (u+v) v :=
+          Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.choose_pos (by omega))
+        have hc : 2^215 * (3^t * Nat.choose (u+v) v) ≤ 2^h := by
+          rw [Nat.mul_left_comm]
+          apply le_trans (Nat.mul_le_mul_left _ (stopGrowth u v))
+          rw [show u+v+288 = m+r by omega, show v+64 = r by omega]
+          exact c
+        obtain ⟨hh, hc'⟩ := stripPow hp hc
+        have prev := ih (h-215) (by omega)
+          (by omega) (by omega) hc'
+        have easy : credit v u t = 59 := by
+          unfold credit
+          split <;> omega
+        rw [easy] at prev
+        have lo : 59 ≤ credit r m t := by unfold credit; split <;> omega
+        omega
+    · let w := t - 2
+      have hp : 0 < 3^w * Nat.choose (m+r) r :=
+        Nat.mul_pos (Nat.pow_pos (by decide)) (Nat.choose_pos (by omega))
+      have hc : 2^3 * (3^w * Nat.choose (m+r) r) ≤ 2^h := by
+        apply le_trans (Nat.mul_le_mul_right _ (show 2^3 ≤ 3^2 by decide))
+        rw [← Nat.mul_assoc, ← Nat.pow_add, show 2+w = t by omega]
+        exact c
+      obtain ⟨hh, hc'⟩ := stripPow hp hc
+      have prev := ih (h-3) (by omega) a b hc'
+      have easy : credit r m w = 59 := by
+        unfold credit
+        split <;> omega
+      rw [easy] at prev
+      have lo : 59 ≤ credit r m t := by unfold credit; split <;> omega
+      omega
+
+end TripleBound
+
+namespace TripleBound.Long
+
+/- Compare the counts C(9k, 2k) at successive values of k using integers. -/
+private def block (k : ℕ) := Nat.choose (9*k) (2*k)
+
+private def top (k : ℕ) := (9*k+1).ascFactorial 9
+
+private def bot (k : ℕ) := (7*k+1).ascFactorial 7 * (2*k+1).ascFactorial 2
+
+private theorem bot_pos (k : ℕ) : 0 < bot k ^ 8 :=
+  Nat.pow_pos (Nat.mul_pos (Nat.ascFactorial_pos _ _) (Nat.ascFactorial_pos _ _))
+
+private theorem block_factorials (k : ℕ) :
+    block k * (2*k).factorial * (7*k).factorial = (9*k).factorial := by
+  have eq := Nat.choose_mul_factorial_mul_factorial (show 2*k ≤ 9*k by omega)
+  rw [show 9*k-2*k = 7*k by omega] at eq
+  exact eq
+
+private theorem block_step (k : ℕ) : block (k+1) * bot k = block k * top k := by
+  apply Nat.mul_right_cancel (Nat.mul_pos (Nat.factorial_pos (2*k)) (Nat.factorial_pos (7*k)))
+  unfold bot top
+  calc
+    _ = block (k+1) * ((2*k).factorial * (2*k+1).ascFactorial 2) *
+          ((7*k).factorial * (7*k+1).ascFactorial 7) := by ac_rfl
+    _ = (9*(k+1)).factorial := by
+      rw [Nat.factorial_mul_ascFactorial, Nat.factorial_mul_ascFactorial,
+        ← Nat.mul_succ, ← Nat.mul_succ, block_factorials]
+    _ = (9*k).factorial * (9*k+1).ascFactorial 9 := by
+      rw [Nat.factorial_mul_ascFactorial, Nat.mul_succ]
+    _ = _ := by rw [← block_factorials]; ac_rfl
+
+private theorem top_factors (k : ℕ) : top k =
+    ((9*k+1)*(9*k+2)*(9*k+3)*(9*k+5)*(9*k+6)*(9*k+7)*(9*k+8)) *
+    ((9*k+4)*(9*k+9)) := by
+  simp only [top, Nat.ascFactorial_succ, Nat.ascFactorial_zero, Nat.mul_one,
+    Nat.add_assoc, Nat.add_zero, Nat.reduceAdd]
+  ac_rfl
+
+private theorem bot_factors (k : ℕ) : bot k =
+    ((7*k+1)*(7*k+2)*(7*k+3)*(7*k+4)*(7*k+5)*(7*k+6)*(7*k+7)) *
+    ((2*k+1)*(2*k+2)) := by
+  simp only [bot, Nat.ascFactorial_succ, Nat.ascFactorial_zero, Nat.mul_one,
+    Nat.add_assoc, Nat.add_zero, Nat.reduceAdd]
+  ac_rfl
+
+private theorem cross_mul {a b c d e f g i : ℕ} (h : a*d ≤ c*b) (h' : e*i ≤ g*f) :
+    (a*e)*(d*i) ≤ (c*g)*(b*f) := by
+  rw [Nat.mul_mul_mul_comm a, Nat.mul_mul_mul_comm c]
+  exact Nat.mul_le_mul h h'
+
+private theorem cross_linear {k l a b c d : ℕ} (h : k ≤ l) (co : c*b ≤ a*d) :
+    (a*k+b)*(c*l+d) ≤ (a*l+b)*(c*k+d) := by
+  obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le h
+  calc
+    _ = ((a*k+b)*(c*k+d) + a*k*c*u) + c*b*u := by ring
+    _ ≤ ((a*k+b)*(c*k+d) + a*k*c*u) + a*d*u :=
+      Nat.add_le_add_left (Nat.mul_le_mul_right _ co) _
+    _ = _ := by ring
+
+/-- The offsets 4 and 9 are paired with the two factors from (2k)!.
+    Each of the nine resulting ratios is nondecreasing. -/
+private theorem ratio_mono {k l : ℕ} (h : k ≤ l) :
+    top k ^ 8 * bot l ^ 8 ≤ top l ^ 8 * bot k ^ 8 := by
+  rw [← Nat.mul_pow, ← Nat.mul_pow]
+  apply Nat.pow_le_pow_left
+  rw [top_factors, top_factors, bot_factors, bot_factors]
+  repeat' apply cross_mul
+  all_goals exact cross_linear h (by decide)
+
+private theorem edge_below : top 253 ^ 8 ≤ 2^55 * bot 253 ^ 8 := by decide +kernel
+
+private theorem edge_above : 2^55 * bot 254 ^ 8 ≤ top 254 ^ 8 := by decide +kernel
+
+private theorem ratio_below {k : ℕ} (h : k < 254) : top k ^ 8 ≤ 2^55 * bot k ^ 8 := by
+  apply Nat.le_of_mul_le_mul_right _ (bot_pos 253)
+  calc
+    _ ≤ top 253 ^ 8 * bot k ^ 8 := ratio_mono (by omega)
+    _ ≤ 2^55 * bot 253 ^ 8 * bot k ^ 8 := Nat.mul_le_mul_right _ edge_below
+    _ = _ := Nat.mul_right_comm _ _ _
+
+private theorem ratio_above {k : ℕ} (h : 254 ≤ k) : 2^55 * bot k ^ 8 ≤ top k ^ 8 := by
+  apply Nat.le_of_mul_le_mul_right _ (bot_pos 254)
+  calc
+    _ = 2^55 * bot 254 ^ 8 * bot k ^ 8 := Nat.mul_right_comm _ _ _
+    _ ≤ top 254 ^ 8 * bot k ^ 8 := Nat.mul_le_mul_right _ edge_above
+    _ ≤ _ := ratio_mono h
+
+private theorem block_pow (k : ℕ) : block (k+1)^8 * bot k^8 = top k^8 * block k^8 := by
+  calc
+    _ = (block (k+1) * bot k)^8 := (Nat.mul_pow _ _ _).symm
+    _ = (block k * top k)^8 := congrArg (fun n : ℕ => n^8) (block_step k)
+    _ = block k^8 * top k^8 := Nat.mul_pow _ _ _
+    _ = _ := Nat.mul_comm _ _
+
+private theorem below_turn {k : ℕ} (h : k < 254) :
+    block (k+1) ^ 8 ≤ 2^55 * block k ^ 8 := by
+  apply Nat.le_of_mul_le_mul_right _ (bot_pos k)
+  calc
+    _ = top k ^ 8 * block k ^ 8 := block_pow k
+    _ ≤ 2^55 * bot k ^ 8 * block k ^ 8 := Nat.mul_le_mul_right _ (ratio_below h)
+    _ = _ := Nat.mul_right_comm _ _ _
+
+private theorem above_turn {k : ℕ} (h : 254 ≤ k) :
+    2^55 * block k ^ 8 ≤ block (k+1) ^ 8 := by
+  apply Nat.le_of_mul_le_mul_right _ (bot_pos k)
+  calc
+    _ = 2^55 * bot k ^ 8 * block k ^ 8 := Nat.mul_right_comm _ _ _
+    _ ≤ top k ^ 8 * block k ^ 8 := Nat.mul_le_mul_right _ (ratio_above h)
+    _ = _ := (block_pow k).symm
+
+/-- The normalized count has its minimum at k = 254. Keeping the factor
+    of three allows a sharper estimate for every residue modulo seven. -/
+private def BlockBound (k : ℕ) := 3 * 2^(55*k) ≤ 2^41 * block k ^ 8
+
+private theorem block_fast (k : ℕ) :
+    3 * 2^(55*k) ≤ 2^41 * Nat.fast_choose (9*k) (2*k) ^ 8 → BlockBound k := by
+  unfold BlockBound block
+  rw [Nat.choose_eq_fast_choose]
+  exact id
+
+private theorem turn_bound : BlockBound 254 :=
+  block_fast 254 (by decide +kernel)
+
+private theorem descend {k : ℕ} (h : k < 254) (next : BlockBound (k+1)) :
+    BlockBound k := by
+  unfold BlockBound at *
+  rw [Nat.mul_succ, Nat.pow_add, ← Nat.mul_assoc] at next
+  apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos (by decide : 0 < 2) (n := 55))
+  calc
+    _ ≤ 2^41 * block (k+1) ^ 8 := next
+    _ ≤ 2^41 * (2^55 * block k ^ 8) := Nat.mul_le_mul_left _ (below_turn h)
+    _ = _ := by ac_rfl
+
+private theorem ascend {k : ℕ} (h : 254 ≤ k) (prev : BlockBound k) :
+    BlockBound (k+1) := by
+  unfold BlockBound at *
+  rw [Nat.mul_succ, Nat.pow_add, ← Nat.mul_assoc]
+  calc
+    _ ≤ 2^41 * block k ^ 8 * 2^55 := Nat.mul_le_mul_right _ prev
+    _ = 2^41 * (2^55 * block k ^ 8) := by ac_rfl
+    _ ≤ _ := Nat.mul_le_mul_left _ (above_turn h)
+
+private theorem all_blocks (k : ℕ) : BlockBound k := by
+  rcases le_total k 254 with h | h
+  · exact Nat.decreasingInduction (motive := fun i _ => BlockBound i)
+      (fun _ hi => descend hi) turn_bound h
+  · exact Nat.le_induction (P := fun i _ => BlockBound i)
+      turn_bound (fun _ hi => ascend hi) k h
+
+/-- For k ≥ 42, adding each of up to six negatives increases the count
+    by at least 32/25. -/
+private theorem extra_neg {k i : ℕ} (hk : 42 ≤ k) (hi : i < 7) :
+    32^i * block k ≤ 25^i * Nat.choose (9*k+i) (2*k) := by
+  induction i with
+  | zero => simp [block]
+  | succ i ih =>
+    have hprev := ih (by omega)
+    let n := 9*k+i
+    have cmp : 32 * (n+1-2*k) ≤ 25 * (n+1) := by omega
+    have part : 32 * Nat.choose n (2*k) ≤ 25 * Nat.choose (n+1) (2*k) := by
+      apply Nat.le_of_mul_le_mul_right (c := n+1-2*k) _ (by omega)
+      calc
+        _ = 32 * (n+1-2*k) * Nat.choose n (2*k) := Nat.mul_right_comm _ _ _
+        _ ≤ 25 * (n+1) * Nat.choose n (2*k) := Nat.mul_le_mul_right _ cmp
+        _ = _ := by
+          rw [Nat.mul_assoc, Nat.mul_comm (n+1), Nat.choose_mul_succ_eq, Nat.mul_assoc]
+    rw [Nat.pow_succ, Nat.pow_succ, Nat.mul_right_comm, Nat.mul_right_comm (25^i)]
+    apply le_trans (Nat.mul_le_mul_right 32 hprev)
+    rw [Nat.mul_assoc, Nat.mul_assoc (25^i), Nat.mul_comm _ 32, Nat.mul_comm _ 25]
+    exact Nat.mul_le_mul_left _ part
+
+/-- When the residue includes another positive, its additional factor
+    is at least 9/2. -/
+private theorem extra_pos {k i j : ℕ} (hi : i < 7) (hj : j = 2*i/7) :
+    9^j * Nat.choose (9*k+i) (2*k) ≤
+      2^j * Nat.choose (9*k+i+j) (2*k+j) := by
+  rcases show j = 0 ∨ j = 1 by omega with rfl | rfl
+  · simp
+  · let n := 9*k+i
+    have cmp : 9 * (2*k+1) ≤ 2 * (n+1) := by omega
+    rw [Nat.pow_one, Nat.pow_one]
+    apply Nat.le_of_mul_le_mul_right (c := 2*k+1) _ (by omega)
+    calc
+      _ = 9 * (2*k+1) * Nat.choose n (2*k) := Nat.mul_right_comm _ _ _
+      _ ≤ 2 * (n+1) * Nat.choose n (2*k) := Nat.mul_le_mul_right _ cmp
+      _ = _ := by rw [Nat.mul_assoc, Nat.add_one_mul_choose_eq, Nat.mul_assoc]
+
+private theorem extra_bound {k i j : ℕ} (hk : 42 ≤ k) (hi : i < 7) (hj : j = 2*i/7) :
+    (32^i * 9^j) * block k ≤
+      (25^i * 2^j) * Nat.choose (9*k+i+j) (2*k+j) := by
+  calc
+    _ = (32^i * block k) * 9^j := Nat.mul_right_comm _ _ _
+    _ ≤ (25^i * Nat.choose (9*k+i) (2*k)) * 9^j :=
+      Nat.mul_le_mul_right _ (extra_neg hk hi)
+    _ = 25^i * (9^j * Nat.choose (9*k+i) (2*k)) := by
+      rw [Nat.mul_right_comm, Nat.mul_assoc]
+    _ ≤ 25^i * (2^j * Nat.choose (9*k+i+j) (2*k+j)) :=
+      Nat.mul_le_mul_left _ (extra_pos hi hj)
+    _ = _ := (Nat.mul_assoc _ _ _).symm
+
+private theorem remainder_bound {i j : ℕ} (hi : i < 7) (hj : j = 2*i/7) :
+    2 * (25^i * 2^j)^8 * 2^(17*j+3*i) < 3 * (32^i * 9^j)^8 := by
+  have cases : (List.range 7).all (fun u =>
+      let v := 2*u/7
+      decide (2 * (25^u * 2^v)^8 * 2^(17*v+3*u) < 3 * (32^u * 9^v)^8)) = true := by
+    decide +kernel
+  subst j
+  exact of_decide_eq_true (List.all_eq_true.mp cases i (List.mem_range.mpr hi))
+
+private theorem combine_estimates {A B C D X Y : ℕ} (hx : 0 < X)
+    (core : 3 * X ≤ 2^41 * C^8) (res : 2 * B^8 * Y < 3 * A^8)
+    (grow : A * C ≤ B * D) : X * Y < 2^40 * D^8 := by
+  apply Nat.lt_of_mul_lt_mul_left (a := 2 * B^8)
+  calc
+    _ = 2 * B^8 * Y * X := by ac_rfl
+    _ < 3 * A^8 * X := Nat.mul_lt_mul_of_pos_right res hx
+    _ = 3 * X * A^8 := Nat.mul_right_comm _ _ _
+    _ ≤ 2^41 * C^8 * A^8 := Nat.mul_le_mul_right _ core
+    _ = 2^41 * (A * C)^8 := by rw [Nat.mul_pow, Nat.mul_comm (A^8), Nat.mul_assoc]
+    _ ≤ 2^41 * (B * D)^8 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left grow _)
+    _ = _ := by
+      rw [Nat.mul_pow, show (2:ℕ)^41 = 2 * 2^40 by decide]
+      exact Nat.mul_mul_mul_comm _ _ _ _
+
+private theorem small_population {m r : ℕ} (hm : m < 294) (hr : r = 2*m/7) :
+    2^(17*r+3*m) < 2^40 * (Nat.choose (m+r) r)^8 := by
+  have cases : (List.range 294).all (fun n =>
+      let s := 2*n/7
+      decide (2^(17*s+3*n) < 2^40 * Nat.fast_choose (n+s) s ^ 8)) = true := by
+    decide +kernel
+  subst r
+  rw [Nat.choose_eq_fast_choose]
+  exact of_decide_eq_true (List.all_eq_true.mp cases m (List.mem_range.mpr hm))
+
+private theorem population_bound {r m : ℕ} (a : 7*r ≤ 2*m) (b : 2*m ≤ 7*r + 6) :
+    2^(17*r+3*m) < 2^40 * (Nat.choose (m+r) r)^8 := by
+  by_cases hm : m < 294
+  · exact small_population hm (by omega)
+  let k := m / 7
+  let i := m % 7
+  let j := 2*i / 7
+  have hi : i < 7 := Nat.mod_lt _ (by decide)
+  have hk : 42 ≤ k := by omega
+  have grow : (32^i * 9^j) * block k ≤ (25^i * 2^j) * Nat.choose (m+r) r := by
+    rw [show m+r = 9*k+i+j by omega, show r = 2*k+j by omega]
+    exact extra_bound hk hi rfl
+  have hb : 3 * 2^(55*k) ≤ 2^41 * block k^8 := all_blocks k
+  rw [show 17*r+3*m = 55*k + (17*j+3*i) by omega, Nat.pow_add]
+  exact combine_estimates (Nat.pow_pos (by decide)) hb (remainder_bound hi rfl) grow
+
+/-- The integer rounding of the stopping inequality saves one unit. -/
+theorem binom_long_sharp {r m t h : ℕ} (a : 7*r ≤ 2*m) (b : 2*m ≤ 7*r + 6)
+    (c : 3^t * Nat.choose (m+r) r ≤ 2^h) :
+    17*r + 3*m + 12*t ≤ 8*h + 39 := by
+  have triples : 2^(12*t) ≤ (3^t)^8 := by
+    rw [Nat.pow_mul 2 12 t, Nat.pow_right_comm 3 t 8]
+    exact Nat.pow_le_pow_left (show 2^12 ≤ 3^8 by decide) t
+  suffices 17*r + 3*m + 12*t < 8*h + 40 by omega
+  apply (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp
+  calc
+    _ = 2^(17*r+3*m) * 2^(12*t) := Nat.pow_add _ _ _
+    _ < 2^40 * (Nat.choose (m+r) r)^8 * (3^t)^8 :=
+      Nat.mul_lt_mul_of_lt_of_le (population_bound a b) triples
+        (Nat.pow_pos (Nat.pow_pos (by decide)))
+    _ = (3^t * Nat.choose (m+r) r)^8 * 2^40 := by
+      rw [Nat.mul_pow, Nat.mul_comm (2^40 * _) ((3^t)^8), Nat.mul_comm (2^40) _,
+        ← Nat.mul_assoc]
+    _ ≤ (2^h)^8 * 2^40 := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left c _)
+    _ = 2^(8*h+40) := by rw [Nat.pow_add, Nat.pow_mul' 2 8 h]
+
+end TripleBound.Long
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open scoped Classical
+
+private def outputs {n : ℕ} : Tree n → Finset (Finset (Fin n))
+  | .leaf B => {B}
+  | .node _ p q => outputs p ∪ outputs q
+
+private theorem run_mem_outputs {n : ℕ} (T : Tree n) (D : Finset (Fin n)) :
+    T.run D ∈ outputs T := by
+  induction T with
+  | leaf B => simp [Tree.run, outputs]
+  | node S p q hp hq =>
+    rw [Tree.run, outputs, Finset.mem_union]
+    split
+    · exact Or.inr hq
+    · exact Or.inl hp
+
+private theorem outputs_card {n : ℕ} (T : Tree n) :
+    (outputs T).card ≤ 2 ^ T.depth := by
+  induction T with
+  | leaf B => simp [Tree.depth, outputs]
+  | node S p q hp hq =>
+    let k := max p.depth q.depth
+    have hp' : (outputs p).card ≤ 2 ^ k :=
+      hp.trans (Nat.pow_le_pow_right (by decide) (Nat.le_max_left _ _))
+    have hq' : (outputs q).card ≤ 2 ^ k :=
+      hq.trans (Nat.pow_le_pow_right (by decide) (Nat.le_max_right _ _))
+    rw [outputs, Tree.depth, Nat.add_comm 1, Nat.pow_succ]
+    exact (Finset.card_union_le _ _).trans (by change _ ≤ 2 ^ k * 2; omega)
+
+/-- Each compatible set appears among the leaf labels. -/
+theorem tree_count {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (ok : Tests U d H T) :
+    ((U.powersetCard d).filter (fun D => Hits H D)).card ≤ 2 ^ T.depth := by
+  apply le_trans _ (outputs_card T)
+  apply Finset.card_le_card
+  intro D hD
+  obtain ⟨hc, hits⟩ := Finset.mem_filter.mp hD
+  obtain ⟨sub, size⟩ := Finset.mem_powersetCard.mp hc
+  have h := run_mem_outputs T D
+  rw [ok D ⟨sub, size, hits⟩] at h
+  exact h
+
+private theorem triple_avoids {n : ℕ} {S U : Finset (Fin n)} (hu : S ⊆ U)
+    (hs : S.card = 3) (a : Fin n) : (S ∩ U.erase a).Nonempty := by
+  have lower : S.card - 1 ≤ (S.erase a).card := Finset.pred_card_le_card_erase
+  obtain ⟨x, hx⟩ := Finset.card_pos.mp (show 0 < (S.erase a).card by omega)
+  obtain ⟨ne, mem⟩ := Finset.mem_erase.mp hx
+  exact ⟨x, Finset.mem_inter.mpr ⟨mem, Finset.mem_erase.mpr ⟨ne, hu mem⟩⟩⟩
+
+/-- Even after omitting any specified label, one witness per triple suffices. -/
+private theorem short_witness {n : ℕ} {U : Finset (Fin n)}
+    {H : List (Finset (Fin n))} (lg : Legal U H) (a : Fin n) :
+    ∃ W ⊆ U.erase a, W.card ≤ H.length ∧ Hits H W := by
+  induction H with
+  | nil => exact ⟨∅, Finset.empty_subset _, by simp, fun _ h => nomatch h⟩
+  | cons S H ih =>
+    obtain ⟨su, sc⟩ := lg S (List.mem_cons.mpr (Or.inl rfl))
+    obtain ⟨x, hx⟩ := triple_avoids su sc a
+    obtain ⟨xs, xu⟩ := Finset.mem_inter.mp hx
+    obtain ⟨W, sub, size, hits⟩ := ih (fun E h => lg E (List.mem_cons.mpr (Or.inr h)))
+    refine ⟨insert x W, ?_, ?_, ?_⟩
+    · intro y hy
+      rcases Finset.mem_insert.mp hy with rfl | mem
+      · exact xu
+      · exact sub mem
+    · rw [List.length_cons]
+      exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ size)
+    · intro E hE
+      rcases List.mem_cons.mp hE with rfl | mem
+      · exact ⟨x, Finset.mem_inter.mpr ⟨xs, Finset.mem_insert_self _ _⟩⟩
+      · obtain ⟨y, hy⟩ := hits E mem
+        obtain ⟨ye, yw⟩ := Finset.mem_inter.mp hy
+        exact ⟨y, Finset.mem_inter.mpr ⟨ye, Finset.mem_insert_of_mem yw⟩⟩
+
+private theorem fit_avoiding {n d : ℕ} {U : Finset (Fin n)}
+    {H : List (Finset (Fin n))} (lg : Legal U H) (ht : H.length ≤ d)
+    (hg : d < U.card) (a : Fin n) : ∃ D, Fits U d H D ∧ a ∉ D := by
+  obtain ⟨W, sub, size, hits⟩ := short_witness lg a
+  have enough : d ≤ (U.erase a).card :=
+    le_trans (show d ≤ U.card - 1 by omega) Finset.pred_card_le_card_erase
+  obtain ⟨D, wd, du, dc⟩ := Finset.exists_subsuperset_card_eq sub (size.trans ht) enough
+  refine ⟨D, ⟨du.trans (Finset.erase_subset _ _), dc, ?_⟩,
+    fun h => Finset.notMem_erase a U (du h)⟩
+  intro S hS
+  obtain ⟨x, hx⟩ := hits S hS
+  obtain ⟨xs, xw⟩ := Finset.mem_inter.mp hx
+  exact ⟨x, Finset.mem_inter.mpr ⟨xs, wd xw⟩⟩
+
+theorem leaf_block {n d : ℕ} {U B : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (lg : Legal U H) (ht : H.length ≤ d) (hd : 0 < d) (hg : d < U.card)
+    (ok : Tests U d H (.leaf B)) : False := by
+  obtain ⟨a, _⟩ := Finset.card_pos.mp (hd.trans hg)
+  obtain ⟨D, fit, _⟩ := fit_avoiding lg ht hg a
+  obtain ⟨x, hx⟩ := Finset.card_pos.mp (show 0 < D.card by rw [fit.2.1]; exact hd)
+  obtain ⟨E, fit', omitX⟩ := fit_avoiding lg ht hg x
+  have hD : B = D := ok D fit
+  have hE : B = E := ok E fit'
+  exact omitX (hD.symm.trans hE ▸ hx)
+
+/-- A query either misses U or is positive for every possible hole except
+    at most one. Following that branch loses at most one candidate per level. -/
+private theorem holes_bound {n : ℕ} {U A : Finset (Fin n)} {T : Tree n}
+    (sub : A ⊆ U) (ok : ∀ x ∈ A, T.run (U.erase x) = U.erase x) :
+    A.card ≤ T.depth + 1 := by
+  induction T generalizing A with
+  | leaf B =>
+    rw [Tree.depth, Nat.zero_add]
+    apply Finset.card_le_one.mpr
+    intro x hx y hy
+    by_contra ne
+    have h1 : B = U.erase x := ok x hx
+    have h2 : B = U.erase y := ok y hy
+    have mem : x ∈ U.erase y := Finset.mem_erase.mpr ⟨ne, sub hx⟩
+    rw [← h2, h1] at mem
+    exact Finset.notMem_erase x U mem
+  | node S p q hp hq =>
+    rw [Tree.depth]
+    by_cases hit : (S ∩ U).Nonempty
+    · obtain ⟨y, hy⟩ := hit
+      obtain ⟨ys, yu⟩ := Finset.mem_inter.mp hy
+      have smaller : ∀ x ∈ A.erase y, p.run (U.erase x) = U.erase x := by
+        intro x hx
+        obtain ⟨ne, mem⟩ := Finset.mem_erase.mp hx
+        have hn : S ∩ U.erase x ≠ ∅ := Finset.nonempty_iff_ne_empty.mp
+          ⟨y, Finset.mem_inter.mpr ⟨ys, Finset.mem_erase.mpr ⟨Ne.symm ne, yu⟩⟩⟩
+        have run := ok x mem
+        rw [Tree.run, if_neg hn] at run
+        exact run
+      have bound := hp ((Finset.erase_subset y A).trans sub) smaller
+      have lower : A.card - 1 ≤ (A.erase y).card := Finset.pred_card_le_card_erase
+      omega
+    · have same : ∀ x ∈ A, q.run (U.erase x) = U.erase x := by
+        intro x hx
+        have he : S ∩ U.erase x = ∅ := by
+          by_contra hn
+          obtain ⟨y, hy⟩ := Finset.nonempty_iff_ne_empty.mpr hn
+          obtain ⟨ys, yu⟩ := Finset.mem_inter.mp hy
+          exact hit ⟨y, Finset.mem_inter.mpr ⟨ys, Finset.erase_subset _ _ yu⟩⟩
+        have run := ok x hx
+        rw [Tree.run, if_pos he] at run
+        exact run
+      have bound := hq sub same
+      omega
+
+theorem one_zero {n d : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (lg : Legal U H) (hc : U.card = d + 1) (ok : Tests U d H T) :
+    d ≤ T.depth := by
+  have every : ∀ x ∈ U, T.run (U.erase x) = U.erase x := by
+    intro x hx
+    apply ok
+    refine ⟨Finset.erase_subset _ _, ?_, ?_⟩
+    · rw [Finset.card_erase_of_mem hx, hc, Nat.add_sub_cancel]
+    · intro S hS
+      obtain ⟨su, sc⟩ := lg S hS
+      exact triple_avoids su sc x
+  have bound := holes_bound (Finset.Subset.refl U) every
+  omega
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+def Mixed {n : ℕ} (U : Finset (Fin n)) (H : List (Finset (Fin n))) : Prop :=
+  ∀ S ∈ H, S ⊆ U ∧ (S.card = 2 ∨ S.card = 3)
+
+def pairs {n : ℕ} (H : List (Finset (Fin n))) : ℕ :=
+  (H.filter fun S => S.card = 2).length
+
+def occ {n : ℕ} (H : List (Finset (Fin n))) (x : Fin n) : ℕ :=
+  (H.filter fun S => x ∈ S).length
+
+def rest {n : ℕ} (H : List (Finset (Fin n))) (x : Fin n) : List (Finset (Fin n)) :=
+  H.filter fun S => x ∉ S
+
+theorem occ_split {n : ℕ} (H : List (Finset (Fin n))) (x : Fin n) :
+    (rest H x).length + occ H x = H.length := by
+  induction H with
+  | nil => rfl
+  | cons S tail ih =>
+    unfold rest occ at *
+    by_cases hx : x ∈ S <;> simp [hx] at ih ⊢ <;> omega
+
+theorem occ_contrib {n : ℕ} {H : List (Finset (Fin n))} {S : Finset (Fin n)} {x : Fin n}
+    (hs : S ∈ H) (hx : x ∈ S) : 1 ≤ occ H x := by
+  exact List.length_pos_of_mem (a := S) (List.mem_filter.mpr ⟨hs, decide_eq_true hx⟩)
+
+theorem occ_erase {n : ℕ} {H : List (Finset (Fin n))} {S : Finset (Fin n)} {x : Fin n}
+    (hs : S ∈ H) (hx : x ∈ S) : occ H x = occ (H.erase S) x + 1 := by
+  unfold occ
+  rw [((List.perm_cons_erase hs).filter _).length_eq]
+  simp [hx]
+
+theorem free_of_once {n : ℕ} {H : List (Finset (Fin n))} {S : Finset (Fin n)} {x : Fin n}
+    (hs : S ∈ H) (hx : x ∈ S) (lo : occ H x ≤ 1) :
+    ∀ A ∈ H.erase S, x ∉ A := by
+  intro A ha hxA
+  have := occ_erase hs hx
+  have := occ_contrib ha hxA
+  omega
+
+theorem pairs_erase {n : ℕ} {H : List (Finset (Fin n))} {S : Finset (Fin n)}
+    (hs : S ∈ H) (sz : S.card = 2) : pairs H = pairs (H.erase S) + 1 := by
+  unfold pairs
+  rw [((List.perm_cons_erase hs).filter _).length_eq]
+  simp [sz]
+
+theorem pairs_rest {n : ℕ} {H : List (Finset (Fin n))} {S : Finset (Fin n)} {x : Fin n}
+    (hs : S ∈ H) (sz : S.card = 2) (hx : x ∈ S) :
+    pairs (rest H x) + 1 ≤ pairs H := by
+  rw [pairs_erase hs sz]
+  apply Nat.add_le_add_right
+  unfold pairs rest
+  rw [(((List.perm_cons_erase hs).filter _).filter _).length_eq]
+  simp only [List.filter_cons, not_true_eq_false, decide_false,
+    Bool.false_eq_true, ↓reduceIte, hx]
+  exact (List.filter_sublist.filter _).length_le
+
+theorem mixed_no_pairs {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (mx : Mixed U H) (nz : ¬ ∃ S ∈ H, S.card = 2) : Legal U H ∧ pairs H = 0 := by
+  constructor
+  · intro S hs
+    obtain ⟨ss,sz⟩ := mx S hs
+    exact ⟨ss, sz.resolve_left (fun e => nz ⟨S,hs,e⟩)⟩
+  · by_contra h
+    have hp : 0 < (H.filter fun S => S.card = 2).length := Nat.pos_of_ne_zero h
+    obtain ⟨S,hs⟩ := List.exists_mem_of_ne_nil _ (List.length_pos_iff.mp hp)
+    exact nz ⟨S, (List.mem_filter.mp hs).1, of_decide_eq_true (List.mem_filter.mp hs).2⟩
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+def trim {n : ℕ} (H : List (Finset (Fin n))) (Q : Finset (Fin n)) :=
+  H.map fun S => S \ Q
+
+theorem trim_len {n : ℕ} (H : List (Finset (Fin n))) (Q : Finset (Fin n)) :
+    (trim H Q).length = H.length := by simp [trim]
+
+theorem occ_sum {n : ℕ} (H : List (Finset (Fin n))) (Q : Finset (Fin n)) :
+    ∑ x ∈ Q, occ H x = (H.map fun S => (Q ∩ S).card).sum := by
+  induction H with
+  | nil => simp [occ]
+  | cons S H ih =>
+    have aux (x : Fin n) : occ (S :: H) x = (if x ∈ S then 1 else 0) + occ H x := by
+      by_cases e : x ∈ S <;> simp [occ,e,add_comm]
+    simp only [aux, sum_add_distrib, ih, List.map_cons, List.sum_cons]
+    rw [sum_boole]
+    congr 2
+
+theorem crowded {n : ℕ} {H : List (Finset (Fin n))} {U : Finset (Fin n)}
+    (lg : Legal U H) (room : U.card < 3*H.length) :
+    ∃ x ∈ U, 2 ≤ occ H x := by
+  by_contra! h
+  have hi : ∑ x ∈ U, occ H x ≤ ∑ _ ∈ U, 1 :=
+    sum_le_sum (fun x hx => Nat.le_of_lt_succ (h x hx))
+  have count : (H.map fun S => (U ∩ S).card).sum = 3*H.length := by
+    clear hi h room
+    induction H with
+    | nil => rfl
+    | cons S H ih =>
+      obtain ⟨a,b⟩ := lg S List.mem_cons_self
+      have lg' : Legal U H := fun A e => lg A (List.mem_cons_of_mem S e)
+      rw [List.map_cons, List.sum_cons, inter_eq_right.mpr a, b, ih lg', List.length_cons]
+      omega
+  rw [occ_sum, count, sum_const, smul_eq_mul, mul_one] at hi
+  omega
+
+theorem trim_facts {n : ℕ} {H : List (Finset (Fin n))} {U Q : Finset (Fin n)}
+    (lg : Legal U H) (thin : ∀ S ∈ H, (Q ∩ S).card ≤ 1) :
+    Mixed (U \ Q) (trim H Q) ∧ pairs (trim H Q) = ∑ x ∈ Q, occ H x := by
+  have localSize (S : Finset (Fin n)) (hs : S ∈ H) :
+      (S \ Q).card + (Q ∩ S).card = 3 := by
+    rw [inter_comm, card_sdiff_add_card_inter, (lg S hs).2]
+  constructor
+  · intro A ha
+    obtain ⟨S,hs,rfl⟩ := List.mem_map.mp ha
+    have sz := localSize S hs
+    have l := thin S hs
+    exact ⟨sdiff_subset_sdiff (lg S hs).1 (Subset.refl Q), by omega⟩
+  rw [occ_sum]
+  clear lg
+  induction H with
+  | nil => rfl
+  | cons S H ih =>
+    have v := localSize S List.mem_cons_self
+    have w := thin S List.mem_cons_self
+    have tail := ih (fun X i => thin X (List.mem_cons_of_mem S i))
+      (fun X i => localSize X (List.mem_cons_of_mem S i))
+    rw [List.map_cons, List.sum_cons, show trim (S::H) Q = S \ Q :: trim H Q from rfl]
+    unfold pairs at *
+    by_cases two : (S \ Q).card = 2 <;> simp only [List.filter_cons, two,
+      decide_true, decide_false, Bool.false_eq_true, ↓reduceIte, List.length_cons] <;> omega
+
+end TripleBound
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- Specialize a strategy to answers with a known marked item. -/
+private def commitMark {n : ℕ} (x : Fin n) : Tree n → Tree n
+  | .leaf D => .leaf (D.erase x)
+  | .node Q yes no => if x ∈ Q then commitMark x yes
+    else .node Q (commitMark x yes) (commitMark x no)
+
+private theorem committed_depth {n : ℕ} (x : Fin n) (T : Tree n) :
+    (commitMark x T).depth ≤ T.depth := by
+  induction T with
+  | leaf => exact le_rfl
+  | node Q yes no hi hj =>
+    by_cases hx : x ∈ Q <;> simp only [commitMark,hx,↓reduceIte,Tree.depth] <;> omega
+
+private theorem committed_run {n : ℕ} (x : Fin n) (D : Finset (Fin n)) (T : Tree n) :
+    (commitMark x T).run D = (T.run (insert x D)).erase x := by
+  induction T with
+  | leaf => rfl
+  | node Q yes no hi hj =>
+    by_cases hx : x ∈ Q
+    · have hne : Q ∩ insert x D ≠ ∅ :=
+        Nonempty.ne_empty ⟨x, mem_inter.mpr ⟨hx,mem_insert_self x D⟩⟩
+      simp only [commitMark, hx, Tree.run, hne, ↓reduceIte, hi]
+    · have eq : Q ∩ insert x D = Q ∩ D := by
+        ext y
+        by_cases e : y = x <;> simp [e,hx]
+      simp only [commitMark, hx, Tree.run, eq, ↓reduceIte, hi, hj]
+      split <;> rfl
+
+theorem mark_reply {n d : ℕ} {U : Finset (Fin n)} {x : Fin n}
+    {H : List (Finset (Fin n))} {T : Tree n} (hx : x ∈ U) (hd : 0 < d)
+    (mx : Mixed U H) (correct : ∀ D, Fits U d H D → x ∈ D → T.run D = D) :
+    Mixed (U.erase x) (rest H x) ∧
+    ∃ T' : Tree n, Tests (U.erase x) (d-1) (rest H x) T' ∧ T'.depth ≤ T.depth := by
+  constructor
+  · intro S hs
+    obtain ⟨i,j⟩ := List.mem_filter.mp hs
+    obtain ⟨a,b⟩ := mx S i
+    exact ⟨subset_erase.mpr ⟨a, of_decide_eq_true j⟩,b⟩
+  refine ⟨commitMark x T, ?_, committed_depth x T⟩
+  intro D hD
+  obtain ⟨sub,cd,hit⟩ := hD
+  obtain ⟨sub',xn⟩ := subset_erase.mp sub
+  have good : Fits U d H (insert x D) := by
+    refine ⟨insert_subset hx sub', ?_, ?_⟩
+    · rw [card_insert_of_notMem xn, cd, Nat.sub_add_cancel hd]
+    intro S hs
+    by_cases xS : x ∈ S
+    · exact ⟨x,mem_inter.mpr ⟨xS, mem_insert_self x D⟩⟩
+    exact (hit S (List.mem_filter.mpr ⟨hs,decide_eq_true xS⟩)).mono
+      (inter_subset_inter (Subset.refl _) (subset_insert x D))
+  rw [committed_run, correct _ good (mem_insert_self _ _), erase_insert xn]
+
+theorem yes_reply {n d : ℕ} {U Q : Finset (Fin n)}
+    {H : List (Finset (Fin n))} {Y N : Tree n} (ok : Tests U d H (.node Q Y N))
+    {D : Finset (Fin n)} (hd : Fits U d H D) (hit : (Q ∩ D).Nonempty) :
+    Y.run D = D := by
+  simpa only [Tree.run, if_neg hit.ne_empty] using ok D hd
+
+theorem no_reply {n d : ℕ} {U Q : Finset (Fin n)}
+    {H : List (Finset (Fin n))} {Y N : Tree n} (ok : Tests U d H (.node Q Y N)) :
+    Tests (U \ (Q ∩ U)) d (trim H (Q ∩ U)) N := by
+  intro D hd
+  obtain ⟨sub,cd,hits⟩ := hd
+  have good : Fits U d H D := by
+    refine ⟨sub.trans sdiff_subset,cd,?_⟩
+    intro S hs
+    exact (hits (S \ (Q ∩ U)) (List.mem_map.mpr ⟨S,hs,rfl⟩)).mono
+      (inter_subset_inter sdiff_subset (Subset.refl _))
+  have miss : Q ∩ D = ∅ := by
+    apply eq_empty_iff_forall_notMem.mpr
+    intro x hx
+    obtain ⟨xQ,xD⟩ := mem_inter.mp hx
+    obtain ⟨xU,xo⟩ := mem_sdiff.mp (sub xD)
+    exact xo (mem_inter.mpr ⟨xQ,xU⟩)
+  simpa only [Tree.run, miss, if_true] using ok D good
+
+end TripleBound
+
+namespace TripleBound
+
+/-- The first inequality controls the price of fixing a single mark. The
+second is tuned to the binomial estimate at the stopping boundary. Its
+three-unit reserve is needed only for a few small counts. -/
+def Near (d g e k h : ℕ) : Prop :=
+  37*(h+e+2) < 74*d + 16*g ∧
+  32*(h+e) + 60 + 5*k ≤ 69*d + 11*g ∧
+  (32*(h+e) + 63 + 5*k ≤ 69*d + 11*g ∨
+    g+k < d+20 ∨ k+11 ≤ d ∨ (g+k ≤ d+20 ∧ k+9 ≤ d))
+
+/-- A second estimate trades a larger additive loss for a better slope. -/
+def Far (d g e k h : ℕ) : Prop :=
+  9*(h+e+2) + 25 ≤ 18*d + 4*g ∧ 8*(h+e) + 40 + k ≤ 17*d + 3*g
+
+/-- These four even counts allow a sharper bound using the full volume. -/
+def Small (d g e k h : ℕ) : Prop :=
+  2*(h+e) + 6 ≤ 4*d + g ∧ d ≤ 9 ∧
+    ((g=12 ∧ 4+k ≤ d) ∨ (g=14 ∧ 5+k ≤ d) ∨ (g=16 ∧ 7+k ≤ d) ∨ (g=18 ∧ 9+k ≤ d))
+
+/-- A budget no correct strategy can meet. There are d marked and g
+unmarked live labels, e required positive pools, k of them pairs, and
+h tests left. Keeping the inequalities integral matters at equality. -/
+structure Short (d g e k h : ℕ) : Prop where
+  gap : 1 ≤ g
+  many : e ≤ d
+  band : 2*g + 5*e + 2*k ≤ 7*d + 6
+  scan : h + 2 + k ≤ d + g
+  bound : Near d g e k h ∨ Far d g e k h ∨ Small d g e k h
+
+namespace Short
+
+theorem pair_shared {d g e k h e' k' h' : ℕ}
+    (B : Short d g e k h) (ee : e'+2 ≤ e) (kk : k'+1 ≤ k) (hh : h' ≤ h) :
+    Short (d-1) g e' k' h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · right; left; unfold Far at *; omega
+  · right; right; unfold Small at *; omega
+
+theorem pair_alone {d g e k h e' k' h' : ℕ}
+    (B : Short d g e k h) (ee : e'+1 ≤ e) (kk : k'+1 ≤ k) (hh : h'+1 ≤ h) :
+    Short (d-1) g e' k' h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · right; left; unfold Far at *; omega
+  · right; right; unfold Small at *; omega
+
+theorem crowd {d g e h e' h' : ℕ} (B : Short d g e 0 h)
+    (room : d+g < 3*e) (stop : 7*d ≤ 2*g + 5*e ∨ d = e)
+    (ee : e'+2 ≤ e) (hh : h' ≤ h) :
+    Short (d-1) g e' 0 h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  have room_scan : h' + 2 ≤ d-1+g := by
+    unfold Near Far Small at bounds
+    omega
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · unfold Far at *
+    unfold Near
+    omega
+  · left; unfold Near; unfold Small at small; omega
+
+theorem triple {d g e h h' : ℕ} (B : Short d g e 0 h)
+    (active : 2*g + 5*e < 7*d) (more : e < d) (hh : h'+1 ≤ h) :
+    Short d g (e+1) 0 h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · right; left; unfold Far at *; omega
+  · right; right; unfold Small at *; omega
+
+theorem mark {d g e h e' h' : ℕ} (B : Short d g e 0 h)
+    (active : 2*g + 5*e < 7*d) (ee : e'+1 ≤ e) (hh : h'+1 ≤ h)
+    (enough : e'+2 ≤ e ∨ d+g ≤ h+e+2 ∨ g ≤ 2) :
+    Short (d-1) g e' 0 h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · right; left; unfold Far at *; omega
+  · unfold Small at *
+    unfold Near
+    omega
+
+theorem double {d g e h e' h' : ℕ} (B : Short d g e 0 h)
+    (active : 2*g + 5*e < 7*d) (more : e < d) (ee : e' ≤ e) (hh : h'+2 ≤ h)
+    (enough : e'+1 ≤ e ∨ d+g ≤ h+e+2 ∨ g ≤ 2) :
+    Short (d-1) g e' 0 h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  rcases bounds with near | far | small
+  · left; unfold Near at *; omega
+  · right; left; unfold Far at *; omega
+  · unfold Small at *
+    unfold Near
+    omega
+
+theorem miss {d g e h h' a k : ℕ} (B : Short d g e 0 h)
+    (active : 2*g+5*e < 7*d) (safe : ¬ (d=12 ∧ g=35 ∧ e=2 ∧ h=34))
+    (many : 1 < g) (hh : h'+1 ≤ h) (size : a ≤ 2) (bits : k ≤ a) (pool : k ≤ e)
+    (allow : (a ≤ 1 ∧ k = 0) ∨ (h+e+2 < d+g ∧ 2 < g)) :
+    Short d (g-a) e k h' := by
+  obtain ⟨_,_,_,_,bounds⟩ := B
+  refine ⟨by omega, by omega, by omega, by omega, ?_⟩
+  have order : a < g := by omega
+  rcases bounds with bounds | far | small
+  case inr.inl => right; left; unfold Far at *; omega
+  case inr.inr =>
+    unfold Small at *
+    unfold Near
+    omega
+  left
+  unfold Near at *
+  by_cases wide : k+11 ≤ d ∨ g < d+20
+  · omega
+  have slim : d ≤ 12 := by omega
+  by_cases sml : d ≤ 10
+  · omega
+  have tiny : e ≤ 3 := by omega
+  have narrow : e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 := by omega
+  have near : d = 11 ∨ d = 12 := by omega
+  rcases near with rfl | rfl <;> rcases narrow with rfl | rfl | rfl | rfl <;> omega
+
+end Short
+end TripleBound
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- A counterexample state has a mixed family of pairs and triples and too
+few available queries. We will choose a minimal such state. -/
+def Flaw {n : ℕ} (U : Finset (Fin n)) (d g : ℕ) (H : List (Finset (Fin n))) (T : Tree n) : Prop :=
+  U.card = d + g ∧ Mixed U H ∧ Tests U d H T ∧ Short d g H.length (pairs H) T.depth
+
+/-- A smaller height, or equal height and fewer items, counts as smaller. -/
+def Smaller {n : ℕ} (U : Finset (Fin n)) (T : Tree n) : Prop :=
+  ∃ (A : Finset (Fin n)) (d g : ℕ) (K : List (Finset (Fin n))) (T' : Tree n),
+    Flaw A d g K T' ∧ (T'.depth < T.depth ∨ (T'.depth ≤ T.depth ∧ A.card < U.card))
+
+theorem mixed_well {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (mx : Mixed U H) : ∀ S ∈ H, S ⊆ U ∧ S.Nonempty := by
+  intro S hs
+  obtain ⟨a,b⟩ := mx S hs
+  exact ⟨a, card_pos.mp (by omega)⟩
+
+theorem mixed_avoid {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))} {x : Fin n}
+    (mx : Mixed U H) (hx : ∀ A ∈ H, x ∉ A) : Mixed (U.erase x) H := by
+  intro A ha
+  obtain ⟨su, sz⟩ := mx A ha
+  exact ⟨subset_erase.mpr ⟨su, hx A ha⟩, sz⟩
+
+theorem reorder_pair {n d : ℕ} {U S : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (ok : Tests U d H T) (hs : S ∈ H) :
+    Tests U d (S :: H.erase S) T := by
+  rintro D ⟨s,c,h⟩
+  exact ok D ⟨s,c,fun X i => h X ((List.perm_cons_erase hs).mem_iff.mp i)⟩
+
+private theorem shared_pair {n d g : ℕ} {U S : Finset (Fin n)}
+    {H : List (Finset (Fin n))} {T : Tree n} {x : Fin n}
+    (bad : Flaw U d g H T) (hs : S ∈ H) (sz : S.card = 2)
+    (xs : x ∈ S) (hi : 2 ≤ occ H x) : Smaller U T := by
+  obtain ⟨hc,mx,ok,B⟩ := bad
+  have hx := (mx S hs).1 xs
+  have hd := B.many
+  have hocc := occ_split H x
+  obtain ⟨mx',T',ok',dep⟩ := mark_reply hx (by omega : 0 < d) mx (fun D h _ => ok D h)
+  have hc' := card_erase_of_mem hx
+  refine ⟨U.erase x,d-1,g,rest H x,T',⟨by omega,mx',ok',?_⟩,Or.inr ⟨dep,by omega⟩⟩
+  exact B.pair_shared (by omega) (pairs_rest hs sz xs) dep
+
+theorem pair_case {n d g : ℕ} {U S : Finset (Fin n)}
+    {H : List (Finset (Fin n))} {T : Tree n}
+    (bad : Flaw U d g H T) (hs : S ∈ H) (sz : S.card = 2) : Smaller U T := by
+  obtain ⟨x,y,xy,rfl⟩ := card_eq_two.mp sz
+  have xs : x ∈ ({x,y} : Finset (Fin n)) := by simp
+  have ys : y ∈ ({x,y} : Finset (Fin n)) := by simp
+  by_cases hi : 2 ≤ occ H x
+  · exact shared_pair bad hs sz xs hi
+  by_cases hj : 2 ≤ occ H y
+  · exact shared_pair bad hs sz ys hj
+  obtain ⟨hc,mx,ok,B⟩ := bad
+  have hx := (mx _ hs).1 xs
+  have hy := (mx _ hs).1 ys
+  have dx := free_of_once hs xs (by omega)
+  have dy := free_of_once hs ys (by omega)
+  have hd := B.many
+  have hg := B.gap
+  have len := (List.perm_cons_erase hs).length_eq
+  rw [List.length_cons] at len
+  have mx' : Mixed U (H.erase {x,y}) := fun A i => mx A (List.mem_of_mem_erase i)
+  obtain ⟨T',ok',dep⟩ := pair_drop hx hy xy dx dy (by omega) (by omega) (mixed_well mx')
+    (reorder_pair ok hs)
+  have hc' := card_erase_of_mem hx
+  refine ⟨U.erase x,d-1,g,H.erase {x,y},T',⟨by omega,mixed_avoid mx' dx,ok',?_⟩,Or.inl dep⟩
+  exact B.pair_alone (by omega) (pairs_erase hs sz).ge dep
+
+end TripleBound
+
+namespace TripleBound
+
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+theorem legal_mixed {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (lg : Legal U H) : Mixed U H := by
+  intro S hs
+  exact ⟨(lg S hs).1,Or.inr (lg S hs).2⟩
+
+theorem legal_debt {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (lg : Legal U H) : pairs H = 0 := by
+  apply (mixed_no_pairs (legal_mixed lg) ?_).2
+  rintro ⟨A,ha,e⟩
+  have := (lg A ha).2
+  omega
+
+theorem legal_rest {n : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    (lg : Legal U H) (x : Fin n) : Legal (U.erase x) (rest H x) := by
+  intro A ha
+  obtain ⟨mem,dx⟩ := List.mem_filter.mp ha
+  obtain ⟨sub,sz⟩ := lg A mem
+  exact ⟨subset_erase.mpr ⟨sub,of_decide_eq_true dx⟩,sz⟩
+
+/-- A small strengthening on four even values of g. Counting also the
+triples completely occupied by marks will matter at nine out of 27. -/
+private theorem small_stop {d g t h : ℕ} (band : 2*g+5*t ≤ 7*d+6)
+    (stop : 7*d ≤ 2*g+5*t) (size : 2*(h+t)+6 ≤ 4*d+g)
+    (regs : (g=12 ∧ d=4) ∨ (g=14 ∧ 5 ≤ d ∧ d ≤ 6) ∨
+      (g=16 ∧ 7 ≤ d ∧ d ≤ 9) ∨ (g=18 ∧ d=9)) :
+    2^h < volume t (d+g-2*t) (d-t) := by
+  apply lt_of_le_of_lt (Nat.pow_le_pow_right (by decide : 0 < 2)
+    (show h ≤ (4*d+g-6)/2-t by omega))
+  rcases regs with ⟨rfl,rfl⟩ | ⟨rfl,lo,hi⟩ | ⟨rfl,lo,hi⟩ | ⟨rfl,rfl⟩
+  · rcases show t=1 ∨ t=2 by omega with rfl | rfl <;> decide +kernel
+  · rcases show d=5 ∨ d=6 by omega with rfl | rfl
+    · have ht : t=2 := by omega
+      subst t
+      decide +kernel
+    · rcases show t=3 ∨ t=4 by omega with rfl | rfl <;> decide +kernel
+  · rcases show d=7 ∨ d=8 ∨ d=9 by omega with rfl | rfl | rfl
+    · have ht : t=4 := by omega
+      subst t
+      decide +kernel
+    · rcases show t=5 ∨ t=6 by omega with rfl | rfl <;> decide +kernel
+    · have ht : t=7 := by omega
+      subst t
+      decide +kernel
+  · have ht : t=6 := by omega
+    subst t
+    decide +kernel
+
+/-- On the boundary, count the remaining inputs directly. If there are
+too many triples to fit disjointly, fix one shared label instead. -/
+theorem stop_case {n d g : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (hc : U.card = d+g) (lg : Legal U H) (ok : Tests U d H T)
+    (B : Short d g H.length 0 T.depth) (stop : 7*d ≤ 2*g+5*H.length ∨ d = H.length) :
+    Smaller U T := by
+  have hd := B.many
+  have gap := B.gap
+  have band := B.band
+  by_cases room : 3*H.length ≤ U.card
+  · have hi := B.bound
+    have hneg : H.length ≤ g := by omega
+    have hcount := (count_bound lg room hd (by omega : d+H.length ≤ U.card)).trans (tree_count ok)
+    rw [show U.card - 2*H.length = g - H.length + (d - H.length) by omega] at hcount
+    have narrow : Near d g H.length 0 T.depth ∨ Far d g H.length 0 T.depth := by
+      rcases hi with near | far | small
+      · exact .inl near
+      · exact .inr far
+      by_contra bad
+      unfold Small at small
+      unfold Near Far at bad
+      have regs : (g=12 ∧ d=4) ∨ (g=14 ∧ 5 ≤ d ∧ d ≤ 6) ∨
+          (g=16 ∧ 7 ≤ d ∧ d ≤ 9) ∨ (g=18 ∧ d=9) := by omega
+      have count := count_excess lg room (d-H.length)
+      rw [Nat.add_sub_of_le hd] at count
+      have upper := count.trans (tree_count ok)
+      rw [hc] at upper
+      exact (small_stop (by omega) (by omega) small.1 regs).not_ge upper
+    rcases narrow with near | far
+    · unfold Near at near
+      have stop := binom_stop (by omega) (by omega) hcount
+      unfold credit at stop
+      split at stop <;> omega
+    · unfold Far at far
+      have := Long.binom_long_sharp (by omega) (by omega) hcount
+      omega
+  obtain ⟨x,hx,hx2⟩ := crowded lg (by omega)
+  have len := occ_split H x
+  have erase := card_erase_of_mem hx
+  obtain ⟨mx',T',ok',dep⟩ := mark_reply hx (by omega : 0 < d) (legal_mixed lg)
+    (fun D h _ => ok D h)
+  refine ⟨U.erase x, d-1, g, rest H x, T', ⟨by omega,mx',ok',?_⟩,Or.inr ⟨dep,by omega⟩⟩
+  rw [legal_debt (legal_rest lg x)]
+  exact B.crowd (by omega) stop (by omega) dep
+
+/-- When a miss on two live labels would enter the exceptional range,
+the current state already has too many possibilities. -/
+theorem avoid_corner {n d g : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (hc : U.card = d+g) (lg : Legal U H) (ok : Tests U d H T) :
+    ¬ (d=12 ∧ g=35 ∧ H.length=2 ∧ T.depth=34) := by
+  rintro ⟨rfl,rfl,hl,ht⟩
+  have c := (count_bound lg (by omega) (by omega : H.length ≤ 12) (by omega)).trans
+    (tree_count ok)
+  rw [hc,hl,ht,Nat.choose_eq_fast_choose] at c
+  exact (by decide +kernel : ¬ (3^2 * Nat.fast_choose 43 10 ≤ 2^34)) c
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- Three or more live items in a test allow a positive answer with a
+new requirement, restricted to any three of the tested live items. -/
+theorem long_move {n d g : ℕ} {U Q : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {Y N : Tree n} (hc : U.card = d+g) (lg : Legal U H)
+    (ok : Tests U d H (.node Q Y N)) (B : Short d g H.length 0 (.node Q Y N : Tree n).depth)
+    (active : 2*g+5*H.length < 7*d) (more : H.length < d) (big : 3 ≤ (Q ∩ U).card) :
+    Smaller U (.node Q Y N) := by
+  obtain ⟨S,sub,sz⟩ := exists_subset_card_eq big
+  have good : Legal U (S :: H) := by
+    intro A ha
+    rcases List.mem_cons.mp ha with rfl|e
+    · exact ⟨sub.trans inter_subset_right,sz⟩
+    · exact lg _ e
+  have hp : Y.depth + 1 ≤ (.node Q Y N : Tree n).depth := by simp only [Tree.depth]; omega
+  refine ⟨U,d,g,S :: H,Y,⟨hc,legal_mixed good,?_,?_⟩,Or.inl hp⟩
+  · rintro D ⟨su,cd,hit⟩
+    exact yes_reply ok ⟨su,cd,fun A i => hit A (List.mem_cons_of_mem _ i)⟩
+      ((hit S List.mem_cons_self).mono
+        (inter_subset_inter (sub.trans inter_subset_left) (Subset.refl D)))
+  rw [legal_debt good, List.length_cons]
+  exact B.triple active more hp
+
+/-- Commit a queried item and release all the requirements it satisfies. -/
+theorem mark_move {n d g : ℕ} {U Q : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {Y N : Tree n} {x : Fin n} (hc : U.card = d+g) (lg : Legal U H)
+    (ok : Tests U d H (.node Q Y N)) (B : Short d g H.length 0 (.node Q Y N : Tree n).depth)
+    (active : 2*g+5*H.length < 7*d)
+    (xin : x ∈ Q ∩ U) (hit : 1 ≤ occ H x)
+    (slack : 2 ≤ occ H x ∨ d+g ≤ (.node Q Y N : Tree n).depth+H.length+2 ∨ g ≤ 2) :
+    Smaller U (.node Q Y N) := by
+  obtain ⟨xq,xu⟩ := mem_inter.mp xin
+  have he := occ_split H x
+  have hd := B.many
+  have hy : Y.depth + 1 ≤ (.node Q Y N : Tree n).depth := by simp only [Tree.depth]; omega
+  have hyok : ∀ D, Fits U d H D → x ∈ D → Y.run D = D :=
+    fun _ f i => yes_reply ok f ⟨x,mem_inter.mpr ⟨xq,i⟩⟩
+  obtain ⟨mx',T',ok',dep⟩ := mark_reply xu (by omega) (legal_mixed lg) hyok
+  have hcard := card_erase_of_mem xu
+  refine ⟨U.erase x,d-1,g,rest H x,T',⟨by omega,mx',ok',?_⟩,Or.inl (by omega)⟩
+  rw [legal_debt (legal_rest lg x)]
+  exact B.mark active (by omega) (by omega) (by omega)
+
+/-- Require a positive pair disjoint from the retained list K. This
+also works when the pair takes over a previously required triple. -/
+theorem double_move {n d g : ℕ} {U Q : Finset (Fin n)} {H K : List (Finset (Fin n))}
+    {Y N : Tree n} {x y : Fin n} (hc : U.card = d+g)
+    (ok : Tests U d H (.node Q Y N)) (B : Short d g H.length 0 (.node Q Y N : Tree n).depth)
+    (active : 2*g+5*H.length < 7*d) (more : H.length < d)
+    (xq : x ∈ Q ∩ U) (yq : y ∈ Q ∩ U) (xy : x ≠ y)
+    (lg : Legal U K) (dx : ∀ A ∈ K, x ∉ A) (dy : ∀ A ∈ K, y ∉ A)
+    (cover : ∀ A ∈ H, A ∈ K ∨ (x ∈ A ∧ y ∈ A))
+    (size : K.length ≤ H.length)
+    (slack : K.length+1 ≤ H.length ∨ d+g ≤ (.node Q Y N : Tree n).depth+H.length+2 ∨ g ≤ 2) :
+    Smaller U (.node Q Y N) := by
+  have gap := B.gap
+  obtain ⟨xq,xu⟩ := mem_inter.mp xq
+  obtain ⟨yq,yu⟩ := mem_inter.mp yq
+  have okp : Tests U d ({x,y} :: K) Y := by
+    rintro D ⟨su,cd,hits⟩
+    obtain ⟨w,hw⟩ := hits _ List.mem_cons_self
+    obtain ⟨wh,wd⟩ := mem_inter.mp hw
+    have orxy : w = x ∨ w = y := by simpa using wh
+    have wq : w ∈ Q := orxy.elim (fun e => e.symm ▸ xq) (fun e => e.symm ▸ yq)
+    refine yes_reply ok ⟨su,cd,?_⟩ ⟨w,mem_inter.mpr ⟨wq,wd⟩⟩
+    intro A ha
+    rcases cover A ha with i|⟨xa,ya⟩
+    · exact hits A (List.mem_cons_of_mem _ i)
+    have wa : w ∈ A := orxy.elim (fun e => e.symm ▸ xa) (fun e => e.symm ▸ ya)
+    exact ⟨w,mem_inter.mpr ⟨wa,wd⟩⟩
+  obtain ⟨T',ok',dep⟩ := pair_drop xu yu xy dx dy (by omega) (by omega)
+    (mixed_well (legal_mixed lg)) okp
+  have hy : Y.depth + 1 ≤ (.node Q Y N : Tree n).depth := by simp only [Tree.depth]; omega
+  have ec := card_erase_of_mem xu
+  refine ⟨U.erase x,d-1,g,K,T',⟨by omega,mixed_avoid (legal_mixed lg) dx,ok',?_⟩,Or.inl (by omega)⟩
+  rw [legal_debt lg]
+  exact B.double active more size (by omega) slack
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+open Finset
+
+/-- All the clauses left after a miss are triples or pairs. The number
+of pairs is bounded by counting occurrences of queried items. -/
+theorem miss_move {n d g : ℕ} {U Q : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {Y N : Tree n} (hc : U.card = d+g) (lg : Legal U H)
+    (ok : Tests U d H (.node Q Y N)) (B : Short d g H.length 0 (.node Q Y N : Tree n).depth)
+    (active : 2*g+5*H.length < 7*d) (many : 1 < g) (size : (Q ∩ U).card ≤ 2)
+    (once : ∀ x ∈ Q ∩ U, occ H x ≤ 1) (thin : ∀ A ∈ H, ((Q ∩ U) ∩ A).card ≤ 1)
+    (allow : ((Q ∩ U).card ≤ 1 ∧ ∀ x ∈ Q ∩ U, occ H x = 0) ∨
+      ((.node Q Y N : Tree n).depth+H.length+2 < d+g ∧ 2 < g)) :
+    Smaller U (.node Q Y N) := by
+  obtain ⟨mx,eq⟩ := trim_facts lg thin
+  have hn : N.depth + 1 ≤ (.node Q Y N : Tree n).depth := by simp only [Tree.depth]; omega
+  have bits : pairs (trim H (Q ∩ U)) ≤ (Q ∩ U).card := by
+    rw [eq]
+    simpa using (sum_le_sum once : ∑ x ∈ Q ∩ U, occ H x ≤ ∑ _ ∈ Q ∩ U, 1)
+  have pool : pairs (trim H (Q ∩ U)) ≤ H.length := by
+    apply le_trans (List.length_filter_le _ _) (le_of_eq (trim_len H (Q ∩ U)))
+  have allow' : ((Q ∩ U).card ≤ 1 ∧ pairs (trim H (Q ∩ U)) = 0) ∨
+      ((.node Q Y N : Tree n).depth+H.length+2 < d+g ∧ 2 < g) := by
+    rcases allow with ⟨l,h⟩|hi
+    · exact Or.inl ⟨l,eq.trans (sum_eq_zero h)⟩
+    · exact Or.inr hi
+  have b := B.miss active (avoid_corner hc lg ok) many hn size bits pool allow'
+  have miss : (Q ∩ U).card ≤ g := by
+    rcases allow' with ⟨l,_⟩|hi <;> omega
+  refine ⟨U \ (Q ∩ U), d, g-(Q ∩ U).card, trim H (Q ∩ U), N,
+    ⟨?_,mx,no_reply ok,?_⟩,Or.inl hn⟩
+  · rw [card_sdiff_of_subset inter_subset_right]
+    omega
+  rw [trim_len]
+  exact b
+
+/-- Exhaust the tests. A long pool yields a new positive triple.
+For a short pool, first exploit repeated incidences, then choose
+between confirming a mark, restricting to a pair, and a miss. -/
+theorem active_case {n d g : ℕ} {U Q : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {Y N : Tree n} (hc : U.card = d+g) (lg : Legal U H)
+    (ok : Tests U d H (.node Q Y N)) (B : Short d g H.length 0 (.node Q Y N : Tree n).depth)
+    (active : 2*g+5*H.length < 7*d) (more : H.length < d) (many : 1 < g) :
+    Smaller U (.node Q Y N) := by
+  by_cases big : 3 ≤ (Q ∩ U).card
+  · exact long_move hc lg ok B active more big
+  have small : (Q ∩ U).card ≤ 2 := by omega
+  by_cases share : ∃ x ∈ Q ∩ U, 2 ≤ occ H x
+  · obtain ⟨x,xq,hx⟩ := share
+    exact mark_move hc lg ok B active xq (by omega) (.inl hx)
+  have once : ∀ x ∈ Q ∩ U, occ H x ≤ 1 := by
+    intro x xq
+    by_contra! hi
+    exact share ⟨x,xq,hi⟩
+  by_cases twice : ∃ A ∈ H, 1 < ((Q ∩ U) ∩ A).card
+  · obtain ⟨A,ha,hcA⟩ := twice
+    obtain ⟨x,hx,y,hy,xy⟩ := one_lt_card.mp hcA
+    obtain ⟨xq,xa⟩ := mem_inter.mp hx
+    obtain ⟨yq,ya⟩ := mem_inter.mp hy
+    have L : Legal U (H.erase A) := fun S i => lg S (List.mem_of_mem_erase i)
+    have len := (List.perm_cons_erase ha).length_eq
+    rw [List.length_cons] at len
+    apply double_move hc ok B active more xq yq xy L
+      (free_of_once ha xa (once x xq)) (free_of_once ha ya (once y yq)) _ (by omega) (.inl len.ge)
+    intro S hs
+    rcases List.mem_cons.mp ((List.perm_cons_erase ha).mem_iff.mp hs) with rfl|i
+    · exact .inr ⟨xa,ya⟩
+    · exact .inl i
+  have thin : ∀ A ∈ H, ((Q ∩ U) ∩ A).card ≤ 1 := by
+    intro A ha
+    by_contra! hi
+    exact twice ⟨A,ha,hi⟩
+  by_cases spare : d+g ≤ (.node Q Y N : Tree n).depth+H.length+2 ∨ g ≤ 2
+  · by_cases touches : ∃ x ∈ Q ∩ U, 1 ≤ occ H x
+    · obtain ⟨x,xq,hx⟩ := touches
+      exact mark_move hc lg ok B active xq hx (.inr spare)
+    have unused : ∀ x ∈ Q ∩ U, occ H x = 0 := by
+      intro x xq
+      by_contra ne
+      exact touches ⟨x,xq,Nat.pos_of_ne_zero ne⟩
+    have fresh (x : Fin n) (hx : x ∈ Q ∩ U) : ∀ A ∈ H, x ∉ A := by
+      intro A ha xa
+      exact Nat.not_le_of_lt (show occ H x < 1 by rw [unused x hx]; decide) (occ_contrib ha xa)
+    by_cases two : 1 < (Q ∩ U).card
+    · obtain ⟨x,xq,y,yq,xy⟩ := one_lt_card.mp two
+      exact double_move hc ok B active more xq yq xy lg (fresh x xq) (fresh y yq)
+        (fun _ i => .inl i) le_rfl (.inr spare)
+    exact miss_move hc lg ok B active many small once thin (.inl ⟨le_of_not_gt two,unused⟩)
+  exact miss_move hc lg ok B active many small once thin (.inr (by omega))
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+
+theorem descend {n d g : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (bad : Flaw U d g H T) : Smaller U T := by
+  by_cases hp : ∃ S ∈ H, S.card = 2
+  · obtain ⟨S,hs,sz⟩ := hp
+    exact pair_case bad hs sz
+  obtain ⟨hc,mx,ok,B⟩ := bad
+  obtain ⟨lg,debt⟩ := mixed_no_pairs mx hp
+  rw [debt] at B
+  by_cases stop : 7*d ≤ 2*g+5*H.length ∨ d = H.length
+  · exact stop_case hc lg ok B stop
+  have hd := B.many
+  have hg := B.gap
+  have many : 1 < g := by
+    by_contra! h
+    have := one_zero lg (by omega) ok
+    have := B.scan
+    omega
+  have more : H.length < d := by omega
+  cases T with
+  | leaf A => exact False.elim (leaf_block lg hd (by omega) (by omega) ok)
+  | node Q Y N => exact active_case hc lg ok B (by omega) more many
+
+/-- Each move strictly decreases height or, at the same height, strictly
+decreases the live population. This rules out a short strategy. -/
+theorem no_flaw {n d g : ℕ} {U : Finset (Fin n)} {H : List (Finset (Fin n))}
+    {T : Tree n} (bad : Flaw U d g H T) : False := by
+  obtain ⟨A,d',g',K,T',bad',lt⟩ := descend bad
+  exact no_flaw bad'
+termination_by (T.depth, U.card)
+decreasing_by
+  rcases lt with h|⟨h,c⟩
+  · exact Prod.Lex.left _ _ h
+  rcases lt_or_eq_of_le h with h'|e
+  · exact Prod.Lex.left _ _ h'
+  rw [e]
+  exact Prod.Lex.right _ c
+
+/-- Apply the invariant at the empty list. If fewer than k tests would
+always fall in the forbidden region, then every correct tree needs k. -/
+theorem minimax_lower {d n k : ℕ} (live : d < n)
+    (low : ∀ h, h < k → Short d (n-d) 0 0 h) : k ≤ M d n := by
+  let costs := {u : ℕ | ∃ T : Tree n, Correct d T ∧ T.depth ≤ u}
+  have scan : n-1 ∈ costs := scan_upper (by omega)
+  obtain ⟨T,ok,le⟩ := Nat.sInf_mem (show costs.Nonempty from ⟨n-1,scan⟩)
+  by_contra! fail
+  have valid : Tests Finset.univ d [] T := fun D h => ok D h.2.1
+  apply no_flaw (g := n-d) (T := T) (H := []) (d := d) (U := Finset.univ)
+  refine ⟨?_,?_,valid,?_⟩
+  · rw [Finset.card_univ, Fintype.card_fin]
+    omega
+  · intro S hs
+    cases hs
+  simp only [pairs, List.filter_nil, List.length_nil]
+  exact low _ (lt_of_le_of_lt le fail)
+
+/-- At most q tests can be saved over the individual scan, including in
+parts of the range where the scan itself need not be optimal. -/
+theorem savings_bound {d n q : ℕ} (live : d < n) (band : 2*n ≤ 9*d+6)
+    (region : 21*n < 58*d + 32*q ∨ 5*n + 25 ≤ 14*d + 8*q) :
+    n-1 ≤ M d n + q := by
+  apply Nat.sub_le_iff_le_add.mp
+  apply minimax_lower live
+  intro h low
+  constructor
+  · omega
+  · omega
+  · omega
+  · omega
+  rcases region with near | far
+  · left; unfold Near; omega
+  · right; left; unfold Far; omega
+
+/-- In the original range through nine marked labels, pooling can save
+at most one test. In particular, 24 tests cannot suffice at (9,27). -/
+theorem through_nine {d n : ℕ} (live : d < n) (small : d ≤ 9) (ratio : n ≤ 3*d) :
+    n-2 ≤ M d n := by
+  apply minimax_lower live
+  intro h low
+  constructor
+  · omega
+  · omega
+  · omega
+  · omega
+  by_cases top : 8 ≤ d ∧ n = 3*d
+  · right; right; unfold Small; omega
+  left
+  unfold Near
+  omega
+
+theorem nine_in_twenty_seven : 25 ≤ M 9 27 :=
+  through_nine (d := 9) (n := 27) (by decide) (by decide) (by decide)
+
+end TripleBound
+
+namespace TripleBound
+open Bio.group_testing_hu_hwang_wang_cutoff
+
+/-- The whole range, including equality and small counts. -/
+theorem exact_scan {d n : ℕ} (live : d < n) (ratio : 21*n < 58*d ∨ 5*n + 25 ≤ 14*d) :
+    M d n = n - 1 := by
+  let costs := {k : ℕ | ∃ T : Tree n, Correct d T ∧ T.depth ≤ k}
+  have scan : n-1 ∈ costs := scan_upper (by omega)
+  have lower := savings_bound (q := 0) live (by omega) (by omega)
+  exact le_antisymm (Nat.sInf_le scan) (by simpa using lower)
+
+end TripleBound
+
+theorem Bio.group_testing_hu_hwang_wang_cutoff.proof :
+    type_of% @Bio.group_testing_hu_hwang_wang_cutoff.statement := by
+  refine ⟨69/25, by norm_num, ?_⟩
+  intro d n dpos live ratio
+  apply TripleBound.exact_scan live
+  have hd : (0:ℚ) < d := by exact_mod_cast dpos
+  have hh : (21:ℚ)*n < 58*d := by linarith
+  exact Or.inl (by exact_mod_cast hh)
