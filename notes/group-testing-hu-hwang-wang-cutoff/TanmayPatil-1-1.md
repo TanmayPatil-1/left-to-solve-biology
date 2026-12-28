@@ -1,5 +1,7 @@
 # Saving one test at the Hu–Hwang–Wang boundary for every d ≥ 9
 
+**Prior work.** [C. D. Spergel, v1.4.0, Theorem 3 and Corollary 1](https://github.com/cspergel/hhw-conjecture/blob/259b2442f1901b81461084cc92aec4bc6d734fe1/paper/HHW.typ#L47-L49) ([Zenodo](https://doi.org/10.5281/zenodo.25612611), December 24, 2026) established this boundary result before this submission. The proof here gives an alternative construction using the subtree from [NickPlaysCrypto's PR #933](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/933). No priority is claimed for the boundary result.
+
 **Claim.** In noiseless adaptive OR testing with exactly $d$ marked items, the worst-case number of tests needed for exact identification satisfies
 
 $$
